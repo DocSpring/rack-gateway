@@ -1,0 +1,95 @@
+---
+title: "Phone Approvals"
+description: "Approving and rejecting deploys from a phone with Face ID or a fingerprint."
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+A phone can approve and reject deploy approval requests with Face ID or a fingerprint. The phone holds a device key: a
+P-256 key pair made in its Secure Enclave (iPhone) or StrongBox (Android), which never leaves the phone and signs only
+after biometric verification.
+
+<Aside type="caution">
+The Rack Gateway phone app is in development. This page describes the gateway's side, which is ready for it.
+</Aside>
+
+## What a Device Key Can Do
+
+A device key is not an MFA method like your security key or authenticator app:
+
+- It can approve and reject deploy approval requests, and nothing else. Every other action that needs MFA refuses it.
+- It never signs you in, and never opens a step-up window.
+- It doesn't count as having MFA set up. You need a security key or authenticator app first.
+
+Each approval is signed separately. The gateway sends the phone a statement of the exact request: the app, commit,
+branch, pull request, message, who requested it and with which CI token. The phone shows it, and signs it when you
+confirm with Face ID or a fingerprint. A signature authorizes that one action on that one request, once, within five
+minutes. A signed approval can't be replayed, used on another request, or turned into a rejection.
+
+## Adding a Phone
+
+<Steps>
+
+1. Sign in on the phone app. It makes a device key and shows an eight-character code
+2. On your computer, go to **Account Security**. The phone appears under **Phones**, waiting for its code
+3. Type the code and click **Confirm**. This asks for your security key or authenticator app
+
+</Steps>
+
+The code is valid for 15 minutes. Five wrong codes remove the waiting phone, and so does adding another phone before
+confirming the first. Confirming needs both the phone (for the code) and one of your MFA factors, so someone with only
+your Google sign-in can't add a phone.
+
+## Removing a Phone
+
+Click **Remove** next to the phone in **Account Security → Phones** (this needs a step-up). When an admin resets your
+MFA, your phones are removed too.
+
+## The Audit Record
+
+An approval or rejection signed by a phone records the signed statement in the audit log, with:
+
+- `mfa_method`: `device_key`
+- `device_key` and `device_key_label`: which phone signed
+- `device_key_public`: the key's public key (DER SubjectPublicKeyInfo, base64)
+- `signed_statement` and `statement_signature`: the exact bytes the phone signed, and its signature
+- `signature_algorithm`: `ECDSA P-256 SHA-256 (ASN.1 DER)`
+
+Anyone can check the signature with the public key alone, without trusting the gateway's word for it.
+
+## Configuration
+
+Statements name the gateway they're for, so device keys need its public URL: `WEBAUTHN_ORIGIN`, or the URL from
+`DOMAIN` when that isn't set. Phones can't enroll on a gateway without one.
+
+## API
+
+For phone app developers. Every request uses the phone's session.
+
+| Method   | Path                                                   | Purpose                                     |
+| -------- | ------------------------------------------------------ | ------------------------------------------- |
+| `GET`    | `/api/v1/device-keys`                                  | List your phones                            |
+| `POST`   | `/api/v1/device-keys`                                  | Enroll a key; returns the code to show      |
+| `POST`   | `/api/v1/device-keys/{id}/confirm`                     | Confirm with the code (needs MFA)           |
+| `DELETE` | `/api/v1/device-keys/{id}`                             | Remove a phone (needs a step-up)            |
+| `POST`   | `/api/v1/deploy-approval-requests/{id}/device-key-challenge` | Get a statement to sign               |
+
+Enrolling takes `{label, platform, public_key}`: `platform` is `ios` or `android`, and `public_key` is the key's DER
+SubjectPublicKeyInfo, base64-encoded. Only P-256 keys are accepted.
+
+To approve or reject a request:
+
+<Steps>
+
+1. `POST /api/v1/deploy-approval-requests/{id}/device-key-challenge` with `{device_key_id, action}`, where `action` is
+   `approve` or `reject`. The response has `challenge_id`, `statement` (base64) and `expires_at`
+2. Show the decoded statement, then sign its exact bytes with the device key (ECDSA P-256 over SHA-256, ASN.1 DER)
+3. Send `POST /api/v1/deploy-approval-requests/{id}/approve` (or `/reject`) with the session token followed by
+   `.device_key.` and the base64 of `{"challenge_id": "...", "signature": "<base64>"}` as the bearer token
+
+</Steps>
+
+The statement is JSON with these fields, in this order: `v`, `gateway`, `action`, `target`, `approver`, `device_key`,
+`details` (the request's `app`, `commit`, `branch`, `pull_request`, `message`, `requested_by`, `ci_token` and
+`requested_at`), `nonce`, `issued_at` and `expires_at`. The gateway rebuilds it from the request when the signature
+arrives, and refuses the signature if anything changed since the phone showed it.

@@ -23,6 +23,16 @@ type MFAVerifier interface {
 		userAgent string,
 		sessionID *int64,
 	) (*mfa.VerificationResult, error)
+	VerifyDeviceKeySignature(
+		user *db.User,
+		challengeID string,
+		signature []byte,
+		action string,
+		target string,
+		ipAddress string,
+		userAgent string,
+		sessionID *int64,
+	) (*mfa.VerifiedDeviceKeyStatement, error)
 }
 
 // Verify that mfa.Service implements MFAVerifier

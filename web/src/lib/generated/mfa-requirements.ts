@@ -92,6 +92,12 @@ export const HTTP_ROUTE_MFA_REQUIREMENTS: HttpRouteMfaRequirement[] = [
   },
   {
     method: "DELETE",
+    pattern: "/api/v1/device-keys/:id",
+    permissions: ["auth:device_key:delete"],
+    mfaLevel: "step_up",
+  },
+  {
+    method: "DELETE",
     pattern: "/api/v1/integrations/slack",
     permissions: ["gateway:integration:delete"],
     mfaLevel: "step_up",
@@ -254,6 +260,12 @@ export const HTTP_ROUTE_MFA_REQUIREMENTS: HttpRouteMfaRequirement[] = [
   },
   {
     method: "GET",
+    pattern: "/api/v1/device-keys",
+    permissions: [],
+    mfaLevel: "none",
+  },
+  {
+    method: "GET",
     pattern: "/api/v1/info",
     permissions: [],
     mfaLevel: "none",
@@ -410,6 +422,12 @@ export const HTTP_ROUTE_MFA_REQUIREMENTS: HttpRouteMfaRequirement[] = [
   },
   {
     method: "POST",
+    pattern: "/api/v1/deploy-approval-requests/:id/device-key-challenge",
+    permissions: ["gateway:deploy_approval_request:read"],
+    mfaLevel: "none",
+  },
+  {
+    method: "POST",
     pattern: "/api/v1/deploy-approval-requests/:id/extend",
     permissions: ["gateway:deploy_approval_request:approve"],
     mfaLevel: "always",
@@ -418,6 +436,18 @@ export const HTTP_ROUTE_MFA_REQUIREMENTS: HttpRouteMfaRequirement[] = [
     method: "POST",
     pattern: "/api/v1/deploy-approval-requests/:id/reject",
     permissions: ["gateway:deploy_approval_request:approve"],
+    mfaLevel: "always",
+  },
+  {
+    method: "POST",
+    pattern: "/api/v1/device-keys",
+    permissions: ["auth:device_key:create"],
+    mfaLevel: "none",
+  },
+  {
+    method: "POST",
+    pattern: "/api/v1/device-keys/:id/confirm",
+    permissions: ["auth:device_key:update"],
     mfaLevel: "always",
   },
   {

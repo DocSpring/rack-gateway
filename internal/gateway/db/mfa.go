@@ -67,9 +67,9 @@ func (d *Database) SetUserMFAEnrolled(userID int64, enrolled bool) error {
 	return nil
 }
 
-// ResetUserMFA removes a user's MFA for an admin (resetBy): their methods, backup codes and trusted devices, and
-// it revokes their sessions and deletes their CLI logins in progress (which may have passed MFA already), all in
-// one transaction. Their API tokens are kept. They enroll a new method when they next sign in.
+// ResetUserMFA removes a user's MFA for an admin (resetBy): their methods, backup codes, device keys and trusted
+// devices, and it revokes their sessions and deletes their CLI logins in progress (which may have passed MFA
+// already), all in one transaction. Their API tokens are kept. They enroll a new method when they next sign in.
 //
 // It takes the user's row lock first, like every other change to a user's MFA, so it can't deadlock with them, and
 // a login can't add a session it misses: a login checks the user's MFA enrollment under the same lock
@@ -90,6 +90,9 @@ func (d *Database) ResetUserMFA(userID, resetBy int64) error {
 	}
 	if _, err := d.execTx(tx, "DELETE FROM mfa_backup_codes WHERE user_id = ?", userID); err != nil {
 		return fmt.Errorf("failed to delete backup codes: %w", err)
+	}
+	if _, err := d.execTx(tx, "DELETE FROM device_keys WHERE user_id = ?", userID); err != nil {
+		return fmt.Errorf("failed to delete device keys: %w", err)
 	}
 
 	if err := d.revokeTrustedDevicesTx(tx, userID, "admin_mfa_reset"); err != nil {

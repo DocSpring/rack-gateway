@@ -126,6 +126,10 @@ export default defineConfig({
                   slug: 'user-guide/mfa/trusted-devices',
                 },
                 { label: 'Backup Codes', slug: 'user-guide/mfa/backup-codes' },
+                {
+                  label: 'Phone Approvals',
+                  slug: 'user-guide/mfa/phone-approvals',
+                },
               ],
             },
           ],

@@ -61,6 +61,7 @@ func Setup(router *gin.Engine, cfg *Config) {
 	authenticated.Use(middleware.AuditBeforeActing(cfg.AuditLogger, cfg.Database))
 
 	registerMFARoutes(authenticated, cfg, h)
+	registerDeviceKeyRoutes(authenticated, cfg, h)
 	registerAPIRoutes(authenticated, cfg, h)
 	registerAdminRoutes(authenticated, cfg, h)
 	registerCLIProxyRoutes(api, cfg, h)

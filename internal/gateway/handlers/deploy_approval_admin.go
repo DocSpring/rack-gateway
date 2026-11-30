@@ -433,6 +433,9 @@ func (h *AdminHandler) finishApprovalAction(
 	for k, v := range extraDetails {
 		auditData[k] = v
 	}
+	for k, v := range deviceKeyAuditDetails(c) {
+		auditData[k] = v
+	}
 
 	logDeployApprovalAudit(
 		c.Request.Context(),
