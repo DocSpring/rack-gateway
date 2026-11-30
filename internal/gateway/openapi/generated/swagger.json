@@ -3000,6 +3000,230 @@
                 }
             }
         },
+        "/auth/mobile/complete": {
+            "post": {
+                "description": "Redeems the single-use login code delivered to the phone app, proving possession of the PKCE code\nverifier, and returns a mobile session token. The session verifies MFA with the phone's device key.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Finalize mobile login",
+                "parameters": [
+                    {
+                        "description": "Mobile login payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CLILoginCompleteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CLILoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/mobile/mfa/challenge": {
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Returns a statement of the current mobile session (device, address, sign-in time) for one of the\nuser's confirmed device keys to sign. Only a mobile session can call it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "MFA"
+                ],
+                "summary": "Start verifying a mobile session",
+                "parameters": [
+                    {
+                        "description": "Device key",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.MobileMFAChallengeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.DeviceKeyChallengeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/mobile/mfa/verify": {
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Checks a device key's signature of the current mobile session's statement and marks the session\nMFA-verified. It opens no step-up window, and approving or rejecting a deploy still needs a signature\nof its own.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "MFA"
+                ],
+                "summary": "Verify a mobile session with a device key",
+                "parameters": [
+                    {
+                        "description": "Signed challenge",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.MobileMFAVerifyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.MobileMFAVerifyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/mobile/start": {
+            "post": {
+                "description": "Starts a phone app login and returns the identity provider URL to open in the system browser.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Start mobile login",
+                "parameters": [
+                    {
+                        "description": "Mobile login parameters (redirect_uri is the app's callback)",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CLILoginStartRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CLILoginStartResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/web/callback": {
             "get": {
                 "description": "Validates the OAuth callback, issues a session cookie, and redirects to the SPA.",
@@ -6494,6 +6718,41 @@
                     }
                 },
                 "webauthn_available": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handlers.MobileMFAChallengeRequest": {
+            "type": "object",
+            "required": [
+                "device_key_id"
+            ],
+            "properties": {
+                "device_key_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.MobileMFAVerifyRequest": {
+            "type": "object",
+            "required": [
+                "challenge_id",
+                "signature"
+            ],
+            "properties": {
+                "challenge_id": {
+                    "type": "string"
+                },
+                "signature": {
+                    "description": "Signature is the base64 ECDSA P-256 signature (ASN.1 DER) over SHA-256 of the statement.",
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.MobileMFAVerifyResponse": {
+            "type": "object",
+            "properties": {
+                "mfa_verified": {
                     "type": "boolean"
                 }
             }

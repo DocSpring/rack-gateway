@@ -50,19 +50,28 @@ var (
 
 // validateCLIStart checks the CLI's loopback login parameters and returns a display-safe device name.
 func validateCLIStart(req CLILoginStartRequest) (string, error) {
-	if req.CodeChallengeMethod != cliChallengeMethod {
-		return "", errors.New("code_challenge_method must be S256")
-	}
-	if !cliChallengePattern.MatchString(req.CodeChallenge) {
-		return "", errors.New("code_challenge must be a base64url SHA-256 digest")
-	}
-	if !cliStatePattern.MatchString(req.State) {
-		return "", errors.New("state must be 16-128 base64url characters")
+	if err := validatePKCEStart(req); err != nil {
+		return "", err
 	}
 	if err := validateLoopbackRedirectURI(req.RedirectURI); err != nil {
 		return "", err
 	}
 	return sanitizeDeviceName(req.DeviceName), nil
+}
+
+// validatePKCEStart checks the PKCE code challenge and state a native client (the CLI or the phone app) starts a login
+// with.
+func validatePKCEStart(req CLILoginStartRequest) error {
+	if req.CodeChallengeMethod != cliChallengeMethod {
+		return errors.New("code_challenge_method must be S256")
+	}
+	if !cliChallengePattern.MatchString(req.CodeChallenge) {
+		return errors.New("code_challenge must be a base64url SHA-256 digest")
+	}
+	if !cliStatePattern.MatchString(req.State) {
+		return errors.New("state must be 16-128 base64url characters")
+	}
+	return nil
 }
 
 // validateLoopbackRedirectURI accepts only http://127.0.0.1:<port>/callback or http://[::1]:<port>/callback.

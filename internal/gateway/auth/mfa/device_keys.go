@@ -20,6 +20,9 @@ import (
 const (
 	DeviceKeyActionApproveDeploy = "deploy_approval_request.approve"
 	DeviceKeyActionRejectDeploy  = "deploy_approval_request.reject"
+	// DeviceKeyActionVerifyMobileSession verifies MFA for the phone's own mobile session, which can then read deploy
+	// approval requests. Approving or rejecting one still needs a signature of its own.
+	DeviceKeyActionVerifyMobileSession = "mobile_session.verify"
 )
 
 const (
@@ -31,8 +34,11 @@ const (
 	maxDeviceKeyLabel     = 100
 )
 
-// deviceKeyAllowedActions is what a new device key may sign: approving and rejecting deploys.
-var deviceKeyAllowedActions = []string{DeviceKeyActionApproveDeploy, DeviceKeyActionRejectDeploy}
+// deviceKeyAllowedActions is what a new device key may sign: approving and rejecting deploys, and verifying its
+// phone's mobile session.
+var deviceKeyAllowedActions = []string{
+	DeviceKeyActionApproveDeploy, DeviceKeyActionRejectDeploy, DeviceKeyActionVerifyMobileSession,
+}
 
 var (
 	// ErrInvalidDeviceKey is an enrollment with a bad label, platform or public key.

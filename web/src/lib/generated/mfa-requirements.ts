@@ -410,6 +410,18 @@ export const HTTP_ROUTE_MFA_REQUIREMENTS: HttpRouteMfaRequirement[] = [
   },
   {
     method: "POST",
+    pattern: "/api/v1/auth/mobile/mfa/challenge",
+    permissions: ["auth:mfa_verification:create"],
+    mfaLevel: "none",
+  },
+  {
+    method: "POST",
+    pattern: "/api/v1/auth/mobile/mfa/verify",
+    permissions: ["auth:mfa_verification:create"],
+    mfaLevel: "none",
+  },
+  {
+    method: "POST",
     pattern: "/api/v1/deploy-approval-requests",
     permissions: ["gateway:deploy_approval_request:create"],
     mfaLevel: "none",

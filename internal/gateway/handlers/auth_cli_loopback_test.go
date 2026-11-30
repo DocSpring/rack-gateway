@@ -93,6 +93,8 @@ func newLoopbackEnv(t *testing.T, requireMFA bool) *loopbackEnv {
 	router.POST("/api/v1/auth/cli/cancel", handler.CLILoginCancel)
 	router.GET("/api/v1/auth/cli/initiator", handler.CLILoginInitiator)
 	router.POST("/api/v1/auth/cli/complete", handler.CLILoginComplete)
+	router.POST("/api/v1/auth/mobile/start", handler.MobileLoginStart)
+	router.POST("/api/v1/auth/mobile/complete", handler.MobileLoginComplete)
 	return &loopbackEnv{router: router, database: database, oauth: oauth, sessions: sessions, auditLog: auditLog}
 }
 

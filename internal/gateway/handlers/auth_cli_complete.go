@@ -41,6 +41,14 @@ func buildChallengeURL(base string, params url.Values) string {
 // @Failure 500 {object} ErrorResponse
 // @Router /auth/cli/complete [post]
 func (h *AuthHandler) CLILoginComplete(c *gin.Context) {
+	h.redeemLoginCode(c, db.LoginClientCLI)
+}
+
+// redeemLoginCode redeems a login code for the kind of client that started the login (db.LoginClientCLI or
+// db.LoginClientMobile), proving possession of its PKCE code verifier, and answers with a session of that channel.
+// A CLI login has verified MFA in the browser (or is exempt); a mobile login hasn't, and its session verifies MFA
+// later with the phone's device key.
+func (h *AuthHandler) redeemLoginCode(c *gin.Context, client string) {
 	var req CLILoginCompleteRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
@@ -52,12 +60,13 @@ func (h *AuthHandler) CLILoginComplete(c *gin.Context) {
 	}
 
 	// Consuming deletes the login, so each login code can be tried exactly once.
-	record, err := h.database.ConsumeCLILoginCode(hashCLISecret(strings.TrimSpace(req.LoginCode)))
+	record, err := h.database.ConsumeCLILoginCode(hashCLISecret(strings.TrimSpace(req.LoginCode)), client)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load login"})
 		return
 	}
-	if record == nil || !record.MFAVerifiedAt.Valid || !record.LoginEmail.Valid ||
+	if record == nil || !record.LoginEmail.Valid ||
+		(client == db.LoginClientCLI && !record.MFAVerifiedAt.Valid) ||
 		!pkceS256Matches(strings.TrimSpace(req.CodeVerifier), record.CLICodeChallenge) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid or expired login code"})
 		return
@@ -70,19 +79,23 @@ func (h *AuthHandler) CLILoginComplete(c *gin.Context) {
 		return
 	}
 
-	if !h.recordAuthAttempt(c, audit.ActionSessionCreate, "cli", userRecord.Email, userRecord.Name) {
+	if !h.recordAuthAttempt(c, audit.ActionSessionCreate, client, userRecord.Email, userRecord.Name) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": audit.RefusalMessage(audit.ActionSessionCreate)})
 		return
 	}
-	sessionToken, session, err := h.createCLISession(c, userRecord, req)
-	h.recordAuthResult(c, audit.ActionSessionCreate, "cli", userRecord.Email, userRecord.Name, auditStatus(err))
+	sessionToken, session, err := h.createCLISession(c, userRecord, req, client)
+	h.recordAuthResult(c, audit.ActionSessionCreate, client, userRecord.Email, userRecord.Name, auditStatus(err))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create session"})
 		return
 	}
-	h.cliStampMFAVerification(session, record)
-
-	h.notifyCLILoginComplete(c, userRecord, session)
+	if client == db.LoginClientMobile {
+		h.exemptMobileSession(session, userRecord)
+		h.notifyMobileLoginComplete(c, userRecord)
+	} else {
+		h.cliStampMFAVerification(session, record)
+		h.notifyCLILoginComplete(c, userRecord, session)
+	}
 	c.JSON(http.StatusOK, h.buildCLILoginResponse(userRecord, record, sessionToken, session))
 }
 
@@ -158,10 +171,13 @@ func (h *AuthHandler) notifyUnauthorizedCLILogin(c *gin.Context, record *db.CLIL
 	)
 }
 
+// createCLISession creates the session a login code is redeemed for. channel is the login's client ("cli" or
+// "mobile").
 func (h *AuthHandler) createCLISession(
 	c *gin.Context,
 	user *db.User,
 	req CLILoginCompleteRequest,
+	channel string,
 ) (string, *db.UserSession, error) {
 	deviceID := strings.TrimSpace(req.DeviceID)
 	if deviceID == "" {
@@ -177,13 +193,13 @@ func (h *AuthHandler) createCLISession(
 	}
 
 	return h.sessions.CreateSession(user, auth.SessionMetadata{
-		Channel:        "cli",
+		Channel:        channel,
 		DeviceID:       deviceID,
 		DeviceName:     sanitizeDeviceName(req.DeviceName),
 		DeviceMetadata: deviceMeta,
 		IPAddress:      c.ClientIP(),
 		UserAgent:      c.GetHeader("User-Agent"),
-		Extra:          map[string]interface{}{"login_flow": "cli"},
+		Extra:          map[string]interface{}{"login_flow": channel},
 		TTLOverride:    cliSessionTTL,
 	})
 }

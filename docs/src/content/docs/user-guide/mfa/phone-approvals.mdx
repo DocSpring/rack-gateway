@@ -17,8 +17,9 @@ The Rack Gateway phone app is in development. This page describes the gateway's 
 
 A device key is not an MFA method like your security key or authenticator app:
 
-- It can approve and reject deploy approval requests, and nothing else. Every other action that needs MFA refuses it.
-- It never signs you in, and never opens a step-up window.
+- It can approve and reject deploy approval requests, and verify its own phone's sign-in. Every other action that
+  needs MFA refuses it.
+- It never signs you in on a computer, and never opens a step-up window.
 - It doesn't count as having MFA set up. You need a security key or authenticator app first.
 
 Each approval is signed separately. The gateway sends the phone a statement of the exact request: the app, commit,
@@ -30,7 +31,7 @@ minutes. A signed approval can't be replayed, used on another request, or turned
 
 <Steps>
 
-1. Sign in on the phone app. It makes a device key and shows an eight-character code
+1. Sign in on the phone app with Google. It makes a device key and shows an eight-character code
 2. On your computer, go to **Account Security**. The phone appears under **Phones**, waiting for its code
 3. Type the code and click **Confirm**. This asks for your security key or authenticator app
 
@@ -38,7 +39,23 @@ minutes. A signed approval can't be replayed, used on another request, or turned
 
 The code is valid for 15 minutes. Five wrong codes remove the waiting phone, and so does adding another phone before
 confirming the first. Confirming needs both the phone (for the code) and one of your MFA factors, so someone with only
-your Google sign-in can't add a phone.
+your Google sign-in can't add a phone. Confirming also completes the phone's sign-in.
+
+## Signing In on the Phone
+
+The phone app signs in with Google in the system browser, through the same redirect URI as the CLI, so there's nothing
+to add in the Google Cloud console. The phone's session can only:
+
+- list and add your phones
+- verify its sign-in with its device key
+- once verified, list deploy approval requests and approve or reject them, each with a signature of its own
+
+Everything else, including the rack itself, refuses it. Until the phone's sign-in is verified, it can only add its key
+or verify with one. The first sign-in is verified when you confirm the phone's key on your computer. Later sign-ins (a
+reinstalled app, a session that expired) are verified with Face ID or a fingerprint: the phone signs a statement of the
+new sign-in (the device, its address and the time) with the key you already confirmed.
+
+The phone's session lasts 90 days. You can revoke it with the other sessions on your account.
 
 ## Removing a Phone
 
@@ -64,7 +81,29 @@ Statements name the gateway they're for, so device keys need its public URL: `WE
 
 ## API
 
-For phone app developers. Every request uses the phone's session.
+For phone app developers. Every request after sign-in sends the phone's session token as `Authorization: Bearer`.
+
+### Sign-in
+
+The app signs in with PKCE, like the CLI ([RFC 8252](https://www.rfc-editor.org/rfc/rfc8252)), with its custom URL
+scheme instead of a loopback address:
+
+<Steps>
+
+1. `POST /api/v1/auth/mobile/start` with `code_challenge` (S256 of a random verifier), `code_challenge_method: "S256"`,
+   `state` (16 to 128 base64url characters), `redirect_uri: "com.docspring.rackgateway:/auth/callback"` and
+   `device_name`. The response has `auth_url`
+2. Open `auth_url` in `ASWebAuthenticationSession` (iOS) or a Custom Tab (Android). After Google, the gateway sends the
+   browser to the redirect URI with `code` and your `state`, or `error`
+3. `POST /api/v1/auth/mobile/complete` with `login_code` (the `code`), `code_verifier`, `device_name`, `device_os` and
+   `client_version`. The response has the session `token`, and `mfa_verified`
+4. If `mfa_verified` is false: enroll a key (first sign-in), or verify with a confirmed one (below)
+
+</Steps>
+
+A login code is valid for two minutes, once. `POST /api/v1/auth/cli/logout` with the session token signs the phone out.
+
+### Device Keys and Approvals
 
 | Method   | Path                                                   | Purpose                                     |
 | -------- | ------------------------------------------------------ | ------------------------------------------- |
@@ -73,6 +112,8 @@ For phone app developers. Every request uses the phone's session.
 | `POST`   | `/api/v1/device-keys/{id}/confirm`                     | Confirm with the code (needs MFA)           |
 | `DELETE` | `/api/v1/device-keys/{id}`                             | Remove a phone (needs a step-up)            |
 | `POST`   | `/api/v1/deploy-approval-requests/{id}/device-key-challenge` | Get a statement to sign               |
+| `POST`   | `/api/v1/auth/mobile/mfa/challenge`                    | Get a statement of this sign-in to sign     |
+| `POST`   | `/api/v1/auth/mobile/mfa/verify`                       | Verify this sign-in with the signature      |
 
 Enrolling takes `{label, platform, public_key}`: `platform` is `ios` or `android`, and `public_key` is the key's DER
 SubjectPublicKeyInfo, base64-encoded. Only P-256 keys are accepted.
@@ -89,7 +130,12 @@ To approve or reject a request:
 
 </Steps>
 
-The statement is JSON with these fields, in this order: `v`, `gateway`, `action`, `target`, `approver`, `device_key`,
+To verify a sign-in, send `{device_key_id}` to `/api/v1/auth/mobile/mfa/challenge`, sign the statement the same way,
+and send `{challenge_id, signature}` (base64) to `/api/v1/auth/mobile/mfa/verify`. Its `action` is
+`mobile_session.verify`, its `target` the session's ID, and its `details` the session's `device_name`, `ip_address`,
+`user_agent` and `signed_in_at`.
+
+An approval statement is JSON with these fields, in this order: `v`, `gateway`, `action`, `target`, `approver`, `device_key`,
 `details` (the request's `app`, `commit`, `branch`, `pull_request`, `message`, `requested_by`, `ci_token` and
 `requested_at`), `nonce`, `issued_at` and `expires_at`. The gateway rebuilds it from the request when the signature
 arrives, and refuses the signature if anything changed since the phone showed it.

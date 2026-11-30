@@ -50,6 +50,9 @@ var httpRouteSpecs = []RouteSpec{
 	newSelfRoute("POST", "/api/v1/device-keys", Auth(ResourceDeviceKey, ActionCreate)),
 	newSelfRoute("POST", "/api/v1/device-keys/:id/confirm", Auth(ResourceDeviceKey, ActionUpdate)),
 	newSelfRoute("DELETE", "/api/v1/device-keys/:id", Auth(ResourceDeviceKey, ActionDelete)),
+	// A mobile session verifies MFA with a device key's signature
+	newSelfRoute("POST", "/api/v1/auth/mobile/mfa/challenge", Auth(ResourceMFAVerification, ActionCreate)),
+	newSelfRoute("POST", "/api/v1/auth/mobile/mfa/verify", Auth(ResourceMFAVerification, ActionCreate)),
 
 	// Authenticated info
 	{

@@ -10,6 +10,12 @@ import (
 // cliLoginLive restricts queries to CLI logins started within the last 10 minutes.
 const cliLoginLive = "created_at > NOW() - INTERVAL '10 minutes'"
 
+// Login clients: who started a login through the CLI login flow (see cli_login_states.client).
+const (
+	LoginClientCLI    = "cli"
+	LoginClientMobile = "mobile"
+)
+
 // CLILoginState is a CLI login in progress. The state column is the gateway's own OAuth
 // state for the Google leg; the CLI never needs it. The CLI is identified by its PKCE code
 // challenge, its loopback redirect URI and its own state value.
@@ -19,6 +25,7 @@ type CLILoginState struct {
 	CLICodeChallenge   string
 	CLIRedirectURI     string
 	CLIState           string
+	Client             string
 	InitiatorIP        sql.NullString
 	InitiatorDevice    sql.NullString
 	BrowserBindingHash sql.NullString
@@ -42,11 +49,13 @@ type NewCLILogin struct {
 	CLICodeChallenge  string
 	CLIRedirectURI    string
 	CLIState          string
-	InitiatorIP       string
-	InitiatorDevice   string
+	// Client is LoginClientCLI (the default) or LoginClientMobile.
+	Client          string
+	InitiatorIP     string
+	InitiatorDevice string
 }
 
-const cliLoginColumns = `state, oauth_code_verifier, cli_code_challenge, cli_redirect_uri, cli_state,
+const cliLoginColumns = `state, oauth_code_verifier, cli_code_challenge, cli_redirect_uri, cli_state, client,
                initiator_ip, initiator_device, browser_binding_hash, enrollment_required, login_email, login_name,
                mfa_verified_at, mfa_exempt, mfa_method_id, login_error, created_at, updated_at`
 
@@ -55,17 +64,21 @@ func (d *Database) CreateCLILoginState(login NewCLILogin) error {
 	if err := d.DeleteExpiredCLILoginStates(); err != nil {
 		return err
 	}
+	if login.Client == "" {
+		login.Client = LoginClientCLI
+	}
 	_, err := d.exec(`
         INSERT INTO cli_login_states (
-            state, oauth_code_verifier, cli_code_challenge, cli_redirect_uri, cli_state,
+            state, oauth_code_verifier, cli_code_challenge, cli_redirect_uri, cli_state, client,
             initiator_ip, initiator_device, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
     `,
 		login.State,
 		login.OAuthCodeVerifier,
 		login.CLICodeChallenge,
 		login.CLIRedirectURI,
 		login.CLIState,
+		login.Client,
 		nullableString(login.InitiatorIP, 64),
 		nullableString(login.InitiatorDevice, 64),
 	)
@@ -87,7 +100,7 @@ func (d *Database) BindCLILoginBrowser(state, bindingHash, email, name string) (
             login_name = ?,
             oauth_code_verifier = NULL,
             updated_at = NOW()
-        WHERE state = ? AND browser_binding_hash IS NULL AND `+cliLoginLive,
+        WHERE state = ? AND client = 'cli' AND browser_binding_hash IS NULL AND `+cliLoginLive,
 		bindingHash, email, name, state)
 	if err != nil {
 		return false, fmt.Errorf("failed to bind CLI login browser: %w", err)
@@ -190,14 +203,39 @@ func (d *Database) SetCLILoginCode(state, codeHash string) (bool, error) {
 	return rows == 1, nil
 }
 
-// ConsumeCLILoginCode atomically deletes and returns the live CLI login holding the login code.
-// Each code can be redeemed at most once, and never once the login has failed. Returns nil when no live login holds
-// the code.
-func (d *Database) ConsumeCLILoginCode(codeHash string) (*CLILoginState, error) {
+// CompleteMobileLogin records who signed in to a mobile login and stores the hash of its single-use login code, valid
+// for two minutes. A mobile login has no browser step: the code goes straight to the app, which redeems it with its
+// PKCE code verifier. Returns false when the login isn't a live mobile login that nobody has signed in to yet.
+func (d *Database) CompleteMobileLogin(state, email, name, codeHash string) (bool, error) {
+	res, err := d.exec(`
+        UPDATE cli_login_states
+        SET login_email = ?,
+            login_name = ?,
+            oauth_code_verifier = NULL,
+            login_code_hash = ?,
+            login_code_expires_at = NOW() + INTERVAL '2 minutes',
+            updated_at = NOW()
+        WHERE state = ? AND client = 'mobile' AND login_email IS NULL AND login_error IS NULL AND `+cliLoginLive,
+		email, name, codeHash, state)
+	if err != nil {
+		return false, fmt.Errorf("failed to complete mobile login: %w", err)
+	}
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("failed to complete mobile login: %w", err)
+	}
+	return rows == 1, nil
+}
+
+// ConsumeCLILoginCode atomically deletes and returns the live login of the given client (LoginClientCLI or
+// LoginClientMobile) holding the login code. Each code can be redeemed at most once, never once the login has failed,
+// and only by the kind of client that started the login. Returns nil when no such login holds the code.
+func (d *Database) ConsumeCLILoginCode(codeHash, client string) (*CLILoginState, error) {
 	row := d.queryRow(`
         DELETE FROM cli_login_states
-        WHERE login_code_hash = ? AND login_code_expires_at > NOW() AND login_error IS NULL AND `+cliLoginLive+`
-        RETURNING `+cliLoginColumns, codeHash)
+        WHERE login_code_hash = ? AND client = ? AND login_code_expires_at > NOW() AND login_error IS NULL
+          AND `+cliLoginLive+`
+        RETURNING `+cliLoginColumns, codeHash, client)
 	record, err := scanCLILoginState(row)
 	if err != nil {
 		return nil, fmt.Errorf("failed to consume CLI login code: %w", err)
@@ -221,6 +259,7 @@ func scanCLILoginState(row *sql.Row) (*CLILoginState, error) {
 		&record.CLICodeChallenge,
 		&record.CLIRedirectURI,
 		&record.CLIState,
+		&record.Client,
 		&record.InitiatorIP,
 		&record.InitiatorDevice,
 		&record.BrowserBindingHash,

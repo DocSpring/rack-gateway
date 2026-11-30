@@ -29,6 +29,8 @@ func registerAuthRoutes(api *gin.RouterGroup, cfg *Config, h *handlerSet) {
 	authGroup.GET("/auth/cli/return", h.auth.CLILoginReturn)
 	authGroup.POST("/auth/cli/cancel", h.auth.CLILoginCancel)
 	authGroup.GET("/auth/cli/initiator", h.auth.CLILoginInitiator)
+	authGroup.POST("/auth/mobile/start", h.auth.MobileLoginStart)
+	authGroup.POST("/auth/mobile/complete", h.auth.MobileLoginComplete)
 	authGroup.GET("/auth/web/login", h.auth.WebLoginStart)
 	authGroup.HEAD("/auth/web/login", h.auth.WebLoginStart)
 	authGroup.GET("/auth/web/callback", h.auth.WebLoginCallback)
@@ -140,6 +142,15 @@ func registerDeviceKeyRoutes(authenticated *gin.RouterGroup, cfg *Config, h *han
 	deviceKeys.POST("", h.auth.EnrollDeviceKey)
 	deviceKeys.POST("/:id/confirm", h.auth.ConfirmDeviceKey)
 	deviceKeys.DELETE("/:id", h.auth.DeleteDeviceKey)
+
+	// A mobile session verifies MFA with a device key (its bearer requests skip the CSRF check)
+	mobileMFA := authenticated.Group("/auth/mobile/mfa")
+	mobileMFA.Use(middleware.RateLimit(cfg.Config, cfg.SecurityNotifier))
+	if cfg.SessionManager != nil {
+		mobileMFA.Use(middleware.CSRF(cfg.SessionManager))
+	}
+	mobileMFA.POST("/challenge", h.auth.StartMobileMFAChallenge)
+	mobileMFA.POST("/verify", h.auth.VerifyMobileMFA)
 }
 
 func registerGlobalSettingsRoutes(authenticated *gin.RouterGroup, cfg *Config, h *handlerSet) {

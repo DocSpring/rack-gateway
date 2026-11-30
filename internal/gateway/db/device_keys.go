@@ -157,9 +157,11 @@ func (d *Database) ConfirmDeviceKey(userID int64, publicID, code string) (*Devic
 	var id int64
 	var storedHash sql.NullString
 	var failures int
-	err = tx.QueryRow(d.rebind(`SELECT id, confirmation_code_hash, failed_confirmations FROM device_keys
+	var createdBySession sql.NullInt64
+	err = tx.QueryRow(d.rebind(`SELECT id, confirmation_code_hash, failed_confirmations, created_by_session_id
+		FROM device_keys
 		WHERE user_id = ? AND public_id = ? AND (confirmed_at IS NOT NULL OR confirmation_expires_at > NOW())`),
-		userID, publicID).Scan(&id, &storedHash, &failures)
+		userID, publicID).Scan(&id, &storedHash, &failures, &createdBySession)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrDeviceKeyNotFound
 	}
@@ -184,10 +186,48 @@ func (d *Database) ConfirmDeviceKey(userID int64, publicID, code string) (*Devic
 	if err != nil {
 		return nil, err
 	}
+	// The phone's mobile session, which enrolled the key, is verified by its confirmation.
+	if createdBySession.Valid {
+		if _, err := d.verifyMobileSessionTx(tx, createdBySession.Int64, userID); err != nil {
+			return nil, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("failed to commit device key confirmation: %w", err)
 	}
 	return key, nil
+}
+
+// VerifyMobileSession marks the user's live mobile session MFA-verified, without a step-up window: its phone signed a
+// statement with a confirmed device key. Returns false when it isn't the user's live mobile session.
+func (d *Database) VerifyMobileSession(sessionID, userID int64) (bool, error) {
+	tx, err := d.db.Begin()
+	if err != nil {
+		return false, fmt.Errorf("failed to begin mobile session verification: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	verified, err := d.verifyMobileSessionTx(tx, sessionID, userID)
+	if err != nil {
+		return false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("failed to commit mobile session verification: %w", err)
+	}
+	return verified, nil
+}
+
+func (d *Database) verifyMobileSessionTx(tx *sql.Tx, sessionID, userID int64) (bool, error) {
+	res, err := d.execTx(tx, `UPDATE user_sessions SET mfa_verified_at = NOW(), updated_at = NOW()
+		WHERE id = ? AND user_id = ? AND channel = 'mobile' AND revoked_at IS NULL AND expires_at > NOW()`,
+		sessionID, userID)
+	if err != nil {
+		return false, fmt.Errorf("failed to verify mobile session: %w", err)
+	}
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("failed to verify mobile session: %w", err)
+	}
+	return rows == 1, nil
 }
 
 func (d *Database) countDeviceKeyFailureTx(tx *sql.Tx, id int64, failures int) error {

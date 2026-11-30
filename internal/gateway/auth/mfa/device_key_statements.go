@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/DocSpring/rack-gateway/internal/gateway/db"
@@ -59,8 +60,38 @@ type DeployApprovalDetails struct {
 
 // deviceKeyStatements describe each action's target. The target is the route's :id.
 var deviceKeyStatements = map[string]func(*db.Database, string) (any, error){
-	DeviceKeyActionApproveDeploy: describeDeployApproval,
-	DeviceKeyActionRejectDeploy:  describeDeployApproval,
+	DeviceKeyActionApproveDeploy:       describeDeployApproval,
+	DeviceKeyActionRejectDeploy:        describeDeployApproval,
+	DeviceKeyActionVerifyMobileSession: describeMobileSession,
+}
+
+// MobileSessionDetails describes the mobile session a statement verifies: the sign-in the person confirms.
+type MobileSessionDetails struct {
+	DeviceName string `json:"device_name"`
+	IPAddress  string `json:"ip_address"`
+	UserAgent  string `json:"user_agent"`
+	SignedInAt string `json:"signed_in_at"`
+}
+
+// describeMobileSession describes a live mobile session by its ID.
+func describeMobileSession(database *db.Database, target string) (any, error) {
+	id, err := strconv.ParseInt(target, 10, 64)
+	if err != nil {
+		return nil, ErrDeviceKeyAction
+	}
+	session, err := database.GetSessionByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if session == nil || session.Channel != db.LoginClientMobile || session.RevokedAt != nil {
+		return nil, ErrDeviceKeyAction
+	}
+	return MobileSessionDetails{
+		DeviceName: session.DeviceName,
+		IPAddress:  session.IPAddress,
+		UserAgent:  session.UserAgent,
+		SignedInAt: session.CreatedAt.UTC().Format(time.RFC3339),
+	}, nil
 }
 
 func describeDeployApproval(database *db.Database, publicID string) (any, error) {
@@ -179,7 +210,7 @@ type VerifiedDeviceKeyStatement struct {
 // statement, ASN.1 DER encoded (what the Secure Enclave and Android Keystore produce). The statement is built again
 // from the target as it is now, and a target that changed since the phone showed it is refused. Failures count
 // toward an attempt limit of their own, like each kind of MFA factor's. A device key is never an MFA factor: a
-// verified signature authorizes this request only.
+// verified signature authorizes the one action it names (an approval, or verifying its phone's mobile session).
 func (s *Service) VerifyDeviceKeySignature(
 	user *db.User, challengeID string, signature []byte, action, target, ipAddress, userAgent string,
 	sessionID *int64,

@@ -42,6 +42,9 @@ func Authenticated(authService *auth.Service) gin.HandlerFunc {
 			return
 		}
 
+		if !allowMobileSessionRoute(c, authUser) {
+			return
+		}
 		if err := setUserRolesAndName(c, authUser); err != nil {
 			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
 			c.Abort()
@@ -151,6 +154,11 @@ func CLIOnly(authService *auth.Service) gin.HandlerFunc {
 		if !nextCalled {
 			// Authentication failed and response already written
 			c.Abort()
+			return
+		}
+		// The phone app's session never reaches the rack
+		if authUser, ok := auth.GetAuthUser(c.Request.Context()); ok && isMobileSession(authUser) {
+			refuseMobileSession(c)
 			return
 		}
 

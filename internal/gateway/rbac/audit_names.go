@@ -41,6 +41,8 @@ var auditActions = map[string]string{
 	"POST /api/v1/auth/mfa/verify":                    "mfa.verify",
 	"POST /api/v1/auth/mfa/webauthn/assertion/verify": "mfa.verify",
 	"POST /api/v1/auth/mfa/webauthn/assertion/start":  "mfa.challenge",
+	"POST /api/v1/auth/mobile/mfa/verify":             "mfa.verify",
+	"POST /api/v1/auth/mobile/mfa/challenge":          "mfa.challenge",
 }
 
 // AuditName is how a route's audit entries name its requests.

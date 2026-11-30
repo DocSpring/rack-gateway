@@ -73,6 +73,9 @@ import type {
   HandlersJobResponse,
   HandlersLockUserRequest,
   HandlersMFAStatusResponse,
+  HandlersMobileMFAChallengeRequest,
+  HandlersMobileMFAVerifyRequest,
+  HandlersMobileMFAVerifyResponse,
   HandlersRawAuditLogsResponse,
   HandlersRevokeAllSessionsResponse,
   HandlersRevokeSessionResponse,
@@ -1106,6 +1109,94 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
+   * Redeems the single-use login code delivered to the phone app, proving possession of the PKCE code
+   * verifier, and returns a mobile session token. The session verifies MFA with the phone's device key.
+   * @summary Finalize mobile login
+   */
+  const postAuthMobileComplete = (
+    handlersCLILoginCompleteRequest: HandlersCLILoginCompleteRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersCLILoginResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersCLILoginResponse>(
+      {
+        url: `/auth/mobile/complete`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersCLILoginCompleteRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Returns a statement of the current mobile session (device, address, sign-in time) for one of the
+   * user's confirmed device keys to sign. Only a mobile session can call it.
+   * @summary Start verifying a mobile session
+   */
+  const postAuthMobileMfaChallenge = (
+    handlersMobileMFAChallengeRequest: HandlersMobileMFAChallengeRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersDeviceKeyChallengeResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersDeviceKeyChallengeResponse>(
+      {
+        url: `/auth/mobile/mfa/challenge`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersMobileMFAChallengeRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Checks a device key's signature of the current mobile session's statement and marks the session
+   * MFA-verified. It opens no step-up window, and approving or rejecting a deploy still needs a signature
+   * of its own.
+   * @summary Verify a mobile session with a device key
+   */
+  const postAuthMobileMfaVerify = (
+    handlersMobileMFAVerifyRequest: HandlersMobileMFAVerifyRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersMobileMFAVerifyResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersMobileMFAVerifyResponse>(
+      {
+        url: `/auth/mobile/mfa/verify`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersMobileMFAVerifyRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Starts a phone app login and returns the identity provider URL to open in the system browser.
+   * @summary Start mobile login
+   */
+  const postAuthMobileStart = (
+    handlersCLILoginStartRequest: HandlersCLILoginStartRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersCLILoginStartResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersCLILoginStartResponse>(
+      {
+        url: `/auth/mobile/start`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersCLILoginStartRequest,
+      },
+      options,
+    );
+  };
+
+  /**
    * Validates the OAuth callback, issues a session cookie, and redirects to the SPA.
    * @summary Complete web OAuth login
    */
@@ -1306,7 +1397,7 @@ export const getRackGatewayAPI = () => {
   /**
    * Stores a phone's new device key, unconfirmed, and returns a code for the phone to show. The key
    * can't sign anything until the person types the code in the web UI (confirm).
-   * @summary Enrol a device key
+   * @summary Enroll a device key
    */
   const postDeviceKeys = (
     handlersEnrollDeviceKeyRequest: HandlersEnrollDeviceKeyRequest,
@@ -1862,6 +1953,10 @@ export const getRackGatewayAPI = () => {
     postAuthMfaVerify,
     postAuthMfaWebauthnAssertionStart,
     postAuthMfaWebauthnAssertionVerify,
+    postAuthMobileComplete,
+    postAuthMobileMfaChallenge,
+    postAuthMobileMfaVerify,
+    postAuthMobileStart,
     getAuthWebCallback,
     getAuthWebLogin,
     postAuthWebLogout,
@@ -2233,6 +2328,28 @@ export type PostAuthMfaWebauthnAssertionVerifyResult = NonNullable<
     ReturnType<
       ReturnType<typeof getRackGatewayAPI>["postAuthMfaWebauthnAssertionVerify"]
     >
+  >
+>;
+export type PostAuthMobileCompleteResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileComplete"]>
+  >
+>;
+export type PostAuthMobileMfaChallengeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getRackGatewayAPI>["postAuthMobileMfaChallenge"]
+    >
+  >
+>;
+export type PostAuthMobileMfaVerifyResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileMfaVerify"]>
+  >
+>;
+export type PostAuthMobileStartResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileStart"]>
   >
 >;
 export type GetAuthWebCallbackResult = NonNullable<
