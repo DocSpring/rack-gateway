@@ -74,6 +74,9 @@ func (d *Database) ConsumeTOTPTimeStep(
 const (
 	MFAMethodTypeTOTP     = 1
 	MFAMethodTypeWebAuthn = 2
+	// MFAMethodTypeDeviceKey is a phone's device key signature. It isn't an MFA method, but its failures are
+	// limited like each kind of factor's.
+	MFAMethodTypeDeviceKey = 3
 )
 
 var (

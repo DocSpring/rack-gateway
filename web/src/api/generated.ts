@@ -8,6 +8,7 @@
 import type {
   DbAPIToken,
   DbAuditLog,
+  DbDeviceKey,
   DbRackTLSCert,
   DbSlackIntegration,
   DbUser,
@@ -53,6 +54,7 @@ import type {
   HandlersCLILoginStartRequest,
   HandlersCLILoginStartResponse,
   HandlersCLILogoutResponse,
+  HandlersConfirmDeviceKeyRequest,
   HandlersConfirmTOTPEnrollmentRequest,
   HandlersConfirmWebAuthnEnrollmentRequest,
   HandlersCreateAPITokenRequest,
@@ -60,6 +62,10 @@ import type {
   HandlersCreateUserRequest,
   HandlersDeployApprovalRequestList,
   HandlersDeployApprovalRequestResponse,
+  HandlersDeviceKeyChallengeRequest,
+  HandlersDeviceKeyChallengeResponse,
+  HandlersEnrollDeviceKeyRequest,
+  HandlersEnrollDeviceKeyResponse,
   HandlersEnvValuesResponse,
   HandlersHealthResponse,
   HandlersInfoResponse,
@@ -1218,6 +1224,29 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
+   * Returns a statement of the deploy approval request for one of the current user's device keys to
+   * sign, to approve or reject it. Send the signature with the approve or reject request.
+   * @summary Get a statement for a device key to sign
+   */
+  const postDeployApprovalRequestsIdDeviceKeyChallenge = (
+    id: string,
+    handlersDeviceKeyChallengeRequest: HandlersDeviceKeyChallengeRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersDeviceKeyChallengeResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersDeviceKeyChallengeResponse>(
+      {
+        url: `/deploy-approval-requests/${id}/device-key-challenge`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersDeviceKeyChallengeRequest,
+      },
+      options,
+    );
+  };
+
+  /**
    * Extends the expiry time for an approved deploy approval request
    * @summary Extend a deploy approval request expiry
    */
@@ -1256,6 +1285,78 @@ export const getRackGatewayAPI = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         data: handlersUpdateDeployApprovalRequestStatusRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Lists the current user's phone device keys: confirmed ones and one waiting for confirmation.
+   * @summary List device keys
+   */
+  const getDeviceKeys = (
+    options?: SecondParameter<typeof createGatewayClient<DbDeviceKey[]>>,
+  ) => {
+    return createGatewayClient<DbDeviceKey[]>(
+      { url: `/device-keys`, method: "GET" },
+      options,
+    );
+  };
+
+  /**
+   * Stores a phone's new device key, unconfirmed, and returns a code for the phone to show. The key
+   * can't sign anything until the person types the code in the web UI (confirm).
+   * @summary Enrol a device key
+   */
+  const postDeviceKeys = (
+    handlersEnrollDeviceKeyRequest: HandlersEnrollDeviceKeyRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersEnrollDeviceKeyResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersEnrollDeviceKeyResponse>(
+      {
+        url: `/device-keys`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersEnrollDeviceKeyRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Removes one of the current user's device keys, confirmed or not.
+   * @summary Remove a device key
+   */
+  const deleteDeviceKeysId = (
+    id: string,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersStatusResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersStatusResponse>(
+      { url: `/device-keys/${id}`, method: "DELETE" },
+      options,
+    );
+  };
+
+  /**
+   * Confirms the current user's unconfirmed device key with the code the phone shows. Needs MFA on the
+   * request. Five wrong codes delete the key.
+   * @summary Confirm a device key
+   */
+  const postDeviceKeysIdConfirm = (
+    id: string,
+    handlersConfirmDeviceKeyRequest: HandlersConfirmDeviceKeyRequest,
+    options?: SecondParameter<typeof createGatewayClient<DbDeviceKey>>,
+  ) => {
+    return createGatewayClient<DbDeviceKey>(
+      {
+        url: `/device-keys/${id}/confirm`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersConfirmDeviceKeyRequest,
       },
       options,
     );
@@ -1768,8 +1869,13 @@ export const getRackGatewayAPI = () => {
     getDeployApprovalRequests,
     postDeployApprovalRequestsIdApprove,
     getDeployApprovalRequestsIdAuditLogs,
+    postDeployApprovalRequestsIdDeviceKeyChallenge,
     postDeployApprovalRequestsIdExtend,
     postDeployApprovalRequestsIdReject,
+    getDeviceKeys,
+    postDeviceKeys,
+    deleteDeviceKeysId,
+    postDeviceKeysIdConfirm,
     getHealth,
     getInfo,
     getIntegrationsSlack,
@@ -2168,6 +2274,15 @@ export type GetDeployApprovalRequestsIdAuditLogsResult = NonNullable<
     >
   >
 >;
+export type PostDeployApprovalRequestsIdDeviceKeyChallengeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getRackGatewayAPI
+      >["postDeployApprovalRequestsIdDeviceKeyChallenge"]
+    >
+  >
+>;
 export type PostDeployApprovalRequestsIdExtendResult = NonNullable<
   Awaited<
     ReturnType<
@@ -2180,6 +2295,22 @@ export type PostDeployApprovalRequestsIdRejectResult = NonNullable<
     ReturnType<
       ReturnType<typeof getRackGatewayAPI>["postDeployApprovalRequestsIdReject"]
     >
+  >
+>;
+export type GetDeviceKeysResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["getDeviceKeys"]>>
+>;
+export type PostDeviceKeysResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["postDeviceKeys"]>>
+>;
+export type DeleteDeviceKeysIdResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["deleteDeviceKeysId"]>
+  >
+>;
+export type PostDeviceKeysIdConfirmResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["postDeviceKeysIdConfirm"]>
   >
 >;
 export type GetHealthResult = NonNullable<

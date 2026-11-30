@@ -3376,6 +3376,82 @@
                 }
             }
         },
+        "/deploy-approval-requests/{id}/device-key-challenge": {
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Returns a statement of the deploy approval request for one of the current user's device keys to\nsign, to approve or reject it. Send the signature with the approve or reject request.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Get a statement for a device key to sign",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Deploy approval request public ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Device key and action",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.DeviceKeyChallengeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.DeviceKeyChallengeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/deploy-approval-requests/{id}/extend": {
             "post": {
                 "security": [
@@ -3485,6 +3561,235 @@
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/handlers.DeployApprovalRequestResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/device-keys": {
+            "get": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Lists the current user's phone device keys: confirmed ones and one waiting for confirmation.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "List device keys",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/db.DeviceKey"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Stores a phone's new device key, unconfirmed, and returns a code for the phone to show. The key\ncan't sign anything until the person types the code in the web UI (confirm).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Enroll a device key",
+                "parameters": [
+                    {
+                        "description": "Device key",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.EnrollDeviceKeyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.EnrollDeviceKeyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/device-keys/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Removes one of the current user's device keys, confirmed or not.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Remove a device key",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Device key ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.StatusResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/device-keys/{id}/confirm": {
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Confirms the current user's unconfirmed device key with the code the phone shows. Needs MFA on the\nrequest. Five wrong codes delete the key.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Confirm a device key",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Device key ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Confirmation code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ConfirmDeviceKeyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/db.DeviceKey"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     },
                     "404": {
@@ -5255,6 +5560,38 @@
                 }
             }
         },
+        "db.DeviceKey": {
+            "type": "object",
+            "properties": {
+                "allowed_actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "confirmation_expires_at": {
+                    "type": "string"
+                },
+                "confirmed_at": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "last_used_at": {
+                    "type": "string"
+                },
+                "platform": {
+                    "type": "string"
+                }
+            }
+        },
         "db.RackTLSCert": {
             "type": "object",
             "properties": {
@@ -5568,6 +5905,17 @@
                 }
             }
         },
+        "handlers.ConfirmDeviceKeyRequest": {
+            "type": "object",
+            "required": [
+                "code"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.ConfirmTOTPEnrollmentRequest": {
             "type": "object",
             "required": [
@@ -5807,6 +6155,71 @@
                 },
                 "updated_at": {
                     "type": "string"
+                }
+            }
+        },
+        "handlers.DeviceKeyChallengeRequest": {
+            "type": "object",
+            "required": [
+                "action",
+                "device_key_id"
+            ],
+            "properties": {
+                "action": {
+                    "description": "Action is approve or reject.",
+                    "type": "string"
+                },
+                "device_key_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.DeviceKeyChallengeResponse": {
+            "type": "object",
+            "properties": {
+                "challenge_id": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "statement": {
+                    "description": "Statement is the exact bytes to sign (ECDSA P-256 over SHA-256), base64-encoded. They are JSON: the phone\nshows the request from them.",
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.EnrollDeviceKeyRequest": {
+            "type": "object",
+            "required": [
+                "label",
+                "platform",
+                "public_key"
+            ],
+            "properties": {
+                "label": {
+                    "description": "Label names the phone, e.g. \"Nathan's iPhone\".",
+                    "type": "string"
+                },
+                "platform": {
+                    "description": "Platform is ios or android.",
+                    "type": "string"
+                },
+                "public_key": {
+                    "description": "PublicKey is the key's DER SubjectPublicKeyInfo, base64-encoded. Only ECDSA P-256 keys are accepted.",
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.EnrollDeviceKeyResponse": {
+            "type": "object",
+            "properties": {
+                "confirmation_code": {
+                    "description": "ConfirmationCode is shown on the phone; the person types it in the web UI to confirm the key.",
+                    "type": "string"
+                },
+                "device_key": {
+                    "$ref": "#/definitions/db.DeviceKey"
                 }
             }
         },

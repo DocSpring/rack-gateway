@@ -5,6 +5,7 @@
 
 export const QUERY_KEYS = {
   MFA_STATUS: ['mfa-status'],
+  DEVICE_KEYS: ['device-keys'] as const,
   USER: ['user'] as const,
   USER_SESSIONS: ['userSessions'] as const,
   USER_AUDIT_LOGS: ['userAuditLogs'] as const,

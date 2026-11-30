@@ -218,6 +218,13 @@ func (m *mockMFAService) VerifyWebAuthnAssertion(
 	return &mfa.VerificationResult{MethodID: 1}, nil
 }
 
+// VerifyDeviceKeySignature refuses every device key: the settings routes never take one.
+func (*mockMFAService) VerifyDeviceKeySignature(
+	*db.User, string, []byte, string, string, string, string, *int64,
+) (*mfa.VerifiedDeviceKeyStatement, error) {
+	return nil, mfa.ErrDeviceKeySignature
+}
+
 func setupRouterWithMFAMiddleware(
 	_ *testing.T,
 	method string,

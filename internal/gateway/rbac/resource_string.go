@@ -32,11 +32,12 @@ func _() {
 	_ = x[ResourceMFAVerification-21]
 	_ = x[ResourceTrustedDevice-22]
 	_ = x[ResourceAuditLog-23]
+	_ = x[ResourceDeviceKey-24]
 }
 
-const _Resource_name = "appbuilddeployenvinstancelogobjectprocessrackreleaseapi_tokendeploy_approval_requestintegrationjobsecretsettinguserauthmfa_backup_codesmfa_methodmfa_preferencesmfa_verificationtrusted_deviceaudit_log"
+const _Resource_name = "appbuilddeployenvinstancelogobjectprocessrackreleaseapi_tokendeploy_approval_requestintegrationjobsecretsettinguserauthmfa_backup_codesmfa_methodmfa_preferencesmfa_verificationtrusted_deviceaudit_logdevice_key"
 
-var _Resource_index = [...]uint8{0, 3, 8, 14, 17, 25, 28, 34, 41, 45, 52, 61, 84, 95, 98, 104, 111, 115, 119, 135, 145, 160, 176, 190, 199}
+var _Resource_index = [...]uint8{0, 3, 8, 14, 17, 25, 28, 34, 41, 45, 52, 61, 84, 95, 98, 104, 111, 115, 119, 135, 145, 160, 176, 190, 199, 209}
 
 func (i Resource) String() string {
 	idx := int(i) - 0

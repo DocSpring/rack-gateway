@@ -109,7 +109,13 @@ func enforceAlwaysMFA(c *gin.Context, mfaService MFAVerifier, database *db.Datab
 		c.Next()
 		return
 	}
-	if !verifyInlineMFA(c, mfaService, database, authUser) {
+	var verified bool
+	if authUser.MFAType == mfaTypeDeviceKey {
+		verified = verifyDeviceKeyProof(c, mfaService, database, authUser)
+	} else {
+		verified = verifyInlineMFA(c, mfaService, database, authUser)
+	}
+	if !verified {
 		if !c.IsAborted() {
 			denyMFA(c)
 		}
@@ -336,6 +342,10 @@ func verifyByType(
 			return handleVerifyError(c, authUser.MFAType, err)
 		}
 		return true
+	case mfaTypeDeviceKey:
+		// Only a route that needs MFA on every request takes a device key (enforceAlwaysMFA)
+		refuseDeviceKey(c)
+		return false
 	default:
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{
 			"error":   "invalid_mfa_type",
@@ -354,8 +364,11 @@ func handleVerifyError(c *gin.Context, mfaType string, err error) bool {
 		return false
 	}
 	message := "Verification code is incorrect or has expired. Please try again."
-	if mfaType == "webauthn" {
+	switch mfaType {
+	case "webauthn":
 		message = "Security key verification failed. Please try again."
+	case mfaTypeDeviceKey:
+		message = "Device key verification failed. Please try again."
 	}
 	c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 		"error":   "mfa_verification_failed",

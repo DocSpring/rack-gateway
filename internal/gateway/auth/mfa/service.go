@@ -2,6 +2,7 @@ package mfa
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/GeertJohan/yubigo"
@@ -30,8 +31,11 @@ type Service struct {
 	backupCodePepper []byte
 	yubiAuth         yubiAuthVerifier
 	webAuthn         *webauthn.WebAuthn
-	emailSender      email.Sender
-	timeFunc         func() time.Time
+	// origin is the gateway's web origin (its public URL). Device key statements name it, so a signature for one
+	// gateway can't be used at another.
+	origin      string
+	emailSender email.Sender
+	timeFunc    func() time.Time
 }
 
 // IsWebAuthnConfigured returns true if WebAuthn is available.
@@ -126,6 +130,7 @@ func NewService(
 		backupCodePepper: backupCodePepper,
 		yubiAuth:         yubiAuth,
 		webAuthn:         webAuthnClient,
+		origin:           strings.TrimSuffix(strings.TrimSpace(webAuthnOrigin), "/"),
 		emailSender:      emailSender,
 	}, nil
 }
