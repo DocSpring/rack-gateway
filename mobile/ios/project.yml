@@ -1,0 +1,59 @@
+# XcodeGen spec for the Rack Gateway iPhone app. Generate the project with `xcodegen generate` (the .xcodeproj isn't
+# committed). Pass your Apple team when you build: DEVELOPMENT_TEAM=<team ID>.
+name: RackGateway
+options:
+  bundleIdPrefix: com.docspring
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  DeviceKey:
+    path: ../DeviceKey
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  RackGateway:
+    type: application
+    platform: iOS
+    sources:
+      - RackGateway
+    dependencies:
+      - package: DeviceKey
+    info:
+      path: RackGateway/Info.plist
+      properties:
+        CFBundleDisplayName: Rack Gateway
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSFaceIDUsageDescription: Face ID approves and rejects deploys with this phone's device key.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.docspring.rackgateway
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: true
+  RackGatewayTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - RackGatewayTests
+    dependencies:
+      - target: RackGateway
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.docspring.rackgateway.tests
+schemes:
+  RackGateway:
+    build:
+      targets:
+        RackGateway: all
+        RackGatewayTests: [test]
+    test:
+      targets:
+        - RackGatewayTests
