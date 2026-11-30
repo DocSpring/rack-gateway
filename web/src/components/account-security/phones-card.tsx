@@ -48,7 +48,7 @@ export function PhonesCard() {
         <CardTitle>Phones</CardTitle>
         <CardDescription>
           Phones with the Rack Gateway app approve and reject deploys with Face ID or a fingerprint.
-          They can't do anything else. Sign in on the app, then type the code it shows here.
+          They do nothing else. Sign in on the app, then type the code it shows here.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
