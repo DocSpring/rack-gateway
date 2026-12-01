@@ -44,12 +44,14 @@ RUN VERSION=$(node -p "require('./web/package.json').version") && \
     -o /out/rack-gateway-api ./cmd/gateway \
     && /out/rack-gateway-api build-info
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
+# apk upgrade takes Alpine's security fixes that came out after the base image (release builds use no cache).
 # ca-certificates for outbound TLS. No curl: the compose healthcheck uses busybox wget.
 # /app/certs is made here because COPY --chmod would give a directory it creates the file's mode, which leaves no
 # search bit for the runtime user.
-RUN apk --no-cache add ca-certificates \
+RUN apk --no-cache upgrade \
+    && apk --no-cache add ca-certificates \
     && addgroup -S -g 10001 gateway \
     && adduser -S -D -H -u 10001 -G gateway -s /sbin/nologin gateway \
     && mkdir -p /app/certs
