@@ -24,7 +24,6 @@ struct Statement: Decodable, Equatable {
 
     static let approveDeploy = "deploy_approval_request.approve"
     static let rejectDeploy = "deploy_approval_request.reject"
-    static let verifyMobileSession = "mobile_session.verify"
 }
 
 /// A statement that passed ``StatementCheck``, with the exact bytes to sign.

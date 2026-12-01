@@ -33,21 +33,13 @@ struct RootView: View {
                 ApprovalDetailView(route: route)
             }
         }
-        .task(id: pollInterval) {
-            // Refresh while open: often while a key waits for its code, so the screen moves on by itself.
+        .task {
+            // Refresh while open, so new deploys show up without pulling to refresh.
             while !Task.isCancelled {
                 await model.refreshAll()
-                try? await Task.sleep(for: pollInterval)
+                try? await Task.sleep(for: .seconds(20))
             }
         }
-    }
-
-    private var pollInterval: Duration {
-        let waiting = model.accounts.contains {
-            if case .awaitingConfirmation = model.state(of: $0) { return true }
-            return false
-        }
-        return waiting ? .seconds(3) : .seconds(20)
     }
 }
 
@@ -91,15 +83,11 @@ private struct AccountSection: View {
         switch model.state(of: account) {
         case .loading:
             ProgressView()
-        case .signedOut:
-            Button("Sign In with Google") { run { try await signIn() } }.disabled(working)
-        case let .awaitingConfirmation(code):
-            ConfirmationCodeView(account: account, code: code)
-        case .needsVerification:
-            Button("Confirm This Sign-In with Face ID") {
-                run { try await model.verifySession(account) }
+        case let .signedOut(reason):
+            if let reason {
+                Text(reason).foregroundStyle(.secondary)
             }
-            .disabled(working)
+            Button("Sign In with Google") { run { try await signIn() } }.disabled(working)
         case .ready:
             let requests = model.approvals[account.id] ?? []
             if requests.isEmpty {
@@ -129,32 +117,6 @@ private struct AccountSection: View {
             defer { working = false }
             do { try await work() } catch { self.error = error.localizedDescription }
         }
-    }
-}
-
-private struct ConfirmationCodeView: View {
-    let account: GatewayAccount
-    let code: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Set up this phone").font(.headline)
-            Text("On your computer, open Account Security on \(account.title) and type this code under Phones:")
-                .font(.subheadline)
-            Text(code)
-                .font(.system(.largeTitle, design: .monospaced).weight(.semibold))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity)
-            Link("Open \(account.title)/app/account/security", destination: securityURL)
-                .font(.footnote)
-            Text("This screen moves on by itself once you've typed it.")
-                .font(.footnote).foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var securityURL: URL {
-        account.baseURL.appending(path: "app/account/security")
     }
 }
 

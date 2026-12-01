@@ -11,8 +11,6 @@ struct GatewayAccount: Codable, Identifiable, Equatable, Sendable {
     var sessionExpiresAt: Date
     /// The gateway's ID for this phone's device key, once enrolled.
     var deviceKeyID: String?
-    /// The code to type into the web UI, while the key waits for it.
-    var confirmationCode: String?
 
     /// The tag of this account's Secure Enclave key. Each gateway gets its own key.
     var keyTag: String { "com.docspring.rackgateway.device-key.\(id.uuidString)" }
@@ -23,11 +21,8 @@ struct GatewayAccount: Codable, Identifiable, Equatable, Sendable {
 /// Where an account stands, from signed out to able to approve deploys.
 enum AccountState: Equatable {
     case loading
-    case signedOut
-    /// The phone's key is enrolled and waits for its code in the web UI.
-    case awaitingConfirmation(code: String)
-    /// The key is confirmed, and this sign-in needs Face ID before the gateway shows approvals.
-    case needsVerification
+    /// Needs a sign-in (with MFA in the sign-in sheet). The reason says why, when there is one.
+    case signedOut(reason: String?)
     case ready
     case failed(String)
 }

@@ -12,13 +12,13 @@ side: `docs/src/content/docs/user-guide/mfa/phone-approvals.mdx`.
 ## How the iPhone app works
 
 1. **Sign in.** The person types the gateway's address and signs in with Google in the system browser sheet
-   (`ASWebAuthenticationSession`). The app uses PKCE with the gateway's `/auth/mobile/start` and
+   (`ASWebAuthenticationSession`), then verifies one of their MFA factors on the gateway's page in the same sheet (a
+   TOTP code, a passkey or a security key). The app uses PKCE with the gateway's `/auth/mobile/start` and
    `/auth/mobile/complete`, and gets a mobile session token, kept in the keychain on this device only.
-2. **Set up the phone.** The app creates a Secure Enclave key (Face ID, with the faces enrolled now), enrolls its
-   public key and shows the gateway's confirmation code. The person types the code under Phones on the web UI's
-   Account Security page, which needs their usual MFA. That confirms the key and verifies this sign-in.
-3. **Later sign-ins** are verified by signing the gateway's statement of the new session with Face ID.
-4. **Approve or reject.** The app asks the gateway for a statement of that one action on that one deploy, checks
+2. **Set up the phone.** Right after signing in, while the sign-in's MFA step-up is recent, the app creates a Secure
+   Enclave key (Face ID, with the faces enrolled now) and enrolls its public key. If the phone loses its key later,
+   signing in again adds a new one.
+3. **Approve or reject.** The app asks the gateway for a statement of that one action on that one deploy, checks
    it names this gateway, action, deploy, person and key, shows its details, and signs those exact bytes with Face
    ID. The signature goes inline with the session token on the approve or reject request.
 

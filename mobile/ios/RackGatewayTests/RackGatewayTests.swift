@@ -119,8 +119,10 @@ func aStatementForSomethingElseIsRefused(field: String, value: String) {
 
 @Test func unauthorizedResponsesAreSortedByCause() {
     func body(_ json: String) -> Data { Data(json.utf8) }
+    #expect(GatewayClient.error(status: 401, data: body(#"{"error":"mfa_step_up_required"}"#), authenticated: true)
+        == .stepUpNeeded)
     #expect(GatewayClient.error(status: 401, data: body(#"{"error":"mfa_required"}"#), authenticated: true)
-        == .verificationNeeded)
+        == .signedOut)
     #expect(GatewayClient.error(
         status: 401, data: body(#"{"error":"authentication failed: session invalid"}"#), authenticated: true
     ) == .signedOut)

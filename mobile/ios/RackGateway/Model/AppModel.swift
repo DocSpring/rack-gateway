@@ -72,6 +72,11 @@ final class AppModel {
         account.sessionExpiresAt = login.expiresAt
         try SessionTokenStore.save(login.token, for: account.id)
         save(account)
+        // Adding the phone's key needs the step-up the sign-in sheet's MFA has just opened, so do it now.
+        let client = GatewayClient(baseURL: baseURL, token: login.token)
+        if !(try await hasUsableKey(account, client: client)) {
+            try await enroll(account, client: client)
+        }
         await refresh(account.id)
     }
 
@@ -89,75 +94,43 @@ final class AppModel {
     func refresh(_ id: UUID) async {
         guard let account = accounts.first(where: { $0.id == id }) else { return }
         guard let token = SessionTokenStore.load(for: id), account.sessionExpiresAt > .now else {
-            states[id] = .signedOut
+            states[id] = .signedOut(reason: nil)
             return
         }
         let client = GatewayClient(baseURL: account.baseURL, token: token)
         do {
-            let state = try await resolveState(account, client: client)
-            if state == .ready {
-                approvals[id] = try await client.pendingDeployApprovals()
+            guard try await hasUsableKey(account, client: client) else {
+                // The phone lost its key (or the gateway removed it): a new one needs a fresh sign-in's step-up.
+                states[id] = .signedOut(reason: "Sign in again to add this phone.")
+                return
             }
-            states[id] = state
+            approvals[id] = try await client.pendingDeployApprovals()
+            states[id] = .ready
         } catch GatewayError.signedOut {
             SessionTokenStore.delete(for: id)
-            states[id] = .signedOut
-        } catch GatewayError.verificationNeeded {
-            states[id] = .needsVerification
+            states[id] = .signedOut(reason: nil)
         } catch {
             states[id] = .failed(error.localizedDescription)
         }
     }
 
-    /// Works out where the account stands, enrolling a new key when the phone has no usable one.
-    private func resolveState(_ account: GatewayAccount, client: GatewayClient) async throws -> AccountState {
-        let records = try await client.listDeviceKeys()
-        let localKey = try keyStore.load(tag: account.keyTag)
-        if let keyID = account.deviceKeyID, localKey != nil, let record = records.first(where: { $0.id == keyID }) {
-            if record.confirmedAt != nil {
-                if account.confirmationCode != nil {
-                    var updated = account
-                    updated.confirmationCode = nil
-                    save(updated)
-                }
-                return .ready
-            }
-            let stillValid = (record.confirmationExpiresAt ?? .distantFuture) > .now
-            if let code = account.confirmationCode, stillValid {
-                return .awaitingConfirmation(code: code)
-            }
-        }
-        return try await enroll(account, client: client)
+    /// Whether this phone still has the key the gateway knows for the account.
+    private func hasUsableKey(_ account: GatewayAccount, client: GatewayClient) async throws -> Bool {
+        guard let keyID = account.deviceKeyID, try keyStore.load(tag: account.keyTag) != nil else { return false }
+        return try await client.listDeviceKeys().contains { $0.id == keyID }
     }
 
-    private func enroll(_ account: GatewayAccount, client: GatewayClient) async throws -> AccountState {
+    private func enroll(_ account: GatewayAccount, client: GatewayClient) async throws {
         let key = try keyStore.create(tag: account.keyTag, access: .biometryCurrentSet)
-        let enrollment = try await client.enrollDeviceKey(EnrollDeviceKeyRequest(
+        let record = try await client.enrollDeviceKey(EnrollDeviceKeyRequest(
             label: DeviceInfo.name, publicKey: key.publicKeyDER().base64EncodedString()
         ))
         var updated = account
-        updated.deviceKeyID = enrollment.deviceKey.id
-        updated.confirmationCode = enrollment.confirmationCode
+        updated.deviceKeyID = record.id
         save(updated)
-        return .awaitingConfirmation(code: enrollment.confirmationCode)
     }
 
     // MARK: Face ID
-
-    /// Verifies this sign-in by signing the gateway's statement of the session with the phone's key.
-    func verifySession(_ account: GatewayAccount) async throws {
-        let (client, key, keyID) = try signingContext(account, reason: "Confirm this sign-in to \(account.title)")
-        let challenge = try await client.startMobileMFAChallenge(deviceKeyID: keyID)
-        let checked = try StatementCheck(
-            gatewayOrigin: account.baseURL.origin, action: Statement.verifyMobileSession,
-            target: String(account.sessionID), approver: account.email, deviceKeyID: keyID
-        ).check(challenge)
-        let signature = try await key.sign(checked.bytes)
-        try await client.verifyMobileMFA(SignedChallenge(
-            challengeID: checked.challengeID, signature: signature.base64EncodedString()
-        ))
-        await refresh(account.id)
-    }
 
     /// Gets the gateway's statement of approving or rejecting a deploy, checked, for the person to read.
     func prepareDecision(

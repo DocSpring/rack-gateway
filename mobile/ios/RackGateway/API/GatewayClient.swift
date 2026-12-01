@@ -4,8 +4,8 @@ import Foundation
 enum GatewayError: Error, Equatable, LocalizedError {
     /// The session is gone (expired, revoked or signed out elsewhere): sign in again.
     case signedOut
-    /// The mobile session hasn't verified MFA with the phone's key yet.
-    case verificationNeeded
+    /// The sign-in's MFA step-up has expired, so the phone can't add its key: sign in again.
+    case stepUpNeeded
     case http(status: Int, message: String)
     case network(String)
     case invalidResponse
@@ -13,7 +13,7 @@ enum GatewayError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .signedOut: "Your session has ended. Sign in again."
-        case .verificationNeeded: "Confirm this sign-in with Face ID first."
+        case .stepUpNeeded: "Sign in again to add this phone."
         case let .http(status, message): message.isEmpty ? "The gateway answered \(status)." : message
         case let .network(message): message
         case .invalidResponse: "The gateway sent a response the app can't read."
@@ -37,21 +37,14 @@ struct GatewayClient: Sendable {
         try await send("POST", "auth/mobile/complete", body: request)
     }
 
-    func startMobileMFAChallenge(deviceKeyID: String) async throws -> DeviceKeyChallengeResponse {
-        try await send("POST", "auth/mobile/mfa/challenge", body: MobileMFAChallengeRequest(deviceKeyID: deviceKeyID))
-    }
-
-    func verifyMobileMFA(_ signed: SignedChallenge) async throws {
-        let _: EmptyResponse = try await send("POST", "auth/mobile/mfa/verify", body: signed)
-    }
-
     // MARK: Device keys
 
     func listDeviceKeys() async throws -> [DeviceKeyRecord] {
         try await send("GET", "device-keys")
     }
 
-    func enrollDeviceKey(_ request: EnrollDeviceKeyRequest) async throws -> EnrollDeviceKeyResponse {
+    /// Adds the phone's key. The gateway needs the sign-in's MFA step-up to be recent: enroll right after signing in.
+    func enrollDeviceKey(_ request: EnrollDeviceKeyRequest) async throws -> DeviceKeyRecord {
         try await send("POST", "device-keys", body: request)
     }
 
@@ -135,10 +128,13 @@ struct GatewayClient: Sendable {
         let code = body?.error ?? ""
         let message = body?.message ?? body?.error ?? ""
         if status == 401, authenticated {
-            // A pending mobile session is refused with mfa_required; a token the gateway doesn't accept, with an
-            // authentication error. Any other 401 (a signature that didn't verify) is that request's own failure.
-            if code == "mfa_required" { return .verificationNeeded }
-            if code.hasPrefix("authentication failed") || code.hasPrefix("missing auth") { return .signedOut }
+            // Adding a key after the sign-in's step-up window is refused with mfa_step_up_required. A session that
+            // hasn't verified MFA (mfa_required) or a token the gateway doesn't accept needs a new sign-in. Any other
+            // 401 (a signature that didn't verify) is that request's own failure.
+            if code == "mfa_step_up_required" { return .stepUpNeeded }
+            if code == "mfa_required" || code.hasPrefix("authentication failed") || code.hasPrefix("missing auth") {
+                return .signedOut
+            }
         }
         return .http(status: status, message: message)
     }

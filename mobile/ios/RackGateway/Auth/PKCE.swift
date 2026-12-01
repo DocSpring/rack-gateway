@@ -57,6 +57,7 @@ enum LoginCallback {
             switch code {
             case "unauthorized": "That Google account isn't a user of this gateway."
             case "expired": "The sign-in took too long. Try again."
+            case "canceled": "Sign-in canceled."
             default: "The gateway refused the sign-in (\(code))."
             }
         }

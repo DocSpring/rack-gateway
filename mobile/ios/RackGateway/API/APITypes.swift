@@ -65,14 +65,10 @@ struct DeviceKeyRecord: Decodable, Equatable {
     let label: String
     let platform: String
     let allowedActions: [String]?
-    let confirmedAt: Date?
-    let confirmationExpiresAt: Date?
 
     enum CodingKeys: String, CodingKey {
         case id, label, platform
         case allowedActions = "allowed_actions"
-        case confirmedAt = "confirmed_at"
-        case confirmationExpiresAt = "confirmation_expires_at"
     }
 }
 
@@ -88,16 +84,6 @@ struct EnrollDeviceKeyRequest: Encodable {
     }
 }
 
-struct EnrollDeviceKeyResponse: Decodable {
-    let deviceKey: DeviceKeyRecord
-    let confirmationCode: String
-
-    enum CodingKeys: String, CodingKey {
-        case deviceKey = "device_key"
-        case confirmationCode = "confirmation_code"
-    }
-}
-
 struct DeviceKeyChallengeRequest: Encodable {
     let deviceKeyID: String
     /// "approve" or "reject".
@@ -106,14 +92,6 @@ struct DeviceKeyChallengeRequest: Encodable {
     enum CodingKeys: String, CodingKey {
         case deviceKeyID = "device_key_id"
         case action
-    }
-}
-
-struct MobileMFAChallengeRequest: Encodable {
-    let deviceKeyID: String
-
-    enum CodingKeys: String, CodingKey {
-        case deviceKeyID = "device_key_id"
     }
 }
 
@@ -130,7 +108,7 @@ struct DeviceKeyChallengeResponse: Decodable {
     }
 }
 
-/// A signed challenge: the body of /auth/mobile/mfa/verify, and the JSON in a deploy approval's inline proof.
+/// A signed challenge: the JSON in a deploy approval's inline proof.
 struct SignedChallenge: Codable {
     let challengeID: String
     /// Base64 ECDSA P-256 signature (ASN.1 DER) over SHA-256 of the statement.
