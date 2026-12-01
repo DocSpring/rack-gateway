@@ -40,6 +40,8 @@ struct StatementCheck {
     let target: String
     let approver: String
     let deviceKeyID: String
+    /// Details the statement must carry, such as the deploy the person is looking at.
+    var details: [String: String] = [:]
 
     enum Failure: Error, Equatable, CustomStringConvertible {
         case unreadable
@@ -71,6 +73,9 @@ struct StatementCheck {
         ]
         for (field, actual, wanted) in expected where actual != wanted {
             throw Failure.mismatch(field: field)
+        }
+        for (key, wanted) in details.sorted(by: { $0.key < $1.key }) where (statement.details[key] ?? "") != wanted {
+            throw Failure.mismatch(field: key)
         }
         guard statement.version == 1 else { throw Failure.mismatch(field: "version") }
         guard let expiry = try? Date(statement.expiresAt, strategy: .iso8601), expiry > now else {

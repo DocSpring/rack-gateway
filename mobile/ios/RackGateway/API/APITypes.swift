@@ -140,6 +140,14 @@ struct DeployApprovalRequest: Decodable, Identifiable, Equatable {
         [createdByName, createdByEmail, createdByAPITokenName].compactMap { $0 }.first { !$0.isEmpty } ?? "unknown"
     }
 
+    /// What the gateway's statement must say about this deploy: the details the person sees on screen.
+    var statementDetails: [String: String] {
+        [
+            "app": app ?? "", "commit": gitCommitHash, "branch": gitBranch ?? "", "message": message,
+            "pull_request": prURL ?? "", "ci_token": targetAPITokenName ?? "",
+        ]
+    }
+
     enum CodingKeys: String, CodingKey {
         case publicID = "public_id"
         case message, status, app

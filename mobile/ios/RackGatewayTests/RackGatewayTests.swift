@@ -99,6 +99,14 @@ func aStatementForSomethingElseIsRefused(field: String, value: String) {
     #expect(throws: StatementCheck.Failure.self) { try approveCheck.check(challenge([field: value]), now: issued) }
 }
 
+@Test func aStatementMustDescribeTheDeployOnScreen() throws {
+    var check = approveCheck
+    check.details = ["app": "web", "commit": "abc", "branch": ""]
+    _ = try check.check(challenge(), now: issued)
+    check.details["commit"] = "def"
+    #expect(throws: StatementCheck.Failure.mismatch(field: "commit")) { try check.check(challenge(), now: issued) }
+}
+
 @Test func anExpiredOrUnreadableStatementIsRefused() {
     #expect(throws: StatementCheck.Failure.expired) {
         try approveCheck.check(challenge(expires: issued.addingTimeInterval(-1)), now: issued)

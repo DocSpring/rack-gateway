@@ -132,32 +132,22 @@ final class AppModel {
 
     // MARK: Face ID
 
-    /// Gets the gateway's statement of approving or rejecting a deploy, checked, for the person to read.
-    func prepareDecision(
-        _ request: DeployApprovalRequest, approve: Bool, on account: GatewayAccount
-    ) async throws -> CheckedStatement {
-        guard let keyID = account.deviceKeyID, let token = SessionTokenStore.load(for: account.id) else {
-            throw GatewayError.signedOut
-        }
-        let client = GatewayClient(baseURL: account.baseURL, token: token)
+    /// Approves or rejects the deploy the person is looking at: gets the gateway's statement, checks it says exactly
+    /// that (this gateway, action, deploy and person, and the details on screen), and signs it with Face ID.
+    func decide(_ request: DeployApprovalRequest, approve: Bool, on account: GatewayAccount) async throws {
+        let app = request.app.flatMap { $0.isEmpty ? nil : $0 } ?? "this deploy"
+        let (client, key, keyID) = try signingContext(
+            account, reason: "\(approve ? "Approve" : "Reject") \(app) on \(account.title)"
+        )
         let challenge = try await client.startDeployChallenge(
             id: request.publicID, deviceKeyID: keyID, action: approve ? "approve" : "reject"
         )
-        return try StatementCheck(
+        let checked = try StatementCheck(
             gatewayOrigin: account.baseURL.origin,
             action: approve ? Statement.approveDeploy : Statement.rejectDeploy,
-            target: request.publicID, approver: account.email, deviceKeyID: keyID
+            target: request.publicID, approver: account.email, deviceKeyID: keyID,
+            details: request.statementDetails
         ).check(challenge)
-    }
-
-    /// Signs the statement with Face ID and sends the decision.
-    func confirmDecision(
-        _ checked: CheckedStatement, for request: DeployApprovalRequest, approve: Bool, on account: GatewayAccount
-    ) async throws {
-        let app = checked.statement.details["app"].flatMap { $0.isEmpty ? nil : $0 } ?? "this deploy"
-        let (client, key, _) = try signingContext(
-            account, reason: "\(approve ? "Approve" : "Reject") \(app) on \(account.title)"
-        )
         let signature = try await key.sign(checked.bytes)
         try await client.decideDeploy(id: request.publicID, approve: approve, signed: SignedChallenge(
             challengeID: checked.challengeID, signature: signature.base64EncodedString()
