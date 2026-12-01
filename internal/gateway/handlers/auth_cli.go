@@ -125,7 +125,7 @@ func (h *AuthHandler) CLILoginCallback(c *gin.Context) {
 		return
 	}
 	if record == nil || record.BrowserBindingHash.Valid || record.LoginEmail.Valid {
-		// Unknown, expired, already being completed in another browser, or (a mobile login) already signed in.
+		// Unknown, expired, or already being completed in another browser.
 		cliRedirectWithError(c, "expired")
 		return
 	}
@@ -148,10 +148,6 @@ func (h *AuthHandler) CLILoginCallback(c *gin.Context) {
 	}
 	if errCode != "" {
 		returnErrorToCLI(c, record, errCode)
-		return
-	}
-	if record.Client == db.LoginClientMobile {
-		h.returnLoginCodeToApp(c, record, login)
 		return
 	}
 	h.bindCLILoginBrowser(c, record, login.Email, login.Name)

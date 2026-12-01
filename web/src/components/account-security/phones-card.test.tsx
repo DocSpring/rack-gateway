@@ -8,7 +8,6 @@ import { PhonesCard } from './phones-card'
 const { deviceKeyApi } = vi.hoisted(() => ({
   deviceKeyApi: {
     listDeviceKeys: vi.fn(),
-    confirmDeviceKey: vi.fn(),
     deleteDeviceKey: vi.fn(),
   },
 }))
@@ -30,36 +29,27 @@ describe('PhonesCard', () => {
     vi.clearAllMocks()
     deviceKeyApi.listDeviceKeys.mockResolvedValue([
       {
-        id: 'dk_pending',
-        label: 'New Pixel',
+        id: 'dk_pixel',
+        label: 'Pixel',
         platform: 'android',
         created_at: '2026-12-01T00:00:00Z',
       },
       {
-        id: 'dk_confirmed',
+        id: 'dk_iphone',
         label: 'Work iPhone',
         platform: 'ios',
         created_at: '2026-11-30T00:00:00Z',
-        confirmed_at: '2026-11-30T00:05:00Z',
+        last_used_at: '2026-11-30T00:05:00Z',
       },
     ])
   })
 
-  it('confirms a waiting phone with the code it shows', async () => {
-    deviceKeyApi.confirmDeviceKey.mockResolvedValue({ id: 'dk_pending' })
-    const user = userEvent.setup()
+  it('lists the phones that can approve deploys', async () => {
     renderCard()
 
-    const input = await screen.findByLabelText('Code shown on New Pixel')
-    expect(screen.getByText(/waiting for its code/)).toBeInTheDocument()
-    expect(screen.queryByLabelText('Code shown on Work iPhone')).not.toBeInTheDocument()
-
-    await user.type(input, 'abcd-2345')
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
-
-    await waitFor(() =>
-      expect(deviceKeyApi.confirmDeviceKey).toHaveBeenCalledWith('dk_pending', 'abcd-2345')
-    )
+    expect(await screen.findByText('Work iPhone')).toBeInTheDocument()
+    expect(screen.getByText('Pixel')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
   it('shows nothing until a phone has enrolled', async () => {
@@ -79,6 +69,6 @@ describe('PhonesCard', () => {
     const removeButtons = screen.getAllByRole('button', { name: 'Remove' })
     await user.click(removeButtons[1])
 
-    await waitFor(() => expect(deviceKeyApi.deleteDeviceKey).toHaveBeenCalledWith('dk_confirmed'))
+    await waitFor(() => expect(deviceKeyApi.deleteDeviceKey).toHaveBeenCalledWith('dk_iphone'))
   })
 })

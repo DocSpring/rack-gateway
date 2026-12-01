@@ -7,10 +7,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// CLILoginInitiatorResponse says where a CLI login was started.
+// CLILoginInitiatorResponse says where a CLI login (or the phone app's) was started.
 type CLILoginInitiatorResponse struct {
 	Device string `json:"device,omitempty"`
 	IP     string `json:"ip,omitempty"`
+	// Client is cli or mobile (the phone app).
+	Client string `json:"client"`
 }
 
 // CLILoginInitiator godoc
@@ -33,5 +35,6 @@ func (h *AuthHandler) CLILoginInitiator(c *gin.Context) {
 	c.JSON(http.StatusOK, CLILoginInitiatorResponse{
 		Device: record.InitiatorDevice.String,
 		IP:     record.InitiatorIP.String,
+		Client: record.Client,
 	})
 }

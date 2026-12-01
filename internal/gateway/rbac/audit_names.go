@@ -32,7 +32,6 @@ var auditActions = map[string]string{
 	"POST /api/v1/deploy-approval-requests/:id/reject":               "deploy_approval_request.reject",
 	"POST /api/v1/deploy-approval-requests/:id/extend":               "deploy_approval_request.extend",
 	"POST /api/v1/deploy-approval-requests/:id/device-key-challenge": "device_key.challenge",
-	"POST /api/v1/device-keys/:id/confirm":                           "device_key.confirm",
 	"POST /api/v1/integrations/slack/test":                           "integration.test",
 	"POST /api/v1/diagnostics/sentry":                                "integration.sentry_test",
 	"POST /api/v1/settings/rack-tls-cert/refresh":                    "rack_tls_cert.refresh",
@@ -41,8 +40,6 @@ var auditActions = map[string]string{
 	"POST /api/v1/auth/mfa/verify":                    "mfa.verify",
 	"POST /api/v1/auth/mfa/webauthn/assertion/verify": "mfa.verify",
 	"POST /api/v1/auth/mfa/webauthn/assertion/start":  "mfa.challenge",
-	"POST /api/v1/auth/mobile/mfa/verify":             "mfa.verify",
-	"POST /api/v1/auth/mobile/mfa/challenge":          "mfa.challenge",
 }
 
 // AuditName is how a route's audit entries name its requests.

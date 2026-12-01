@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strconv"
 	"time"
 
 	"github.com/DocSpring/rack-gateway/internal/gateway/db"
@@ -60,38 +59,8 @@ type DeployApprovalDetails struct {
 
 // deviceKeyStatements describe each action's target. The target is the route's :id.
 var deviceKeyStatements = map[string]func(*db.Database, string) (any, error){
-	DeviceKeyActionApproveDeploy:       describeDeployApproval,
-	DeviceKeyActionRejectDeploy:        describeDeployApproval,
-	DeviceKeyActionVerifyMobileSession: describeMobileSession,
-}
-
-// MobileSessionDetails describes the mobile session a statement verifies: the sign-in the person confirms.
-type MobileSessionDetails struct {
-	DeviceName string `json:"device_name"`
-	IPAddress  string `json:"ip_address"`
-	UserAgent  string `json:"user_agent"`
-	SignedInAt string `json:"signed_in_at"`
-}
-
-// describeMobileSession describes a live mobile session by its ID.
-func describeMobileSession(database *db.Database, target string) (any, error) {
-	id, err := strconv.ParseInt(target, 10, 64)
-	if err != nil {
-		return nil, ErrDeviceKeyAction
-	}
-	session, err := database.GetSessionByID(id)
-	if err != nil {
-		return nil, err
-	}
-	if session == nil || session.Channel != db.LoginClientMobile || session.RevokedAt != nil {
-		return nil, ErrDeviceKeyAction
-	}
-	return MobileSessionDetails{
-		DeviceName: session.DeviceName,
-		IPAddress:  session.IPAddress,
-		UserAgent:  session.UserAgent,
-		SignedInAt: session.CreatedAt.UTC().Format(time.RFC3339),
-	}, nil
+	DeviceKeyActionApproveDeploy: describeDeployApproval,
+	DeviceKeyActionRejectDeploy:  describeDeployApproval,
 }
 
 func describeDeployApproval(database *db.Database, publicID string) (any, error) {
@@ -133,7 +102,7 @@ func (s *Service) StartDeviceKeyChallenge(
 	if s.origin == "" {
 		return nil, ErrDeviceKeysUnavailable
 	}
-	key, err := s.db.GetConfirmedDeviceKey(user.ID, deviceKeyID)
+	key, err := s.db.GetDeviceKey(user.ID, deviceKeyID)
 	if err != nil {
 		return nil, err
 	}

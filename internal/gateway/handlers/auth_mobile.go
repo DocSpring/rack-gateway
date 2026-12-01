@@ -2,13 +2,10 @@ package handlers
 
 import (
 	"errors"
-	"log"
 	"net/http"
-	"net/url"
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/DocSpring/rack-gateway/internal/gateway/auth"
 	"github.com/DocSpring/rack-gateway/internal/gateway/db"
 )
 
@@ -16,12 +13,13 @@ import (
 //
 //  1. The app calls /auth/mobile/start with an S256 code challenge, its own state and MobileRedirectURI, and opens
 //     the identity provider URL it gets back in the system browser (ASWebAuthenticationSession, a Custom Tab).
-//  2. The identity provider returns to /auth/cli/callback, the redirect deployments have already registered. A mobile
-//     login has no browser MFA step: the callback records who signed in and redirects to MobileRedirectURI with a
+//  2. The identity provider returns to /auth/cli/callback, the redirect deployments have already registered. From there
+//     the login continues as a CLI login does, in the same browser sheet: the person verifies one of their MFA
+//     factors (a TOTP code, a passkey, a security key), and /auth/cli/return redirects to MobileRedirectURI with a
 //     single-use login code and the app's state.
-//  3. The app redeems the code with its code verifier at /auth/mobile/complete, for a mobile session. That session
-//     can only reach the phone's routes (see middleware.MobileSessionRoutes), and verifies MFA with the phone's
-//     device key: by confirming the key on the computer the first time, then by signing a statement.
+//  3. The app redeems the code with its code verifier at /auth/mobile/complete, for a mobile session that has just
+//     stepped up. That session can only reach the phone's routes (see middleware.MobileSessionRoutes); it enrolls the
+//     phone's device key inside the step-up window, and the key signs each approval.
 //
 // Another app that registers the same scheme can receive the code, but can't redeem it without the verifier.
 
@@ -72,52 +70,6 @@ func (h *AuthHandler) MobileLoginStart(c *gin.Context) {
 // @Router /auth/mobile/complete [post]
 func (h *AuthHandler) MobileLoginComplete(c *gin.Context) {
 	h.redeemLoginCode(c, db.LoginClientMobile)
-}
-
-// returnLoginCodeToApp records who signed in to a mobile login and sends the browser to the app with its login code.
-// Only a gateway user gets a code.
-func (h *AuthHandler) returnLoginCodeToApp(c *gin.Context, record *db.CLILoginState, login *auth.LoginResponse) {
-	user, err := h.database.GetUser(login.Email)
-	if err != nil {
-		returnErrorToCLI(c, record, "load_failure")
-		return
-	}
-	if user == nil {
-		record.LoginEmail.String, record.LoginName.String = login.Email, login.Name
-		h.notifyUnauthorizedCLILogin(c, record)
-		h.endCLILogin(record, "unauthorized", c)
-		returnErrorToCLI(c, record, "unauthorized")
-		return
-	}
-	loginCode, err := newCLISecret()
-	if err != nil {
-		returnErrorToCLI(c, record, "persist_failure")
-		return
-	}
-	stored, err := h.database.CompleteMobileLogin(record.State, login.Email, login.Name, hashCLISecret(loginCode))
-	if err != nil {
-		returnErrorToCLI(c, record, "persist_failure")
-		return
-	}
-	if !stored {
-		returnErrorToCLI(c, record, "expired")
-		return
-	}
-	redirectToCLI(c, record, url.Values{"code": {loginCode}})
-}
-
-// exemptMobileSession lets a mobile session of a user with no MFA enforced skip the MFA challenge, as a CLI login
-// does. Everyone else's mobile session verifies MFA with a device key.
-func (h *AuthHandler) exemptMobileSession(session *db.UserSession, user *db.User) {
-	if db.ShouldEnforceMFA(h.mfaSettings(), user) {
-		return
-	}
-	now := session.CreatedAt
-	if err := h.sessions.ExemptSessionFromMFAChallenge(session.ID, now, nil); err != nil {
-		log.Printf("failed to exempt mobile session from MFA: %v", err)
-		return
-	}
-	session.MFAVerifiedAt = &now
 }
 
 func (h *AuthHandler) notifyMobileLoginComplete(c *gin.Context, user *db.User) {

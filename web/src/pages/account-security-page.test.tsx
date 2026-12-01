@@ -108,7 +108,6 @@ vi.mock('@/lib/api', () => ({
 
 vi.mock('@/lib/device-keys-api', () => ({
   listDeviceKeys: vi.fn().mockResolvedValue([]),
-  confirmDeviceKey: vi.fn(),
   deleteDeviceKey: vi.fn(),
 }))
 

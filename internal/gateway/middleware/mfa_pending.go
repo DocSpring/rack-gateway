@@ -51,7 +51,7 @@ func RequireVerifiedMFASession(
 		}
 
 		if db.SessionAwaitingMFA(current, user, authUser.Session) &&
-			!allowPendingSession(c, route, mfaService, database, user, authUser) {
+			!allowPendingMFARequest(c, route, mfaService, database, user, authUser) {
 			return
 		}
 
@@ -63,22 +63,6 @@ func RequireVerifiedMFASession(
 
 		c.Next()
 	}
-}
-
-// allowPendingSession decides a request from a session that hasn't completed its MFA challenge. A mobile session
-// has its own rules (allowPendingMobileSession).
-func allowPendingSession(
-	c *gin.Context,
-	route string,
-	mfaService MFAVerifier,
-	database *db.Database,
-	user *db.User,
-	authUser *auth.User,
-) bool {
-	if isMobileSession(authUser) {
-		return allowPendingMobileSession(c, route)
-	}
-	return allowPendingMFARequest(c, route, mfaService, database, user, authUser)
 }
 
 // allowPendingMFARequest lets a session that still owes its MFA challenge reach the challenge

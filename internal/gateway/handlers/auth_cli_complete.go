@@ -46,8 +46,7 @@ func (h *AuthHandler) CLILoginComplete(c *gin.Context) {
 
 // redeemLoginCode redeems a login code for the kind of client that started the login (db.LoginClientCLI or
 // db.LoginClientMobile), proving possession of its PKCE code verifier, and answers with a session of that channel.
-// A CLI login has verified MFA in the browser (or is exempt); a mobile login hasn't, and its session verifies MFA
-// later with the phone's device key.
+// Both have verified MFA in the browser (or are exempt), and the new session carries that over.
 func (h *AuthHandler) redeemLoginCode(c *gin.Context, client string) {
 	var req CLILoginCompleteRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -65,8 +64,7 @@ func (h *AuthHandler) redeemLoginCode(c *gin.Context, client string) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load login"})
 		return
 	}
-	if record == nil || !record.LoginEmail.Valid ||
-		(client == db.LoginClientCLI && !record.MFAVerifiedAt.Valid) ||
+	if record == nil || !record.LoginEmail.Valid || !record.MFAVerifiedAt.Valid ||
 		!pkceS256Matches(strings.TrimSpace(req.CodeVerifier), record.CLICodeChallenge) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid or expired login code"})
 		return
@@ -89,11 +87,10 @@ func (h *AuthHandler) redeemLoginCode(c *gin.Context, client string) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create session"})
 		return
 	}
+	h.cliStampMFAVerification(session, record)
 	if client == db.LoginClientMobile {
-		h.exemptMobileSession(session, userRecord)
 		h.notifyMobileLoginComplete(c, userRecord)
 	} else {
-		h.cliStampMFAVerification(session, record)
 		h.notifyCLILoginComplete(c, userRecord, session)
 	}
 	c.JSON(http.StatusOK, h.buildCLILoginResponse(userRecord, record, sessionToken, session))

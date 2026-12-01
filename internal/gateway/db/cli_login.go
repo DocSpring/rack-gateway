@@ -100,7 +100,7 @@ func (d *Database) BindCLILoginBrowser(state, bindingHash, email, name string) (
             login_name = ?,
             oauth_code_verifier = NULL,
             updated_at = NOW()
-        WHERE state = ? AND client = 'cli' AND browser_binding_hash IS NULL AND `+cliLoginLive,
+        WHERE state = ? AND browser_binding_hash IS NULL AND `+cliLoginLive,
 		bindingHash, email, name, state)
 	if err != nil {
 		return false, fmt.Errorf("failed to bind CLI login browser: %w", err)
@@ -199,30 +199,6 @@ func (d *Database) SetCLILoginCode(state, codeHash string) (bool, error) {
 	rows, err := res.RowsAffected()
 	if err != nil {
 		return false, fmt.Errorf("failed to store CLI login code: %w", err)
-	}
-	return rows == 1, nil
-}
-
-// CompleteMobileLogin records who signed in to a mobile login and stores the hash of its single-use login code, valid
-// for two minutes. A mobile login has no browser step: the code goes straight to the app, which redeems it with its
-// PKCE code verifier. Returns false when the login isn't a live mobile login that nobody has signed in to yet.
-func (d *Database) CompleteMobileLogin(state, email, name, codeHash string) (bool, error) {
-	res, err := d.exec(`
-        UPDATE cli_login_states
-        SET login_email = ?,
-            login_name = ?,
-            oauth_code_verifier = NULL,
-            login_code_hash = ?,
-            login_code_expires_at = NOW() + INTERVAL '2 minutes',
-            updated_at = NOW()
-        WHERE state = ? AND client = 'mobile' AND login_email IS NULL AND login_error IS NULL AND `+cliLoginLive,
-		email, name, codeHash, state)
-	if err != nil {
-		return false, fmt.Errorf("failed to complete mobile login: %w", err)
-	}
-	rows, err := res.RowsAffected()
-	if err != nil {
-		return false, fmt.Errorf("failed to complete mobile login: %w", err)
 	}
 	return rows == 1, nil
 }

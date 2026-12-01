@@ -3046,138 +3046,6 @@
                 }
             }
         },
-        "/auth/mobile/mfa/challenge": {
-            "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
-                "description": "Returns a statement of the current mobile session (device, address, sign-in time) for one of the\nuser's confirmed device keys to sign. Only a mobile session can call it.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "MFA"
-                ],
-                "summary": "Start verifying a mobile session",
-                "parameters": [
-                    {
-                        "description": "Device key",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.MobileMFAChallengeRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.DeviceKeyChallengeResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/mobile/mfa/verify": {
-            "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
-                "description": "Checks a device key's signature of the current mobile session's statement and marks the session\nMFA-verified. It opens no step-up window, and approving or rejecting a deploy still needs a signature\nof its own.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "MFA"
-                ],
-                "summary": "Verify a mobile session with a device key",
-                "parameters": [
-                    {
-                        "description": "Signed challenge",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.MobileMFAVerifyRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.MobileMFAVerifyResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "429": {
-                        "description": "Too Many Requests",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/auth/mobile/start": {
             "post": {
                 "description": "Starts a phone app login and returns the identity provider URL to open in the system browser.",
@@ -3815,7 +3683,7 @@
                         "SessionCookie": []
                     }
                 ],
-                "description": "Lists the current user's phone device keys: confirmed ones and one waiting for confirmation.",
+                "description": "Lists the current user's phone device keys.",
                 "produces": [
                     "application/json"
                 ],
@@ -3853,7 +3721,7 @@
                         "SessionCookie": []
                     }
                 ],
-                "description": "Stores a phone's new device key, unconfirmed, and returns a code for the phone to show. The key\ncan't sign anything until the person types the code in the web UI (confirm).",
+                "description": "Stores a phone's new device key. Needs a recent MFA step-up: the phone's sign-in verified MFA in the\nbrowser just before.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3879,7 +3747,7 @@
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/handlers.EnrollDeviceKeyResponse"
+                            "$ref": "#/definitions/db.DeviceKey"
                         }
                     },
                     "400": {
@@ -3916,7 +3784,7 @@
                         "SessionCookie": []
                     }
                 ],
-                "description": "Removes one of the current user's device keys, confirmed or not.",
+                "description": "Removes one of the current user's device keys.",
                 "produces": [
                     "application/json"
                 ],
@@ -3948,82 +3816,6 @@
                     },
                     "404": {
                         "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/device-keys/{id}/confirm": {
-            "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
-                "description": "Confirms the current user's unconfirmed device key with the code the phone shows. Needs MFA on the\nrequest. Five wrong codes delete the key.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Device Keys"
-                ],
-                "summary": "Confirm a device key",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Device key ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Confirmation code",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ConfirmDeviceKeyRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/db.DeviceKey"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
@@ -5793,12 +5585,6 @@
                         "type": "string"
                     }
                 },
-                "confirmation_expires_at": {
-                    "type": "string"
-                },
-                "confirmed_at": {
-                    "type": "string"
-                },
                 "created_at": {
                     "type": "string"
                 },
@@ -6027,6 +5813,10 @@
         "handlers.CLILoginInitiatorResponse": {
             "type": "object",
             "properties": {
+                "client": {
+                    "description": "Client is cli or mobile (the phone app).",
+                    "type": "string"
+                },
                 "device": {
                     "type": "string"
                 },
@@ -6126,17 +5916,6 @@
             "properties": {
                 "revoked": {
                     "type": "boolean"
-                }
-            }
-        },
-        "handlers.ConfirmDeviceKeyRequest": {
-            "type": "object",
-            "required": [
-                "code"
-            ],
-            "properties": {
-                "code": {
-                    "type": "string"
                 }
             }
         },
@@ -6435,18 +6214,6 @@
                 }
             }
         },
-        "handlers.EnrollDeviceKeyResponse": {
-            "type": "object",
-            "properties": {
-                "confirmation_code": {
-                    "description": "ConfirmationCode is shown on the phone; the person types it in the web UI to confirm the key.",
-                    "type": "string"
-                },
-                "device_key": {
-                    "$ref": "#/definitions/db.DeviceKey"
-                }
-            }
-        },
         "handlers.EnvValuesResponse": {
             "type": "object",
             "required": [
@@ -6718,41 +6485,6 @@
                     }
                 },
                 "webauthn_available": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "handlers.MobileMFAChallengeRequest": {
-            "type": "object",
-            "required": [
-                "device_key_id"
-            ],
-            "properties": {
-                "device_key_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "handlers.MobileMFAVerifyRequest": {
-            "type": "object",
-            "required": [
-                "challenge_id",
-                "signature"
-            ],
-            "properties": {
-                "challenge_id": {
-                    "type": "string"
-                },
-                "signature": {
-                    "description": "Signature is the base64 ECDSA P-256 signature (ASN.1 DER) over SHA-256 of the statement.",
-                    "type": "string"
-                }
-            }
-        },
-        "handlers.MobileMFAVerifyResponse": {
-            "type": "object",
-            "properties": {
-                "mfa_verified": {
                     "type": "boolean"
                 }
             }

@@ -7,6 +7,8 @@
  */
 
 export interface HandlersCLILoginInitiatorResponse {
+  /** Client is cli or mobile (the phone app). */
+  client?: string;
   device?: string;
   ip?: string;
 }

@@ -50,11 +50,9 @@ func newDeviceKeyApprovalFixture(t *testing.T) *deviceKeyApprovalFixture {
 	require.NoError(t, err)
 	der, err := x509.MarshalPKIXPublicKey(&private.PublicKey)
 	require.NoError(t, err)
-	enrollment, err := base.mfaService.EnrollDeviceKey(
+	key, err := base.mfaService.EnrollDeviceKey(
 		base.admin, nil, "Test iPhone", "ios", base64.StdEncoding.EncodeToString(der),
 	)
-	require.NoError(t, err)
-	key, err := base.mfaService.ConfirmDeviceKey(base.admin, enrollment.Key.PublicID, enrollment.ConfirmationCode)
 	require.NoError(t, err)
 	return &deviceKeyApprovalFixture{deployApprovalMFATestFixture: base, database: database, private: private, key: key}
 }

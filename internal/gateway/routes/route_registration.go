@@ -140,17 +140,7 @@ func registerDeviceKeyRoutes(authenticated *gin.RouterGroup, cfg *Config, h *han
 	}
 	deviceKeys.GET("", h.auth.ListDeviceKeys)
 	deviceKeys.POST("", h.auth.EnrollDeviceKey)
-	deviceKeys.POST("/:id/confirm", h.auth.ConfirmDeviceKey)
 	deviceKeys.DELETE("/:id", h.auth.DeleteDeviceKey)
-
-	// A mobile session verifies MFA with a device key (its bearer requests skip the CSRF check)
-	mobileMFA := authenticated.Group("/auth/mobile/mfa")
-	mobileMFA.Use(middleware.RateLimit(cfg.Config, cfg.SecurityNotifier))
-	if cfg.SessionManager != nil {
-		mobileMFA.Use(middleware.CSRF(cfg.SessionManager))
-	}
-	mobileMFA.POST("/challenge", h.auth.StartMobileMFAChallenge)
-	mobileMFA.POST("/verify", h.auth.VerifyMobileMFA)
 }
 
 func registerGlobalSettingsRoutes(authenticated *gin.RouterGroup, cfg *Config, h *handlerSet) {

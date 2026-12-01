@@ -8,8 +8,6 @@
 
 export interface DbDeviceKey {
   allowed_actions?: string[];
-  confirmation_expires_at?: string;
-  confirmed_at?: string;
   created_at?: string;
   id?: string;
   label?: string;

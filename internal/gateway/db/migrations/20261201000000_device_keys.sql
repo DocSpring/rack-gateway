@@ -2,8 +2,8 @@
 -- biometrics, that signs a statement of the exact action it approves. A device key isn't an MFA method: it can't sign
 -- in, step up or verify anything outside its allowed_actions, and it doesn't count toward users.mfa_enrolled.
 --
--- The phone enrolls a key from its own session, which leaves it unconfirmed. The person confirms it in the web UI with
--- an existing factor by typing the code the phone shows (confirmation_code_hash). Unconfirmed keys expire.
+-- The phone enrolls a key from its own session, right after signing in: that sign-in verified one of the person's MFA
+-- factors in the browser, and enrolling needs a step-up that recent.
 CREATE TABLE IF NOT EXISTS device_keys (
   id BIGSERIAL PRIMARY KEY,
   public_id TEXT NOT NULL UNIQUE,
@@ -12,14 +12,9 @@ CREATE TABLE IF NOT EXISTS device_keys (
   platform VARCHAR(20) NOT NULL CHECK (platform IN ('ios', 'android')),
   public_key BYTEA NOT NULL,
   allowed_actions TEXT[] NOT NULL,
-  confirmation_code_hash TEXT,
-  failed_confirmations INTEGER NOT NULL DEFAULT 0,
   created_by_session_id BIGINT REFERENCES user_sessions(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  confirmation_expires_at TIMESTAMPTZ,
-  confirmed_at TIMESTAMPTZ,
-  last_used_at TIMESTAMPTZ,
-  CHECK ((confirmed_at IS NULL) = (confirmation_code_hash IS NOT NULL))
+  last_used_at TIMESTAMPTZ
 );
 
 CREATE INDEX IF NOT EXISTS idx_device_keys_user ON device_keys(user_id);

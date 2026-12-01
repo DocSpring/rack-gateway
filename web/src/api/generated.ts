@@ -54,7 +54,6 @@ import type {
   HandlersCLILoginStartRequest,
   HandlersCLILoginStartResponse,
   HandlersCLILogoutResponse,
-  HandlersConfirmDeviceKeyRequest,
   HandlersConfirmTOTPEnrollmentRequest,
   HandlersConfirmWebAuthnEnrollmentRequest,
   HandlersCreateAPITokenRequest,
@@ -65,7 +64,6 @@ import type {
   HandlersDeviceKeyChallengeRequest,
   HandlersDeviceKeyChallengeResponse,
   HandlersEnrollDeviceKeyRequest,
-  HandlersEnrollDeviceKeyResponse,
   HandlersEnvValuesResponse,
   HandlersHealthResponse,
   HandlersInfoResponse,
@@ -73,9 +71,6 @@ import type {
   HandlersJobResponse,
   HandlersLockUserRequest,
   HandlersMFAStatusResponse,
-  HandlersMobileMFAChallengeRequest,
-  HandlersMobileMFAVerifyRequest,
-  HandlersMobileMFAVerifyResponse,
   HandlersRawAuditLogsResponse,
   HandlersRevokeAllSessionsResponse,
   HandlersRevokeSessionResponse,
@@ -1131,51 +1126,6 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
-   * Returns a statement of the current mobile session (device, address, sign-in time) for one of the
-   * user's confirmed device keys to sign. Only a mobile session can call it.
-   * @summary Start verifying a mobile session
-   */
-  const postAuthMobileMfaChallenge = (
-    handlersMobileMFAChallengeRequest: HandlersMobileMFAChallengeRequest,
-    options?: SecondParameter<
-      typeof createGatewayClient<HandlersDeviceKeyChallengeResponse>
-    >,
-  ) => {
-    return createGatewayClient<HandlersDeviceKeyChallengeResponse>(
-      {
-        url: `/auth/mobile/mfa/challenge`,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        data: handlersMobileMFAChallengeRequest,
-      },
-      options,
-    );
-  };
-
-  /**
-   * Checks a device key's signature of the current mobile session's statement and marks the session
-   * MFA-verified. It opens no step-up window, and approving or rejecting a deploy still needs a signature
-   * of its own.
-   * @summary Verify a mobile session with a device key
-   */
-  const postAuthMobileMfaVerify = (
-    handlersMobileMFAVerifyRequest: HandlersMobileMFAVerifyRequest,
-    options?: SecondParameter<
-      typeof createGatewayClient<HandlersMobileMFAVerifyResponse>
-    >,
-  ) => {
-    return createGatewayClient<HandlersMobileMFAVerifyResponse>(
-      {
-        url: `/auth/mobile/mfa/verify`,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        data: handlersMobileMFAVerifyRequest,
-      },
-      options,
-    );
-  };
-
-  /**
    * Starts a phone app login and returns the identity provider URL to open in the system browser.
    * @summary Start mobile login
    */
@@ -1382,7 +1332,7 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
-   * Lists the current user's phone device keys: confirmed ones and one waiting for confirmation.
+   * Lists the current user's phone device keys.
    * @summary List device keys
    */
   const getDeviceKeys = (
@@ -1395,17 +1345,15 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
-   * Stores a phone's new device key, unconfirmed, and returns a code for the phone to show. The key
-   * can't sign anything until the person types the code in the web UI (confirm).
+   * Stores a phone's new device key. Needs a recent MFA step-up: the phone's sign-in verified MFA in the
+   * browser just before.
    * @summary Enroll a device key
    */
   const postDeviceKeys = (
     handlersEnrollDeviceKeyRequest: HandlersEnrollDeviceKeyRequest,
-    options?: SecondParameter<
-      typeof createGatewayClient<HandlersEnrollDeviceKeyResponse>
-    >,
+    options?: SecondParameter<typeof createGatewayClient<DbDeviceKey>>,
   ) => {
-    return createGatewayClient<HandlersEnrollDeviceKeyResponse>(
+    return createGatewayClient<DbDeviceKey>(
       {
         url: `/device-keys`,
         method: "POST",
@@ -1417,7 +1365,7 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
-   * Removes one of the current user's device keys, confirmed or not.
+   * Removes one of the current user's device keys.
    * @summary Remove a device key
    */
   const deleteDeviceKeysId = (
@@ -1428,27 +1376,6 @@ export const getRackGatewayAPI = () => {
   ) => {
     return createGatewayClient<HandlersStatusResponse>(
       { url: `/device-keys/${id}`, method: "DELETE" },
-      options,
-    );
-  };
-
-  /**
-   * Confirms the current user's unconfirmed device key with the code the phone shows. Needs MFA on the
-   * request. Five wrong codes delete the key.
-   * @summary Confirm a device key
-   */
-  const postDeviceKeysIdConfirm = (
-    id: string,
-    handlersConfirmDeviceKeyRequest: HandlersConfirmDeviceKeyRequest,
-    options?: SecondParameter<typeof createGatewayClient<DbDeviceKey>>,
-  ) => {
-    return createGatewayClient<DbDeviceKey>(
-      {
-        url: `/device-keys/${id}/confirm`,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        data: handlersConfirmDeviceKeyRequest,
-      },
       options,
     );
   };
@@ -1954,8 +1881,6 @@ export const getRackGatewayAPI = () => {
     postAuthMfaWebauthnAssertionStart,
     postAuthMfaWebauthnAssertionVerify,
     postAuthMobileComplete,
-    postAuthMobileMfaChallenge,
-    postAuthMobileMfaVerify,
     postAuthMobileStart,
     getAuthWebCallback,
     getAuthWebLogin,
@@ -1970,7 +1895,6 @@ export const getRackGatewayAPI = () => {
     getDeviceKeys,
     postDeviceKeys,
     deleteDeviceKeysId,
-    postDeviceKeysIdConfirm,
     getHealth,
     getInfo,
     getIntegrationsSlack,
@@ -2335,18 +2259,6 @@ export type PostAuthMobileCompleteResult = NonNullable<
     ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileComplete"]>
   >
 >;
-export type PostAuthMobileMfaChallengeResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getRackGatewayAPI>["postAuthMobileMfaChallenge"]
-    >
-  >
->;
-export type PostAuthMobileMfaVerifyResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileMfaVerify"]>
-  >
->;
 export type PostAuthMobileStartResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileStart"]>
@@ -2423,11 +2335,6 @@ export type PostDeviceKeysResult = NonNullable<
 export type DeleteDeviceKeysIdResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getRackGatewayAPI>["deleteDeviceKeysId"]>
-  >
->;
-export type PostDeviceKeysIdConfirmResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getRackGatewayAPI>["postDeviceKeysIdConfirm"]>
   >
 >;
 export type GetHealthResult = NonNullable<

@@ -30,7 +30,7 @@ type deviceKeyFixture struct {
 	tokenID  int64
 }
 
-// newDeviceKeyFixture enrolls and confirms a P-256 device key for an admin.
+// newDeviceKeyFixture enrolls a P-256 device key for an admin.
 func newDeviceKeyFixture(t *testing.T) *deviceKeyFixture {
 	t.Helper()
 	database := dbtest.NewDatabase(t)
@@ -45,15 +45,7 @@ func newDeviceKeyFixture(t *testing.T) *deviceKeyFixture {
 
 	f := &deviceKeyFixture{service: service, database: database, user: user, tokenID: token.ID}
 	f.private = newP256Key(t)
-	enrollment, err := service.EnrollDeviceKey(
-		user,
-		nil,
-		"Test iPhone",
-		"ios",
-		encodeDeviceKey(t, &f.private.PublicKey),
-	)
-	require.NoError(t, err)
-	f.key, err = service.ConfirmDeviceKey(user, enrollment.Key.PublicID, enrollment.ConfirmationCode)
+	f.key, err = service.EnrollDeviceKey(user, nil, "Test iPhone", "ios", encodeDeviceKey(t, &f.private.PublicKey))
 	require.NoError(t, err)
 	return f
 }
@@ -152,91 +144,19 @@ func TestEnrollDeviceKeyRefusesAKeyAlreadyEnrolled(t *testing.T) {
 	require.ErrorIs(t, err, db.ErrDeviceKeyExists)
 }
 
-func TestConfirmDeviceKeyNeedsThePhonesCode(t *testing.T) {
+func TestEachPhoneKeepsItsOwnKey(t *testing.T) {
 	t.Parallel()
 	f := newDeviceKeyFixture(t)
-	enrollment, err := f.service.EnrollDeviceKey(
-		f.user,
-		nil,
-		"Pixel",
-		"android",
-		encodeDeviceKey(t, &newP256Key(t).PublicKey),
-	)
-	require.NoError(t, err)
-	require.Regexp(t, `^[A-Z2-9]{4}-[A-Z2-9]{4}$`, enrollment.ConfirmationCode)
-
-	_, err = f.service.ConfirmDeviceKey(f.user, enrollment.Key.PublicID, "AAAA-AAAA")
-	require.ErrorIs(t, err, db.ErrDeviceKeyCodeMismatch)
-
-	// The code is accepted in any case, without its dash
-	typed := strings.ToLower(strings.ReplaceAll(enrollment.ConfirmationCode, "-", " "))
-	key, err := f.service.ConfirmDeviceKey(f.user, enrollment.Key.PublicID, typed)
-	require.NoError(t, err)
-	require.NotNil(t, key.ConfirmedAt)
-
-	_, err = f.service.ConfirmDeviceKey(f.user, enrollment.Key.PublicID, enrollment.ConfirmationCode)
-	require.ErrorIs(t, err, db.ErrDeviceKeyConfirmed)
-}
-
-func TestFiveWrongCodesDeleteTheUnconfirmedKey(t *testing.T) {
-	t.Parallel()
-	f := newDeviceKeyFixture(t)
-	enrollment, err := f.service.EnrollDeviceKey(
-		f.user,
-		nil,
-		"Pixel",
-		"android",
-		encodeDeviceKey(t, &newP256Key(t).PublicKey),
+	second, err := f.service.EnrollDeviceKey(
+		f.user, nil, "Pixel", "android", encodeDeviceKey(t, &newP256Key(t).PublicKey),
 	)
 	require.NoError(t, err)
 
-	for range 4 {
-		_, err = f.service.ConfirmDeviceKey(f.user, enrollment.Key.PublicID, "WRONGCODE")
-		require.ErrorIs(t, err, db.ErrDeviceKeyCodeMismatch)
-	}
-	_, err = f.service.ConfirmDeviceKey(f.user, enrollment.Key.PublicID, "WRONGCODE")
-	require.ErrorIs(t, err, db.ErrDeviceKeyCodeMismatch)
-
-	// The right code no longer helps: the key is gone
-	_, err = f.service.ConfirmDeviceKey(f.user, enrollment.Key.PublicID, enrollment.ConfirmationCode)
-	require.ErrorIs(t, err, db.ErrDeviceKeyNotFound)
-}
-
-func TestANewEnrolmentReplacesTheUnconfirmedKey(t *testing.T) {
-	t.Parallel()
-	f := newDeviceKeyFixture(t)
-	first, err := f.service.EnrollDeviceKey(f.user, nil, "One", "ios", encodeDeviceKey(t, &newP256Key(t).PublicKey))
-	require.NoError(t, err)
-	_, err = f.service.EnrollDeviceKey(f.user, nil, "Two", "ios", encodeDeviceKey(t, &newP256Key(t).PublicKey))
-	require.NoError(t, err)
-
-	_, err = f.service.ConfirmDeviceKey(f.user, first.Key.PublicID, first.ConfirmationCode)
-	require.ErrorIs(t, err, db.ErrDeviceKeyNotFound)
 	keys, err := f.database.ListDeviceKeys(f.user.ID)
 	require.NoError(t, err)
-	require.Len(t, keys, 2, "the confirmed key and the newest unconfirmed one")
-}
-
-func TestAnUnconfirmedKeyCantSign(t *testing.T) {
-	t.Parallel()
-	f := newDeviceKeyFixture(t)
-	enrollment, err := f.service.EnrollDeviceKey(
-		f.user,
-		nil,
-		"Pixel",
-		"android",
-		encodeDeviceKey(t, &newP256Key(t).PublicKey),
-	)
-	require.NoError(t, err)
-	request := f.request(t, "deploy")
-
-	_, err = f.service.StartDeviceKeyChallenge(
-		f.user,
-		enrollment.Key.PublicID,
-		DeviceKeyActionApproveDeploy,
-		request.PublicID,
-	)
-	require.ErrorIs(t, err, db.ErrDeviceKeyNotFound)
+	require.Len(t, keys, 2)
+	require.Equal(t, second.PublicID, keys[0].PublicID, "newest first")
+	require.ElementsMatch(t, deviceKeyAllowedActions, keys[0].AllowedActions)
 }
 
 func TestDeviceKeySignsAStatementOfTheRequest(t *testing.T) {
