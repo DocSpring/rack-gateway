@@ -18,9 +18,11 @@ side: `docs/src/content/docs/user-guide/mfa/phone-approvals.mdx`.
 2. **Set up the phone.** Right after signing in, while the sign-in's MFA step-up is recent, the app creates a Secure
    Enclave key (Face ID, with the faces enrolled now) and enrolls its public key. If the phone loses its key later,
    signing in again adds a new one.
-3. **Approve or reject.** The app asks the gateway for a statement of that one action on that one deploy, checks
-   it names this gateway, action, deploy, person and key, shows its details, and signs those exact bytes with Face
-   ID. The signature goes inline with the session token on the approve or reject request.
+3. **Approve or reject.** One tap on Approve or Reject on the deploy's screen, then Face ID. In between, the app
+   asks the gateway for a statement of that one action on that one deploy, and checks it names this gateway, action,
+   deploy, person and key, and that its app, commit, branch, message, pull request and CI token match the screen.
+   Face ID then signs those exact bytes, and the signature goes inline with the session token on the approve or
+   reject request.
 
 Each gateway the phone signs in to gets its own key.
 
