@@ -241,7 +241,10 @@ Embedded SPA serving:
 
 ### Migrations
 
-Migrations are in `internal/gateway/migrations/`:
+Migrations are in `internal/gateway/db/migrations/`, named `<YYYYMMDDHHMMSS>_snake_case.sql`. The runner
+(`db/migrations.go`) records only the timestamp, refuses a timestamp used twice, and runs each migration in one
+transaction with a 10-second `lock_timeout`. `task lint:migrations` checks new migrations in CI (see the root
+`AGENTS.md`):
 
 ```bash
 # Apply migrations

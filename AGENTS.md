@@ -166,7 +166,10 @@ real databases.
 - **NO backwards-compatibility shims** - Change an API, CLI flag or setting when it makes things better, and update
   every caller, test and doc in the same change
 - **Database changes are forward-only** - Add a new migration. Never edit or delete a migration that shipped in a
-  `v*` release: deployed databases have already run it
+  `v*` release: deployed databases have already run it. The release still serving keeps running while `migrate`
+  applies the next one's migrations, so a migration only adds (tables, columns that are nullable or have a default,
+  indexes, functions); drop, rename or tighten in a later release, once nothing running uses the old shape.
+  `task lint:migrations` checks both (see "Before Pushing")
 - **NO "for compatibility" code** - Especially not for tests
 
 **When tests fail after a refactor:**
@@ -798,6 +801,12 @@ run). CI on GitHub then runs everything `task ci` runs:
 - Workflows, spelling and Dockerfiles (`task lint:actions`, `task lint:typos`, `task lint:docker`), with the
   actionlint, zizmor, typos and hadolint versions pinned in `mise.toml`. A word typos should accept goes in
   `_typos.toml`; test data misspelled on purpose ends its line with `// spellchecker:disable-line`
+- Migrations (`task lint:migrations`, `scripts/check_migrations.sh`), against the base commit (locally
+  `origin/main`): each file named `<YYYYMMDDHHMMSS>_snake_case.sql` with its own timestamp, a new one timestamped
+  after every migration on the base (rebase and rename it when main gets a later one), none renamed or deleted, and
+  those in the latest `v*` release unchanged. Squawk (pinned in `mise.toml`, rules in `.squawk.toml`) lints the new
+  and changed ones. A statement that has to break a rule says why on the line before it:
+  `-- squawk-ignore ban-drop-column -- no released version reads it`
 
 **If CI doesn't pass completely, the task is NOT done.**
 

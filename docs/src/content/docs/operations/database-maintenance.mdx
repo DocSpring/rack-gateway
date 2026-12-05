@@ -23,7 +23,8 @@ This command:
 - Connects using the first of `RGW_DATABASE_URL`, `GATEWAY_DATABASE_URL` and `DATABASE_URL` that is set, or
   else the `PG*` environment variables
 - Applies the migrations built into the binary (from `internal/gateway/db/migrations/`), each in its own
-  transaction
+  transaction. A migration waits at most 10 seconds for a table lock, then fails rather than stall the running
+  gateway's queries behind it
 - Uses `schema_migrations` table to track applied migrations
 - Is safe to run repeatedly (idempotent)
 
@@ -306,6 +307,10 @@ If a migration fails:
 
 Each migration runs in a transaction with its `schema_migrations` row, so a failed migration leaves nothing
 behind and is retried on the next run.
+
+A migration that fails with `canceling statement due to lock timeout` waited more than 10 seconds for a lock that
+another session held (a long query or an open transaction on the same table). Run `migrate` again once that session
+has finished.
 
 ### Connection Issues
 
