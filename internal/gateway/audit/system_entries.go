@@ -32,13 +32,30 @@ func systemEntry(resourceType rbac.Resource, verb, resource string, details map[
 
 // DeployApprovalExpiredEntry is the audit event for a deploy approval request the expiry sweep expired.
 func DeployApprovalExpiredEntry(expired db.ExpiredDeployApproval) *db.AuditLog {
-	entry := systemEntry(rbac.ResourceDeployApprovalRequest, "expire", fmt.Sprintf("%d", expired.ID),
-		map[string]interface{}{
-			"public_id":       expired.PublicID,
-			"app":             expired.App,
-			"git_commit_hash": expired.GitCommitHash,
-			"previous_status": expired.PreviousStatus,
-		})
+	return expiredEntry(expired, nil)
+}
+
+// DeployApprovalSupersededEntry is the audit event for a pending deploy approval request that expired because a
+// newer request for the same app, branch and API token replaced it.
+func DeployApprovalSupersededEntry(expired db.ExpiredDeployApproval, newer *db.DeployApprovalRequest) *db.AuditLog {
+	return expiredEntry(expired, map[string]interface{}{
+		"reason":        "superseded",
+		"superseded_by": newer.PublicID,
+		"git_branch":    newer.GitBranch,
+	})
+}
+
+func expiredEntry(expired db.ExpiredDeployApproval, extra map[string]interface{}) *db.AuditLog {
+	details := map[string]interface{}{
+		"public_id":       expired.PublicID,
+		"app":             expired.App,
+		"git_commit_hash": expired.GitCommitHash,
+		"previous_status": expired.PreviousStatus,
+	}
+	for key, value := range extra {
+		details[key] = value
+	}
+	entry := systemEntry(rbac.ResourceDeployApprovalRequest, "expire", fmt.Sprintf("%d", expired.ID), details)
 	entry.DeployApprovalRequestID = &expired.ID
 	return entry
 }

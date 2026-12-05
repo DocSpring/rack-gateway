@@ -33,6 +33,18 @@ func (d *Database) ExpireDeployApprovalRequests(
 	pendingMaxAge time.Duration,
 	entry func(ExpiredDeployApproval) *AuditLog,
 ) ([]ExpiredDeployApproval, []*AuditLog, error) {
+	return d.expireWithAudit("expiry", func(ctx context.Context, tx *sql.Tx) ([]ExpiredDeployApproval, error) {
+		return d.expireDeployApprovalRows(ctx, tx, pendingMaxAge)
+	}, entry)
+}
+
+// expireWithAudit runs expire, which marks requests expired and returns them, and appends entry(e) for each in the
+// same transaction, so a request is never expired without its event. what names the change in errors.
+func (d *Database) expireWithAudit(
+	what string,
+	expire func(ctx context.Context, tx *sql.Tx) ([]ExpiredDeployApproval, error),
+	entry func(ExpiredDeployApproval) *AuditLog,
+) ([]ExpiredDeployApproval, []*AuditLog, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), auditWriteTimeout)
 	defer cancel()
 	tx, err := d.beginAuditTx(ctx)
@@ -46,7 +58,7 @@ func (d *Database) ExpireDeployApprovalRequests(
 	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", AdvisoryLockAuditChain); err != nil {
 		return nil, nil, fmt.Errorf("failed to acquire audit chain lock: %w", err)
 	}
-	expired, err := d.expireDeployApprovalRows(ctx, tx, pendingMaxAge)
+	expired, err := expire(ctx, tx)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -59,7 +71,7 @@ func (d *Database) ExpireDeployApprovalRequests(
 		events = append(events, event)
 	}
 	if err := tx.Commit(); err != nil {
-		return nil, nil, fmt.Errorf("failed to commit deploy approval expiry: %w", err)
+		return nil, nil, fmt.Errorf("failed to commit deploy approval %s: %w", what, err)
 	}
 	return expired, events, nil
 }
@@ -93,6 +105,12 @@ func (d *Database) expireDeployApprovalRows(
 	if err != nil {
 		return nil, fmt.Errorf("failed to expire deploy approval requests: %w", err)
 	}
+	return scanExpiredDeployApprovals(rows)
+}
+
+// scanExpiredDeployApprovals reads the rows an expiring UPDATE returned: id, public_id, app, git_commit_hash and the
+// previous status, in that order. It closes rows.
+func scanExpiredDeployApprovals(rows *sql.Rows) ([]ExpiredDeployApproval, error) {
 	defer func() { _ = rows.Close() }()
 
 	var expired []ExpiredDeployApproval

@@ -102,7 +102,7 @@ func Load() (*Config, error) {
 		return nil, err
 	}
 	cfg.loadIntegrationTokens()
-	cfg.DeployApprovalPendingMaxAge = getEnvDuration("DEPLOY_APPROVAL_PENDING_MAX_AGE", 7*24*time.Hour)
+	cfg.DeployApprovalPendingMaxAge = getEnvDuration("DEPLOY_APPROVAL_PENDING_MAX_AGE", 24*time.Hour)
 
 	return cfg, nil
 }

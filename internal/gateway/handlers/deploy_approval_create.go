@@ -94,6 +94,7 @@ func (h *APIHandler) CreateDeployApprovalRequest(c *gin.Context) {
 	}
 
 	h.logApprovalCreation(c.Request.Context(), userEmail, dbUser.Name, token.PublicID, record, verification)
+	h.supersedeOlderRequests(c, record)
 
 	if approved, ok := h.autoApprove(c, record); ok {
 		// Nobody needs to act on it, so no Slack alert or PR comment asks anyone to approve it.

@@ -377,7 +377,11 @@ app and commit, and otherwise fails, because nothing was created.
 
 An approval whose window has passed is marked `expired` (every few minutes, and before a new request is
 created), so it no longer counts as open. So is a pending request older than `DEPLOY_APPROVAL_PENDING_MAX_AGE`
-(7 days by default). Each expiry is audit-logged as `deploy_approval_request.expire` by `system`. An admin can
+(24 hours by default), and a pending request that a newer request replaces: a new request for the same app, branch
+and target token expires the older pending ones, so a branch that CI builds again and again leaves only its latest
+request waiting. Approved requests are never replaced. Each expiry is audit-logged as
+`deploy_approval_request.expire` by `system`; one that was replaced has `reason: superseded` and `superseded_by`
+(the new request's ID) in its details. An admin can
 still extend a lapsed approval, which approves it again, unless another request for the same app and commit has
 opened since. A request that expired while pending was never approved, so it can't be extended.
 
