@@ -50,7 +50,7 @@ func TestCanceledCLILoginCodeCantBeRedeemed(t *testing.T) {
 	require.True(t, ok)
 
 	require.NoError(t, database.FailCLILoginState("issued", "access_denied"))
-	record, err := database.ConsumeCLILoginCode("issued-code-hash")
+	record, err := database.ConsumeCLILoginCode("issued-code-hash", gwdb.LoginClientCLI)
 	require.NoError(t, err)
 	require.Nil(t, record, "a canceled login's code is void")
 }

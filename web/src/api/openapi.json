@@ -3677,6 +3677,110 @@
                 }
             }
         },
+        "/auth/mobile/complete": {
+            "post": {
+                "description": "Redeems the single-use login code delivered to the phone app, proving possession of the PKCE code\nverifier, and returns a mobile session token. The session verifies MFA with the phone's device key.",
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Finalize mobile login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handlers.CLILoginCompleteRequest"
+                            }
+                        }
+                    },
+                    "description": "Mobile login payload",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.CLILoginResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/mobile/start": {
+            "post": {
+                "description": "Starts a phone app login and returns the identity provider URL to open in the system browser.",
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Start mobile login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handlers.CLILoginStartRequest"
+                            }
+                        }
+                    },
+                    "description": "Mobile login parameters (redirect_uri is the app's callback)",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.CLILoginStartResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/web/callback": {
             "get": {
                 "description": "Validates the OAuth callback, issues a session cookie, and redirects to the SPA.",
@@ -4162,6 +4266,104 @@
                 }
             }
         },
+        "/deploy-approval-requests/{id}/device-key-challenge": {
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Returns a statement of the deploy approval request for one of the current user's device keys to\nsign, to approve or reject it. Send the signature with the approve or reject request.",
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Get a statement for a device key to sign",
+                "parameters": [
+                    {
+                        "description": "Deploy approval request public ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handlers.DeviceKeyChallengeRequest"
+                            }
+                        }
+                    },
+                    "description": "Device key and action",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.DeviceKeyChallengeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/deploy-approval-requests/{id}/extend": {
             "post": {
                 "security": [
@@ -4305,6 +4507,197 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/device-keys": {
+            "get": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Lists the current user's phone device keys.",
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "List device keys",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/db.DeviceKey"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Stores a phone's new device key. Needs a recent MFA step-up: the phone's sign-in verified MFA in the\nbrowser just before.",
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Enroll a device key",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handlers.EnrollDeviceKeyRequest"
+                            }
+                        }
+                    },
+                    "description": "Device key",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/db.DeviceKey"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/device-keys/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "description": "Removes one of the current user's device keys.",
+                "tags": [
+                    "Device Keys"
+                ],
+                "summary": "Remove a device key",
+                "parameters": [
+                    {
+                        "description": "Device key ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.StatusResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6448,6 +6841,32 @@
                     }
                 }
             },
+            "db.DeviceKey": {
+                "type": "object",
+                "properties": {
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "last_used_at": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "type": "string"
+                    }
+                }
+            },
             "db.RackTLSCert": {
                 "type": "object",
                 "properties": {
@@ -6659,6 +7078,10 @@
             "handlers.CLILoginInitiatorResponse": {
                 "type": "object",
                 "properties": {
+                    "client": {
+                        "description": "Client is cli or mobile (the phone app).",
+                        "type": "string"
+                    },
                     "device": {
                         "type": "string"
                     },
@@ -6999,6 +7422,59 @@
                         "type": "string"
                     },
                     "updated_at": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handlers.DeviceKeyChallengeRequest": {
+                "type": "object",
+                "required": [
+                    "action",
+                    "device_key_id"
+                ],
+                "properties": {
+                    "action": {
+                        "description": "Action is approve or reject.",
+                        "type": "string"
+                    },
+                    "device_key_id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handlers.DeviceKeyChallengeResponse": {
+                "type": "object",
+                "properties": {
+                    "challenge_id": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string"
+                    },
+                    "statement": {
+                        "description": "Statement is the exact bytes to sign (ECDSA P-256 over SHA-256), base64-encoded. They are JSON: the phone\nshows the request from them.",
+                        "type": "string"
+                    }
+                }
+            },
+            "handlers.EnrollDeviceKeyRequest": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "platform",
+                    "public_key"
+                ],
+                "properties": {
+                    "label": {
+                        "description": "Label names the phone, e.g. \"Nathan's iPhone\".",
+                        "type": "string"
+                    },
+                    "platform": {
+                        "description": "Platform is ios or android.",
+                        "type": "string"
+                    },
+                    "public_key": {
+                        "description": "PublicKey is the key's DER SubjectPublicKeyInfo, base64-encoded. Only ECDSA P-256 keys are accepted.",
                         "type": "string"
                     }
                 }

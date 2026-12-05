@@ -71,6 +71,20 @@ describe('MFAChallengePage CLI login', () => {
     expect(getCliLoginInitiator).toHaveBeenCalledWith('gateway-state')
   })
 
+  it('names a sign-in from the phone app', async () => {
+    getCliLoginInitiator.mockResolvedValue({
+      device: 'Test iPhone',
+      ip: '203.0.113.7',
+      client: 'mobile',
+    })
+    renderPage('?state=gateway-state')
+
+    expect(await screen.findByText('Approve Phone Sign-In')).toBeInTheDocument()
+    expect(screen.getByTestId('cli-login-initiator')).toHaveTextContent(
+      'If you did not just sign in on the Rack Gateway app, cancel this login.'
+    )
+  })
+
   it('hands the browser back to the CLI after MFA', async () => {
     verifyCliMfa.mockResolvedValue({ redirect: '/api/v1/auth/cli/return?state=gateway-state' })
     renderPage('?state=gateway-state')

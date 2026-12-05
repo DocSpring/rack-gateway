@@ -122,6 +122,11 @@ var MFARequirements = map[string]MFALevel{
 	Auth(ResourceTrustedDevice, ActionCreate):    MFAStepUp, // Trusting a device requires fresh MFA
 	Auth(ResourceMFAPreferences, ActionUpdate):   MFAStepUp, // Updating MFA preferences
 
+	// Device keys - A phone enrolls its key right after its sign-in verified MFA in the browser, inside the step-up
+	// window. A user with no factor can't enroll one.
+	Auth(ResourceDeviceKey, ActionCreate): MFAStepUp,
+	Auth(ResourceDeviceKey, ActionDelete): MFAStepUp,
+
 	// MFA Verification - Step-up operations
 	Auth(ResourceMFAVerification, ActionCreate): MFANone, // Verifying MFA is the action itself
 

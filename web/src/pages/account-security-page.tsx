@@ -4,6 +4,7 @@ import { EditMfaMethodDialog } from '@/components/account-security/edit-mfa-meth
 import { EnrollmentDialog } from '@/components/account-security/enrollment-dialog'
 import { MfaMethodsTable } from '@/components/account-security/mfa-methods-table'
 import { MfaStatusCard } from '@/components/account-security/mfa-status-card'
+import { PhonesCard } from '@/components/account-security/phones-card'
 import { TrustedDevicesCard } from '@/components/account-security/trusted-devices-card'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -122,6 +123,8 @@ export function AccountSecurityPage() {
           openDropdownId={openDropdownId}
         />
       ) : null}
+
+      {status?.enrolled ? <PhonesCard /> : null}
 
       <TrustedDevicesCard
         devices={trustedDevices}

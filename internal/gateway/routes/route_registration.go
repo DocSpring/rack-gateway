@@ -29,6 +29,8 @@ func registerAuthRoutes(api *gin.RouterGroup, cfg *Config, h *handlerSet) {
 	authGroup.GET("/auth/cli/return", h.auth.CLILoginReturn)
 	authGroup.POST("/auth/cli/cancel", h.auth.CLILoginCancel)
 	authGroup.GET("/auth/cli/initiator", h.auth.CLILoginInitiator)
+	authGroup.POST("/auth/mobile/start", h.auth.MobileLoginStart)
+	authGroup.POST("/auth/mobile/complete", h.auth.MobileLoginComplete)
 	authGroup.GET("/auth/web/login", h.auth.WebLoginStart)
 	authGroup.HEAD("/auth/web/login", h.auth.WebLoginStart)
 	authGroup.GET("/auth/web/callback", h.auth.WebLoginCallback)
@@ -127,6 +129,18 @@ func registerDeployApprovalRoutes(authenticated *gin.RouterGroup, cfg *Config, h
 	deployApprove.POST("/:id/approve", h.admin.ApproveDeployApprovalRequest)
 	deployApprove.POST("/:id/reject", h.admin.RejectDeployApprovalRequest)
 	deployApprove.POST("/:id/extend", h.admin.ExtendDeployApprovalRequest)
+	deployApprove.POST("/:id/device-key-challenge", h.auth.StartDeviceKeyChallenge)
+}
+
+func registerDeviceKeyRoutes(authenticated *gin.RouterGroup, cfg *Config, h *handlerSet) {
+	deviceKeys := authenticated.Group("/device-keys")
+	deviceKeys.Use(middleware.RateLimit(cfg.Config, cfg.SecurityNotifier))
+	if cfg.SessionManager != nil {
+		deviceKeys.Use(middleware.CSRF(cfg.SessionManager))
+	}
+	deviceKeys.GET("", h.auth.ListDeviceKeys)
+	deviceKeys.POST("", h.auth.EnrollDeviceKey)
+	deviceKeys.DELETE("/:id", h.auth.DeleteDeviceKey)
 }
 
 func registerGlobalSettingsRoutes(authenticated *gin.RouterGroup, cfg *Config, h *handlerSet) {

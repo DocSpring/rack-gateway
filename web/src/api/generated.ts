@@ -8,6 +8,7 @@
 import type {
   DbAPIToken,
   DbAuditLog,
+  DbDeviceKey,
   DbRackTLSCert,
   DbSlackIntegration,
   DbUser,
@@ -60,6 +61,9 @@ import type {
   HandlersCreateUserRequest,
   HandlersDeployApprovalRequestList,
   HandlersDeployApprovalRequestResponse,
+  HandlersDeviceKeyChallengeRequest,
+  HandlersDeviceKeyChallengeResponse,
+  HandlersEnrollDeviceKeyRequest,
   HandlersEnvValuesResponse,
   HandlersHealthResponse,
   HandlersInfoResponse,
@@ -1100,6 +1104,49 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
+   * Redeems the single-use login code delivered to the phone app, proving possession of the PKCE code
+   * verifier, and returns a mobile session token. The session verifies MFA with the phone's device key.
+   * @summary Finalize mobile login
+   */
+  const postAuthMobileComplete = (
+    handlersCLILoginCompleteRequest: HandlersCLILoginCompleteRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersCLILoginResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersCLILoginResponse>(
+      {
+        url: `/auth/mobile/complete`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersCLILoginCompleteRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Starts a phone app login and returns the identity provider URL to open in the system browser.
+   * @summary Start mobile login
+   */
+  const postAuthMobileStart = (
+    handlersCLILoginStartRequest: HandlersCLILoginStartRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersCLILoginStartResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersCLILoginStartResponse>(
+      {
+        url: `/auth/mobile/start`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersCLILoginStartRequest,
+      },
+      options,
+    );
+  };
+
+  /**
    * Validates the OAuth callback, issues a session cookie, and redirects to the SPA.
    * @summary Complete web OAuth login
    */
@@ -1218,6 +1265,29 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
+   * Returns a statement of the deploy approval request for one of the current user's device keys to
+   * sign, to approve or reject it. Send the signature with the approve or reject request.
+   * @summary Get a statement for a device key to sign
+   */
+  const postDeployApprovalRequestsIdDeviceKeyChallenge = (
+    id: string,
+    handlersDeviceKeyChallengeRequest: HandlersDeviceKeyChallengeRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersDeviceKeyChallengeResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersDeviceKeyChallengeResponse>(
+      {
+        url: `/deploy-approval-requests/${id}/device-key-challenge`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersDeviceKeyChallengeRequest,
+      },
+      options,
+    );
+  };
+
+  /**
    * Extends the expiry time for an approved deploy approval request
    * @summary Extend a deploy approval request expiry
    */
@@ -1257,6 +1327,55 @@ export const getRackGatewayAPI = () => {
         headers: { "Content-Type": "application/json" },
         data: handlersUpdateDeployApprovalRequestStatusRequest,
       },
+      options,
+    );
+  };
+
+  /**
+   * Lists the current user's phone device keys.
+   * @summary List device keys
+   */
+  const getDeviceKeys = (
+    options?: SecondParameter<typeof createGatewayClient<DbDeviceKey[]>>,
+  ) => {
+    return createGatewayClient<DbDeviceKey[]>(
+      { url: `/device-keys`, method: "GET" },
+      options,
+    );
+  };
+
+  /**
+   * Stores a phone's new device key. Needs a recent MFA step-up: the phone's sign-in verified MFA in the
+   * browser just before.
+   * @summary Enroll a device key
+   */
+  const postDeviceKeys = (
+    handlersEnrollDeviceKeyRequest: HandlersEnrollDeviceKeyRequest,
+    options?: SecondParameter<typeof createGatewayClient<DbDeviceKey>>,
+  ) => {
+    return createGatewayClient<DbDeviceKey>(
+      {
+        url: `/device-keys`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersEnrollDeviceKeyRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * Removes one of the current user's device keys.
+   * @summary Remove a device key
+   */
+  const deleteDeviceKeysId = (
+    id: string,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersStatusResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersStatusResponse>(
+      { url: `/device-keys/${id}`, method: "DELETE" },
       options,
     );
   };
@@ -1761,6 +1880,8 @@ export const getRackGatewayAPI = () => {
     postAuthMfaVerify,
     postAuthMfaWebauthnAssertionStart,
     postAuthMfaWebauthnAssertionVerify,
+    postAuthMobileComplete,
+    postAuthMobileStart,
     getAuthWebCallback,
     getAuthWebLogin,
     postAuthWebLogout,
@@ -1768,8 +1889,12 @@ export const getRackGatewayAPI = () => {
     getDeployApprovalRequests,
     postDeployApprovalRequestsIdApprove,
     getDeployApprovalRequestsIdAuditLogs,
+    postDeployApprovalRequestsIdDeviceKeyChallenge,
     postDeployApprovalRequestsIdExtend,
     postDeployApprovalRequestsIdReject,
+    getDeviceKeys,
+    postDeviceKeys,
+    deleteDeviceKeysId,
     getHealth,
     getInfo,
     getIntegrationsSlack,
@@ -2129,6 +2254,16 @@ export type PostAuthMfaWebauthnAssertionVerifyResult = NonNullable<
     >
   >
 >;
+export type PostAuthMobileCompleteResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileComplete"]>
+  >
+>;
+export type PostAuthMobileStartResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthMobileStart"]>
+  >
+>;
 export type GetAuthWebCallbackResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getRackGatewayAPI>["getAuthWebCallback"]>
@@ -2168,6 +2303,15 @@ export type GetDeployApprovalRequestsIdAuditLogsResult = NonNullable<
     >
   >
 >;
+export type PostDeployApprovalRequestsIdDeviceKeyChallengeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getRackGatewayAPI
+      >["postDeployApprovalRequestsIdDeviceKeyChallenge"]
+    >
+  >
+>;
 export type PostDeployApprovalRequestsIdExtendResult = NonNullable<
   Awaited<
     ReturnType<
@@ -2180,6 +2324,17 @@ export type PostDeployApprovalRequestsIdRejectResult = NonNullable<
     ReturnType<
       ReturnType<typeof getRackGatewayAPI>["postDeployApprovalRequestsIdReject"]
     >
+  >
+>;
+export type GetDeviceKeysResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["getDeviceKeys"]>>
+>;
+export type PostDeviceKeysResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["postDeviceKeys"]>>
+>;
+export type DeleteDeviceKeysIdResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["deleteDeviceKeysId"]>
   >
 >;
 export type GetHealthResult = NonNullable<

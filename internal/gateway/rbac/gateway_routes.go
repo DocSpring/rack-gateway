@@ -46,6 +46,9 @@ var httpRouteSpecs = []RouteSpec{
 	newSelfRoute("POST", "/api/v1/auth/mfa/trusted-devices/trust", Auth(ResourceTrustedDevice, ActionCreate)),
 	newSelfRoute("DELETE", "/api/v1/auth/mfa/trusted-devices/:deviceID", Auth(ResourceTrustedDevice, ActionDelete)),
 	newSelfRoute("DELETE", "/api/v1/auth/mfa/methods/:methodID", Auth(ResourceMFAMethod, ActionDelete)),
+	newSelfRead("/api/v1/device-keys", "device_key.list"),
+	newSelfRoute("POST", "/api/v1/device-keys", Auth(ResourceDeviceKey, ActionCreate)),
+	newSelfRoute("DELETE", "/api/v1/device-keys/:id", Auth(ResourceDeviceKey, ActionDelete)),
 
 	// Authenticated info
 	{
@@ -65,6 +68,13 @@ var httpRouteSpecs = []RouteSpec{
 		Gateway(ResourceDeployApprovalRequest, ActionList),
 	),
 	newTokenRoute("POST", "/api/v1/deploy-approval-requests", Gateway(ResourceDeployApprovalRequest, ActionCreate)),
+	// A statement for a phone's device key to sign. Anyone who can read the request may get one; only an approver's
+	// signature is accepted by approve and reject.
+	newHTTPRoute(
+		"POST",
+		"/api/v1/deploy-approval-requests/:id/device-key-challenge",
+		Gateway(ResourceDeployApprovalRequest, ActionRead),
+	),
 	newHTTPRoute(
 		"POST",
 		"/api/v1/deploy-approval-requests/:id/approve",

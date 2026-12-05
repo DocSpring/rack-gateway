@@ -48,6 +48,12 @@ func (h *AuthHandler) CLILoginStart(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	h.beginLogin(c, req, deviceName, db.LoginClientCLI)
+}
+
+// beginLogin records a validated CLI or mobile login (client) and answers with the identity provider URL. Both
+// return through the same identity provider redirect (/auth/cli/callback).
+func (h *AuthHandler) beginLogin(c *gin.Context, req CLILoginStartRequest, deviceName, client string) {
 	if h.database == nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "service_unavailable"})
 		return
@@ -55,7 +61,7 @@ func (h *AuthHandler) CLILoginStart(c *gin.Context) {
 
 	resp, err := h.oauth.StartLogin()
 	if err != nil {
-		h.auditLogin(c, "cli", "error")
+		h.auditLogin(c, client, "error")
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -66,6 +72,7 @@ func (h *AuthHandler) CLILoginStart(c *gin.Context) {
 		CLICodeChallenge:  req.CodeChallenge,
 		CLIRedirectURI:    req.RedirectURI,
 		CLIState:          req.State,
+		Client:            client,
 		InitiatorIP:       c.ClientIP(),
 		InitiatorDevice:   deviceName,
 	}); err != nil {
@@ -74,7 +81,7 @@ func (h *AuthHandler) CLILoginStart(c *gin.Context) {
 	}
 
 	// The login can't go on without its URL, so a login the audit log can't record isn't handed one.
-	if !h.auditLogin(c, "cli", "success") {
+	if !h.auditLogin(c, client, "success") {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": audit.RefusalMessage("login.start")})
 		return
 	}
@@ -117,7 +124,7 @@ func (h *AuthHandler) CLILoginCallback(c *gin.Context) {
 		cliRedirectWithError(c, "load_failure")
 		return
 	}
-	if record == nil || record.BrowserBindingHash.Valid {
+	if record == nil || record.BrowserBindingHash.Valid || record.LoginEmail.Valid {
 		// Unknown, expired, or already being completed in another browser.
 		cliRedirectWithError(c, "expired")
 		return

@@ -106,6 +106,11 @@ vi.mock('@/lib/api', () => ({
   ...apiMocks,
 }))
 
+vi.mock('@/lib/device-keys-api', () => ({
+  listDeviceKeys: vi.fn().mockResolvedValue([]),
+  deleteDeviceKey: vi.fn(),
+}))
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {

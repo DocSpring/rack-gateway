@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { useMutation } from '@/hooks/use-mutation'
 import {
+  type CLILoginInitiator,
   cancelCliLogin,
   getCliLoginInitiator,
   verifyCliMfa,
@@ -158,27 +159,45 @@ async function handleWebAuthnWeb(
   return resolveWebRedirect(redirectTarget)
 }
 
-// CLIInitiator shows where the CLI login was started, as the gateway recorded it, so the user can spot a login they
-// didn't start.
-function CLIInitiator({ state }: { state: string }) {
-  const { data } = useQuery({
+// useCLILoginInitiator loads where the CLI login (or the phone app's) bound to this browser was started, as the
+// gateway recorded it.
+function useCLILoginInitiator(state: string | null) {
+  return useQuery({
     queryKey: ['cli-login-initiator', state],
-    queryFn: () => getCliLoginInitiator(state),
+    queryFn: () => getCliLoginInitiator(state ?? ''),
+    enabled: Boolean(state),
     retry: false,
     staleTime: Number.POSITIVE_INFINITY,
-  })
-  const device = data?.device?.trim()
-  const ipAddress = data?.ip?.trim()
+  }).data
+}
+
+// CLIInitiator shows where the login was started, so the user can spot a login they didn't start.
+function CLIInitiator({ initiator }: { initiator: CLILoginInitiator | undefined }) {
+  const device = initiator?.device?.trim()
+  const ipAddress = initiator?.ip?.trim()
   if (!(device || ipAddress)) {
     return null
   }
   const parts = [device, ipAddress ? `IP ${ipAddress}` : null].filter(Boolean).join(', ')
   return (
     <p className="text-center text-muted-foreground text-sm" data-testid="cli-login-initiator">
-      Login started from {parts}. If you did not just run <code>rack-gateway login</code>, cancel
-      this login.
+      Login started from {parts}.{' '}
+      {initiator?.client === 'mobile' ? (
+        'If you did not just sign in on the Rack Gateway app, cancel this login.'
+      ) : (
+        <>
+          If you did not just run <code>rack-gateway login</code>, cancel this login.
+        </>
+      )}
     </p>
   )
+}
+
+function challengeTitle(mode: ChallengeMode, initiator: CLILoginInitiator | undefined): string {
+  if (mode === 'web') {
+    return 'Multi-Factor Authentication Required'
+  }
+  return initiator?.client === 'mobile' ? 'Approve Phone Sign-In' : 'Approve CLI Login'
 }
 
 export function MFAChallengePage() {
@@ -256,14 +275,15 @@ export function MFAChallengePage() {
     window.location.assign(WebRoute('login'))
   }
 
-  const title = mode === 'cli' ? 'Approve CLI Login' : 'Multi-Factor Authentication Required'
+  const initiator = useCLILoginInitiator(mode === 'cli' ? state : null)
+  const title = challengeTitle(mode, initiator)
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 py-10">
       <Card className="w-full max-w-xl">
         <CardHeader className="space-y-3 text-center">
           <CardTitle className="text-center">{title}</CardTitle>
-          {mode === 'cli' && state ? <CLIInitiator state={state} /> : null}
+          {mode === 'cli' && state ? <CLIInitiator initiator={initiator} /> : null}
         </CardHeader>
         <CardContent className="space-y-6">
           {error ? (

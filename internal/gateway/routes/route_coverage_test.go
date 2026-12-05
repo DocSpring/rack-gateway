@@ -25,6 +25,9 @@ var publicAPIRoutePrefixes = []string{
 
 var publicAPIRoutes = map[string]struct{}{
 	"GET /api/v1/health": {},
+	// The phone app's login (mobile login state)
+	"POST /api/v1/auth/mobile/start":    {},
+	"POST /api/v1/auth/mobile/complete": {},
 }
 
 func isPublicAPIRoute(method, path string) bool {

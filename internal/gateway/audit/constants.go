@@ -17,6 +17,7 @@ var (
 	ActionScopeAPIToken              = rbac.ResourceAPIToken.String()
 	ActionScopeAuditLog              = rbac.ResourceAuditLog.String()
 	ActionScopeDeployApprovalRequest = rbac.ResourceDeployApprovalRequest.String()
+	ActionScopeDeviceKey             = rbac.ResourceDeviceKey.String()
 	ActionScopeLogin                 = "login"
 	ActionScopeLogout                = "logout"
 	ActionScopeMFA                   = "mfa"

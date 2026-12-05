@@ -37,7 +37,7 @@ func (d *Database) CreateWebAuthnChallenge(
 	sessionData []byte,
 	ttl time.Duration,
 ) (string, error) {
-	id, err := newChallengeID()
+	id, err := newRandomID("wac_")
 	if err != nil {
 		return "", err
 	}
@@ -141,10 +141,11 @@ func scanWebAuthnChallenge(row *sql.Row) (*WebAuthnChallenge, error) {
 	return &challenge, nil
 }
 
-func newChallengeID() (string, error) {
+// newRandomID returns prefix followed by 256 random bits, for IDs that must be unguessable.
+func newRandomID(prefix string) (string, error) {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
-		return "", fmt.Errorf("failed to generate webauthn challenge id: %w", err)
+		return "", fmt.Errorf("failed to generate a random id: %w", err)
 	}
-	return "wac_" + base64.RawURLEncoding.EncodeToString(buf), nil
+	return prefix + base64.RawURLEncoding.EncodeToString(buf), nil
 }

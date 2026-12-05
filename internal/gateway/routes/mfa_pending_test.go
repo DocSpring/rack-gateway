@@ -42,6 +42,12 @@ type mfaRouteEnv struct {
 // an admin user with a confirmed TOTP factor is created before the RBAC manager loads users.
 func newMFARouteEnv(t *testing.T, enrolledEmail string) *mfaRouteEnv {
 	t.Helper()
+	return newMFARouteEnvWithOrigin(t, enrolledEmail, "")
+}
+
+// newMFARouteEnvWithOrigin is newMFARouteEnv for a gateway with a public URL (WebAuthn and device keys need one).
+func newMFARouteEnvWithOrigin(t *testing.T, enrolledEmail, origin string) *mfaRouteEnv {
+	t.Helper()
 	gin.SetMode(gin.TestMode)
 	database := dbtest.NewDatabase(t)
 
@@ -52,8 +58,12 @@ func newMFARouteEnv(t *testing.T, enrolledEmail string) *mfaRouteEnv {
 	t.Cleanup(rack.Close)
 
 	sessions := auth.NewSessionManager(database, "test-secret", &auth.StaticTTLProvider{TTL: time.Hour})
+	rpID := ""
+	if origin != "" {
+		rpID = mfaTestHost
+	}
 	mfaService, err := mfa.NewService(database, "RG", nil, []byte("pepper"),
-		"", "", "", "", nil)
+		"", "", rpID, origin, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
