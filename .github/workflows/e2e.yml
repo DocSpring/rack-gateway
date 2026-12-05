@@ -214,6 +214,16 @@ jobs:
         working-directory: web
         run: bun run e2e
 
+      # The weekly flake digest (.github/workflows/flake-digest.yml) counts the tests that passed only on a retry.
+      - name: Save the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: web/playwright-report/results.json
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Docker logs (on failure)
         if: failure()
         run: docker compose --profile test logs --no-color --timestamps

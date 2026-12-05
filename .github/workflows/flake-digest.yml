@@ -1,0 +1,27 @@
+name: Flake digest
+
+# The week's flaky tests (scripts/flake_digest.sh): web E2E tests that passed only on a Playwright retry, and jobs
+# that passed only when re-run. It fails when a test flaked in more runs than the budget, so the failure reaches
+# whoever watches the repository's CI.
+on:
+  schedule:
+    # Sundays 20:00 UTC (Monday morning in New Zealand)
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Flaky tests this week
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/flake_digest.sh
