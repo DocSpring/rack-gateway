@@ -29,6 +29,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID putUsersEmail
 // @Router /users/{email} [put]
 func (h *AdminHandler) UpdateUser(c *gin.Context) {
 	start := time.Now()
@@ -145,6 +146,7 @@ func userSummary(user *db.User) UserSummary {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID putUsersEmailName
 // @Router /users/{email}/name [put]
 func (h *AdminHandler) UpdateUserName(c *gin.Context) {
 	start := time.Now()

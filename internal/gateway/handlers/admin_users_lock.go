@@ -36,6 +36,7 @@ type LockUserRequest struct {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsersEmailLock
 // @Router /users/{email}/lock [post]
 func (h *AdminHandler) LockUser(c *gin.Context) {
 	start := time.Now()
@@ -123,6 +124,7 @@ func (h *AdminHandler) LockUser(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsersEmailUnlock
 // @Router /users/{email}/unlock [post]
 func (h *AdminHandler) UnlockUser(c *gin.Context) {
 	start := time.Now()

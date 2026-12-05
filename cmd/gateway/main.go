@@ -26,6 +26,8 @@ import (
 // @title Rack Gateway API
 // @version 1.0
 // @description API for the Rack Gateway administration and proxy services.
+// @license.name Apache-2.0
+// @license.url https://www.apache.org/licenses/LICENSE-2.0
 // @BasePath /api/v1
 // @schemes http https
 // @securityDefinitions.apiKey SessionCookie

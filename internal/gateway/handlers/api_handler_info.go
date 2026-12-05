@@ -28,8 +28,10 @@ import (
 // @Tags Info
 // @Produce json
 // @Success 200 {object} InfoResponse
+// @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getInfo
 // @Router /info [get]
 func (h *APIHandler) GetInfo(c *gin.Context) {
 	email := c.GetString("user_email")
@@ -217,6 +219,7 @@ func (h *APIHandler) buildIntegrationsInfo() IntegrationsInfo {
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getCreatedBy
 // @Router /created-by [get]
 func (h *APIHandler) GetCreatedBy(c *gin.Context) {
 	typ := strings.TrimSpace(c.Query("type"))
@@ -314,9 +317,12 @@ func normalizeStringSlice(value interface{}) []string {
 // @Tags Rack
 // @Produce json
 // @Success 200 {object} map[string]interface{}
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
 // @Failure 502 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getRack
 // @Router /rack [get]
 func (h *APIHandler) GetRackInfo(c *gin.Context) {
 	rackConfig, tlsCfg, ok := h.acquireRackContext(c)

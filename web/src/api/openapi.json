@@ -4,6 +4,10 @@
         "description": "API for the Rack Gateway administration and proxy services.",
         "title": "Rack Gateway API",
         "contact": {},
+        "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+        },
         "version": "1.0"
     },
     "paths": {
@@ -19,6 +23,7 @@
                     "API Tokens"
                 ],
                 "summary": "List API tokens",
+                "operationId": "getApiTokens",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -29,6 +34,26 @@
                                     "items": {
                                         "$ref": "#/components/schemas/db.APIToken"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -59,6 +84,7 @@
                     "API Tokens"
                 ],
                 "summary": "Create an API token",
+                "operationId": "postApiTokens",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -136,6 +162,7 @@
                     "API Tokens"
                 ],
                 "summary": "Get token permission metadata",
+                "operationId": "getApiTokensPermissions",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -172,6 +199,7 @@
                     "API Tokens"
                 ],
                 "summary": "Get API token",
+                "operationId": "getApiTokensTokenID",
                 "parameters": [
                     {
                         "description": "Token ID",
@@ -240,6 +268,7 @@
                     "API Tokens"
                 ],
                 "summary": "Update an API token",
+                "operationId": "putApiTokensTokenID",
                 "parameters": [
                     {
                         "description": "Token ID",
@@ -329,6 +358,7 @@
                     "API Tokens"
                 ],
                 "summary": "Delete an API token",
+                "operationId": "deleteApiTokensTokenID",
                 "parameters": [
                     {
                         "description": "Token ID",
@@ -396,6 +426,7 @@
                     "Environment"
                 ],
                 "summary": "Get environment variables",
+                "operationId": "getAppsAppEnv",
                 "parameters": [
                     {
                         "description": "App name",
@@ -490,6 +521,7 @@
                     "Environment"
                 ],
                 "summary": "Update environment variables",
+                "operationId": "putAppsAppEnv",
                 "parameters": [
                     {
                         "description": "App name",
@@ -588,6 +620,7 @@
                     "Settings"
                 ],
                 "summary": "Get all app settings",
+                "operationId": "getAppsAppSettings",
                 "parameters": [
                     {
                         "description": "App name",
@@ -609,6 +642,16 @@
                                     "additionalProperties": {
                                         "$ref": "#/components/schemas/settings.Setting"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -639,6 +682,7 @@
                     "Settings"
                 ],
                 "summary": "Update multiple app settings",
+                "operationId": "putAppsAppSettings",
                 "parameters": [
                     {
                         "description": "App name",
@@ -651,7 +695,7 @@
                     }
                 ],
                 "requestBody": {
-                    "$ref": "#/components/requestBodies/Settings"
+                    "$ref": "#/components/requestBodies/putAppsAppSettingsSettings"
                 },
                 "responses": {
                     "200": {
@@ -723,6 +767,7 @@
                     "Settings"
                 ],
                 "summary": "Delete multiple app settings",
+                "operationId": "deleteAppsAppSettings",
                 "parameters": [
                     {
                         "description": "App name",
@@ -810,6 +855,7 @@
                     "Settings"
                 ],
                 "summary": "Update approved deploy commands",
+                "operationId": "putAppsAppSettingsApprovedDeployCommands",
                 "parameters": [
                     {
                         "description": "App name",
@@ -895,6 +941,7 @@
                     "Settings"
                 ],
                 "summary": "Delete approved deploy commands",
+                "operationId": "deleteAppsAppSettingsApprovedDeployCommands",
                 "parameters": [
                     {
                         "description": "App name",
@@ -958,6 +1005,7 @@
                     "Settings"
                 ],
                 "summary": "Update env vars shown in audit logs",
+                "operationId": "putAppsAppSettingsAuditVisibleEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1043,6 +1091,7 @@
                     "Settings"
                 ],
                 "summary": "Delete env vars shown in audit logs",
+                "operationId": "deleteAppsAppSettingsAuditVisibleEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1106,6 +1155,7 @@
                     "Settings"
                 ],
                 "summary": "Update the read-only env vars of commands",
+                "operationId": "putAppsAppSettingsCommandEnvReadOnly",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1191,6 +1241,7 @@
                     "Settings"
                 ],
                 "summary": "Delete the read-only env vars of commands",
+                "operationId": "deleteAppsAppSettingsCommandEnvReadOnly",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1254,6 +1305,7 @@
                     "Settings"
                 ],
                 "summary": "Update the env vars commands get",
+                "operationId": "putAppsAppSettingsCommandEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1339,6 +1391,7 @@
                     "Settings"
                 ],
                 "summary": "Delete the env vars commands get",
+                "operationId": "deleteAppsAppSettingsCommandEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1402,6 +1455,7 @@
                     "Settings"
                 ],
                 "summary": "Update protected environment variables",
+                "operationId": "putAppsAppSettingsProtectedEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1487,6 +1541,7 @@
                     "Settings"
                 ],
                 "summary": "Delete protected environment variables",
+                "operationId": "deleteAppsAppSettingsProtectedEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1550,6 +1605,7 @@
                     "Settings"
                 ],
                 "summary": "Update whether commands need a justification",
+                "operationId": "putAppsAppSettingsRequireCommandJustification",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1632,6 +1688,7 @@
                     "Settings"
                 ],
                 "summary": "Delete whether commands need a justification",
+                "operationId": "deleteAppsAppSettingsRequireCommandJustification",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1695,6 +1752,7 @@
                     "Settings"
                 ],
                 "summary": "Update secret environment variables",
+                "operationId": "putAppsAppSettingsSecretEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1780,6 +1838,7 @@
                     "Settings"
                 ],
                 "summary": "Delete secret environment variables",
+                "operationId": "deleteAppsAppSettingsSecretEnvVars",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1843,6 +1902,7 @@
                     "Settings"
                 ],
                 "summary": "Update service image patterns",
+                "operationId": "putAppsAppSettingsServiceImagePatterns",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1928,6 +1988,7 @@
                     "Settings"
                 ],
                 "summary": "Delete service image patterns",
+                "operationId": "deleteAppsAppSettingsServiceImagePatterns",
                 "parameters": [
                     {
                         "description": "App name",
@@ -1988,6 +2049,7 @@
                     "Audit"
                 ],
                 "summary": "List audit logs",
+                "operationId": "getAuditLogs",
                 "parameters": [
                     {
                         "description": "Text search",
@@ -2124,6 +2186,7 @@
                     "Audit"
                 ],
                 "summary": "Export audit logs as CSV",
+                "operationId": "getAuditLogsExport",
                 "parameters": [
                     {
                         "description": "Text search",
@@ -2229,6 +2292,7 @@
                     "Audit"
                 ],
                 "summary": "Get the latest audit log verification",
+                "operationId": "getAuditLogsVerification",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2236,6 +2300,26 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/handlers.AuditVerificationResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -2265,6 +2349,7 @@
                     "Audit"
                 ],
                 "summary": "Get an audit log entry",
+                "operationId": "getAuditLogsId",
                 "parameters": [
                     {
                         "description": "Audit event ID",
@@ -2327,6 +2412,7 @@
                     "Auth"
                 ],
                 "summary": "Identity provider redirect for CLI login",
+                "operationId": "getAuthCliCallback",
                 "parameters": [
                     {
                         "description": "Authorization code",
@@ -2364,6 +2450,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Too Many Requests (rate limited)",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2375,6 +2471,7 @@
                     "Auth"
                 ],
                 "summary": "Cancel a CLI login",
+                "operationId": "postAuthCliCancel",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2417,6 +2514,7 @@
                     "Auth"
                 ],
                 "summary": "Finalize CLI login",
+                "operationId": "postAuthCliComplete",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2469,6 +2567,7 @@
                     "Auth"
                 ],
                 "summary": "Show where a CLI login was started",
+                "operationId": "getAuthCliInitiator",
                 "parameters": [
                     {
                         "description": "Login state",
@@ -2511,6 +2610,7 @@
                     "Auth"
                 ],
                 "summary": "Log out a CLI session",
+                "operationId": "postAuthCliLogout",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2562,6 +2662,7 @@
                     "Auth"
                 ],
                 "summary": "Continue CLI login in the browser",
+                "operationId": "getAuthCliMfa",
                 "parameters": [
                     {
                         "description": "State",
@@ -2583,6 +2684,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Too Many Requests (rate limited)",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2594,6 +2705,7 @@
                     "Auth"
                 ],
                 "summary": "Return the browser to the CLI",
+                "operationId": "getAuthCliReturn",
                 "parameters": [
                     {
                         "description": "Login state",
@@ -2615,6 +2727,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Too Many Requests (rate limited)",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2626,6 +2748,7 @@
                     "Auth"
                 ],
                 "summary": "Start CLI login",
+                "operationId": "postAuthCliStart",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2686,6 +2809,7 @@
                     "Auth"
                 ],
                 "summary": "Regenerate backup codes",
+                "operationId": "postAuthMfaBackupCodesRegenerate",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2745,6 +2869,7 @@
                     "Auth"
                 ],
                 "summary": "Confirm TOTP enrollment",
+                "operationId": "postAuthMfaEnrollTotpConfirm",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2825,6 +2950,7 @@
                     "Auth"
                 ],
                 "summary": "Start TOTP enrollment",
+                "operationId": "postAuthMfaEnrollTotpStart",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2884,6 +3010,7 @@
                     "Auth"
                 ],
                 "summary": "Confirm WebAuthn enrollment",
+                "operationId": "postAuthMfaEnrollWebauthnConfirm",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2954,6 +3081,7 @@
                     "Auth"
                 ],
                 "summary": "Start WebAuthn enrollment",
+                "operationId": "postAuthMfaEnrollWebauthnStart",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3013,6 +3141,7 @@
                     "Auth"
                 ],
                 "summary": "Start Yubico OTP enrollment",
+                "operationId": "postAuthMfaEnrollYubiotpStart",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3070,11 +3199,20 @@
         },
         "/auth/mfa/methods/{methodID}": {
             "put": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "CSRFToken": []
+                    }
+                ],
                 "description": "Updates the label of an MFA method",
                 "tags": [
                     "Auth"
                 ],
                 "summary": "Update MFA method label",
+                "operationId": "putAuthMfaMethodsMethodID",
                 "parameters": [
                     {
                         "description": "MFA Method ID",
@@ -3174,6 +3312,7 @@
                     "Auth"
                 ],
                 "summary": "Delete an MFA method",
+                "operationId": "deleteAuthMfaMethodsMethodID",
                 "parameters": [
                     {
                         "description": "MFA method ID",
@@ -3254,6 +3393,7 @@
                     "Auth"
                 ],
                 "summary": "Update preferred MFA method",
+                "operationId": "putAuthMfaPreferredMethod",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3311,6 +3451,7 @@
                     "Auth"
                 ],
                 "summary": "Get MFA status for current session",
+                "operationId": "getAuthMfaStatus",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3360,6 +3501,7 @@
                     "Auth"
                 ],
                 "summary": "Trust the current device",
+                "operationId": "postAuthMfaTrustedDevicesTrust",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3419,6 +3561,7 @@
                     "Auth"
                 ],
                 "summary": "Revoke a trusted device",
+                "operationId": "deleteAuthMfaTrustedDevicesDeviceID",
                 "parameters": [
                     {
                         "description": "Trusted device ID",
@@ -3499,6 +3642,7 @@
                     "Auth"
                 ],
                 "summary": "Verify MFA step-up",
+                "operationId": "postAuthMfaVerify",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3576,6 +3720,7 @@
                     "Auth"
                 ],
                 "summary": "Start WebAuthn assertion for MFA",
+                "operationId": "postAuthMfaWebauthnAssertionStart",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3622,6 +3767,7 @@
                     "Auth"
                 ],
                 "summary": "Verify WebAuthn assertion for MFA",
+                "operationId": "postAuthMfaWebauthnAssertionVerify",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3684,6 +3830,7 @@
                     "Auth"
                 ],
                 "summary": "Finalize mobile login",
+                "operationId": "postAuthMobileComplete",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3736,6 +3883,7 @@
                     "Auth"
                 ],
                 "summary": "Start mobile login",
+                "operationId": "postAuthMobileStart",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3788,6 +3936,7 @@
                     "Auth"
                 ],
                 "summary": "Complete web OAuth login",
+                "operationId": "getAuthWebCallback",
                 "parameters": [
                     {
                         "description": "Authorization code",
@@ -3859,6 +4008,7 @@
                     "Auth"
                 ],
                 "summary": "Start web OAuth login",
+                "operationId": "getAuthWebLogin",
                 "parameters": [
                     {
                         "description": "URL to redirect to after successful login (must start with /app/)",
@@ -3879,6 +4029,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Too Many Requests (rate limited)",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3890,6 +4050,7 @@
                     "Auth"
                 ],
                 "summary": "Log out current session",
+                "operationId": "postAuthWebLogout",
                 "parameters": [
                     {
                         "description": "The session's CSRF token",
@@ -3957,6 +4118,7 @@
                     "Metadata"
                 ],
                 "summary": "Get resource creator metadata",
+                "operationId": "getCreatedBy",
                 "parameters": [
                     {
                         "description": "Resource type",
@@ -4030,6 +4192,7 @@
                     "Deploy Approvals"
                 ],
                 "summary": "List deploy approval requests",
+                "operationId": "getDeployApprovalRequests",
                 "parameters": [
                     {
                         "description": "Filter by status (pending, approved, rejected, expired)",
@@ -4118,6 +4281,7 @@
                     "Deploy Approvals"
                 ],
                 "summary": "Approve a deploy approval request",
+                "operationId": "postDeployApprovalRequestsIdApprove",
                 "parameters": [
                     {
                         "description": "Deploy approval request public ID",
@@ -4205,6 +4369,7 @@
                     "Deploy Approvals"
                 ],
                 "summary": "Get audit logs for a deploy approval request",
+                "operationId": "getDeployApprovalRequestsIdAuditLogs",
                 "parameters": [
                     {
                         "description": "Deploy approval request public ID",
@@ -4278,6 +4443,7 @@
                     "Device Keys"
                 ],
                 "summary": "Get a statement for a device key to sign",
+                "operationId": "postDeployApprovalRequestsIdDeviceKeyChallenge",
                 "parameters": [
                     {
                         "description": "Deploy approval request public ID",
@@ -4376,6 +4542,7 @@
                     "Deploy Approvals"
                 ],
                 "summary": "Extend a deploy approval request expiry",
+                "operationId": "postDeployApprovalRequestsIdExtend",
                 "parameters": [
                     {
                         "description": "Deploy approval request public ID",
@@ -4463,6 +4630,7 @@
                     "Deploy Approvals"
                 ],
                 "summary": "Reject a deploy approval request",
+                "operationId": "postDeployApprovalRequestsIdReject",
                 "parameters": [
                     {
                         "description": "Deploy approval request public ID",
@@ -4540,6 +4708,7 @@
                     "Device Keys"
                 ],
                 "summary": "List device keys",
+                "operationId": "getDeviceKeys",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -4587,6 +4756,7 @@
                     "Device Keys"
                 ],
                 "summary": "Enroll a device key",
+                "operationId": "postDeviceKeys",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -4664,6 +4834,7 @@
                     "Device Keys"
                 ],
                 "summary": "Remove a device key",
+                "operationId": "deleteDeviceKeysId",
                 "parameters": [
                     {
                         "description": "Device key ID",
@@ -4726,6 +4897,7 @@
                     "Health"
                 ],
                 "summary": "Health check",
+                "operationId": "getHealth",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -4762,6 +4934,7 @@
                     "Info"
                 ],
                 "summary": "Get gateway information",
+                "operationId": "getInfo",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -4769,6 +4942,16 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/handlers.InfoResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -4788,10 +4971,16 @@
         },
         "/integrations/slack": {
             "get": {
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
                 "tags": [
                     "integrations"
                 ],
                 "summary": "Get Slack integration",
+                "operationId": "getIntegrationsSlack",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -4799,6 +4988,26 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/db.SlackIntegration"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -4828,6 +5037,7 @@
                     "Jobs"
                 ],
                 "summary": "List background jobs",
+                "operationId": "getJobs",
                 "parameters": [
                     {
                         "description": "Filter by queue name",
@@ -4908,6 +5118,7 @@
                     "Jobs"
                 ],
                 "summary": "Get a background job",
+                "operationId": "getJobsId",
                 "parameters": [
                     {
                         "description": "Job ID",
@@ -4963,6 +5174,7 @@
                     "Jobs"
                 ],
                 "summary": "Delete a background job",
+                "operationId": "deleteJobsId",
                 "parameters": [
                     {
                         "description": "Job ID",
@@ -5023,6 +5235,7 @@
                     "Jobs"
                 ],
                 "summary": "Retry a background job",
+                "operationId": "postJobsIdRetry",
                 "parameters": [
                     {
                         "description": "Job ID",
@@ -5090,6 +5303,7 @@
                     "Rack"
                 ],
                 "summary": "Get rack system information",
+                "operationId": "getRack",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -5098,6 +5312,26 @@
                                 "schema": {
                                     "type": "object",
                                     "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -5137,6 +5371,7 @@
                     "Roles"
                 ],
                 "summary": "List RBAC roles",
+                "operationId": "getRoles",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -5147,6 +5382,16 @@
                                     "additionalProperties": {
                                         "$ref": "#/components/schemas/handlers.RoleDescriptor"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -5166,6 +5411,7 @@
                     "Settings"
                 ],
                 "summary": "Get all global settings",
+                "operationId": "getSettings",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -5176,6 +5422,16 @@
                                     "additionalProperties": {
                                         "$ref": "#/components/schemas/settings.Setting"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -5206,8 +5462,9 @@
                     "Settings"
                 ],
                 "summary": "Update multiple global settings",
+                "operationId": "putSettings",
                 "requestBody": {
-                    "$ref": "#/components/requestBodies/Settings"
+                    "$ref": "#/components/requestBodies/putAppsAppSettingsSettings"
                 },
                 "responses": {
                     "200": {
@@ -5279,6 +5536,7 @@
                     "Settings"
                 ],
                 "summary": "Delete multiple global settings",
+                "operationId": "deleteSettings",
                 "parameters": [
                     {
                         "description": "Setting keys to delete",
@@ -5357,6 +5615,7 @@
                     "Settings"
                 ],
                 "summary": "Refresh rack TLS certificate",
+                "operationId": "postSettingsRackTlsCertRefresh",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -5364,6 +5623,26 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/db.RackTLSCert"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -5403,6 +5682,7 @@
                     "Settings"
                 ],
                 "summary": "Get a specific global setting",
+                "operationId": "getSettingsKey",
                 "parameters": [
                     {
                         "description": "Setting key",
@@ -5460,6 +5740,7 @@
                     "Users"
                 ],
                 "summary": "List all gateway users",
+                "operationId": "getUsers",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -5470,6 +5751,26 @@
                                     "items": {
                                         "$ref": "#/components/schemas/db.User"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
                                 }
                             }
                         }
@@ -5500,6 +5801,7 @@
                     "Users"
                 ],
                 "summary": "Create a user",
+                "operationId": "postUsers",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -5567,6 +5869,7 @@
                     "Users"
                 ],
                 "summary": "Get a user",
+                "operationId": "getUsersEmail",
                 "parameters": [
                     {
                         "description": "User email",
@@ -5635,6 +5938,7 @@
                     "Users"
                 ],
                 "summary": "Update user",
+                "operationId": "putUsersEmail",
                 "parameters": [
                     {
                         "description": "Current email",
@@ -5724,6 +6028,7 @@
                     "Users"
                 ],
                 "summary": "Delete a user",
+                "operationId": "deleteUsersEmail",
                 "parameters": [
                     {
                         "description": "User email",
@@ -5791,6 +6096,7 @@
                     "Audit"
                 ],
                 "summary": "List a user's audit logs",
+                "operationId": "getUsersEmailAuditLogs",
                 "parameters": [
                     {
                         "description": "User email",
@@ -5923,6 +6229,7 @@
                     "admin"
                 ],
                 "summary": "Lock a user account",
+                "operationId": "postUsersEmailLock",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6014,6 +6321,7 @@
                     "admin"
                 ],
                 "summary": "Reset a user's MFA",
+                "operationId": "postUsersEmailMfaReset",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6084,6 +6392,7 @@
                     "Users"
                 ],
                 "summary": "Update user name",
+                "operationId": "putUsersEmailName",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6162,6 +6471,7 @@
                     "Users"
                 ],
                 "summary": "List active sessions for a user",
+                "operationId": "getUsersEmailSessions",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6235,6 +6545,7 @@
                     "Users"
                 ],
                 "summary": "Revoke all sessions for a user",
+                "operationId": "postUsersEmailSessionsRevokeAll",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6305,6 +6616,7 @@
                     "Users"
                 ],
                 "summary": "Revoke a user session",
+                "operationId": "postUsersEmailSessionsSessionIDRevoke",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6384,6 +6696,7 @@
                     "admin"
                 ],
                 "summary": "Reset a user's sign-in account",
+                "operationId": "postUsersEmailSignInReset",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6454,6 +6767,7 @@
                     "admin"
                 ],
                 "summary": "Unlock a user account",
+                "operationId": "postUsersEmailUnlock",
                 "parameters": [
                     {
                         "description": "User email",
@@ -6517,7 +6831,7 @@
     ],
     "components": {
         "requestBodies": {
-            "Settings": {
+            "putAppsAppSettingsSettings": {
                 "content": {
                     "application/json": {
                         "schema": {

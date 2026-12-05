@@ -25,6 +25,7 @@ type CLILoginInitiatorResponse struct {
 // @Param state query string true "Login state"
 // @Success 200 {object} CLILoginInitiatorResponse
 // @Failure 400 {object} ErrorResponse
+// @ID getAuthCliInitiator
 // @Router /auth/cli/initiator [get]
 func (h *AuthHandler) CLILoginInitiator(c *gin.Context) {
 	record, errCode := h.loadBoundCLILogin(c, strings.TrimSpace(c.Query("state")))

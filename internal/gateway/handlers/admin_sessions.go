@@ -23,6 +23,7 @@ import (
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getUsersEmailSessions
 // @Router /users/{email}/sessions [get]
 func (h *AdminHandler) ListUserSessions(c *gin.Context) {
 	start := time.Now()
@@ -94,6 +95,7 @@ func (h *AdminHandler) ListUserSessions(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsersEmailSessionsSessionIDRevoke
 // @Router /users/{email}/sessions/{sessionID}/revoke [post]
 func (h *AdminHandler) RevokeUserSession(c *gin.Context) {
 	start := time.Now()
@@ -157,6 +159,7 @@ func (h *AdminHandler) RevokeUserSession(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsersEmailSessionsRevokeAll
 // @Router /users/{email}/sessions/revoke_all [post]
 func (h *AdminHandler) RevokeAllUserSessions(c *gin.Context) {
 	start := time.Now()

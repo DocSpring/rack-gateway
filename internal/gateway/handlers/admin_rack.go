@@ -13,10 +13,13 @@ import (
 // @Tags Settings
 // @Produce json
 // @Success 200 {object} db.RackTLSCert
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
 // @Failure 501 {object} ErrorResponse
 // @Failure 502 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postSettingsRackTlsCertRefresh
 // @Router /settings/rack_tls_cert/refresh [post]
 func (h *AdminHandler) RefreshRackTLSCert(c *gin.Context) {
 	if h.config == nil || !h.config.RackTLSPinningEnabled || h.rackCertMgr == nil {

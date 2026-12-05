@@ -14,7 +14,9 @@ import (
 // @Tags Roles
 // @Produce json
 // @Success 200 {object} map[string]RoleDescriptor
+// @Failure 401 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getRoles
 // @Router /roles [get]
 func (_ *AdminHandler) ListRoles(c *gin.Context) {
 	rolePerms := rbac.DefaultRolePermissions()

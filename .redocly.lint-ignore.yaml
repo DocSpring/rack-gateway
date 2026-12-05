@@ -1,0 +1,12 @@
+# Redocly findings that are right for a stated reason (see redocly.yaml). Each entry says why.
+web/src/api/openapi.json:
+  operation-2xx-response:
+    # Browser steps of the logins: they always redirect, errors included.
+    - '#/paths/~1auth~1cli~1callback/get/responses'
+    - '#/paths/~1auth~1cli~1mfa/get/responses'
+    - '#/paths/~1auth~1cli~1return/get/responses'
+    - '#/paths/~1auth~1web~1callback/get/responses'
+    - '#/paths/~1auth~1web~1login/get/responses'
+  operation-4xx-response:
+    # The health check answers 200 or 503, never a client error.
+    - '#/paths/~1health/get/responses'

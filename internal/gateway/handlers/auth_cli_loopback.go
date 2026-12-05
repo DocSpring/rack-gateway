@@ -228,6 +228,7 @@ func (h *AuthHandler) endCLILogin(record *db.CLILoginState, errorCode string, c 
 // @Param request body CLILoginCancelRequest true "Login state"
 // @Success 200 {object} CLILoginRedirectResponse
 // @Failure 400 {object} ErrorResponse
+// @ID postAuthCliCancel
 // @Router /auth/cli/cancel [post]
 func (h *AuthHandler) CLILoginCancel(c *gin.Context) {
 	var req CLILoginCancelRequest
@@ -251,6 +252,8 @@ func (h *AuthHandler) CLILoginCancel(c *gin.Context) {
 // @Tags Auth
 // @Param state query string true "Login state"
 // @Success 302 {string} string "Found"
+// @Failure 429 {string} string "Too Many Requests (rate limited)"
+// @ID getAuthCliReturn
 // @Router /auth/cli/return [get]
 func (h *AuthHandler) CLILoginReturn(c *gin.Context) {
 	state := strings.TrimSpace(c.Query("state"))

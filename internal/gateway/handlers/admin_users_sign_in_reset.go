@@ -27,6 +27,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsersEmailSignInReset
 // @Router /users/{email}/sign-in/reset [post]
 func (h *AdminHandler) ResetUserSignIn(c *gin.Context) {
 	start := time.Now()
