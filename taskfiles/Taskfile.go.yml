@@ -284,7 +284,7 @@ tasks:
     desc: Check coverage.out from the last unit test run against the coverage floor (CI runs this)
     env:
       # The floor: raise it as coverage grows, never lower it to pass.
-      COVERAGE_THRESHOLD: "0"
+      COVERAGE_THRESHOLD: "60"
     cmds:
       - scripts/coverage_report.sh coverage.out
 
