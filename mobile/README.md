@@ -44,7 +44,8 @@ xcodebuild -project RackGateway.xcodeproj -scheme RackGateway -configuration Deb
 xcrun devicectl device install app --device <device ID> build/Build/Products/Debug-iphoneos/RackGateway.app
 ```
 
-The `DeviceKey` package's tests run on a Mac with `swift test` in `mobile/DeviceKey`.
+The `DeviceKey` package's tests run on a Mac with `swift test` in `mobile/DeviceKey`. CI runs both test suites
+(`.github/workflows/mobile.yml`) whenever `mobile/` changes.
 
 The app's bundle ID and URL scheme are `com.docspring.rackgateway`. The gateway only redirects mobile sign-ins to
 `com.docspring.rackgateway:/auth/callback`.

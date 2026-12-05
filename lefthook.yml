@@ -65,9 +65,8 @@ pre-commit:
       run: scripts/check_file_length.sh {staged_files}
 
     biome-ignores:
-      root: "web/"
-      glob: "**/*.{ts,tsx}"
-      run: task check-ignores
+      glob: "web/**/*.{ts,tsx}"
+      run: scripts/check_biome_ignores.sh
 
     go-nolint:
       glob: "**/*.go"

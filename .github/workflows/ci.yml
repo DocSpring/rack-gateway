@@ -61,6 +61,9 @@ jobs:
       - name: Go tests
         run: task go:test
 
+      - name: Coverage floor
+        run: task go:coverage:check
+
       - name: Save Go test cache
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -216,6 +219,18 @@ jobs:
 
       - name: Check for biome-ignore comments (zero tolerance)
         run: task web:check-ignores
+
+      # Every generated file (swagger.json, gateway-types.ts, mfa-requirements.ts, the OpenAPI spec and the orval
+      # client) must be committed as the generators make it.
+      - name: Generated files are up to date
+        run: |
+          task generate
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff
+            echo "::error::Generated files are out of date: run task generate and commit the result"
+            exit 1
+          fi
 
       - name: Web tests
         run: task web:test

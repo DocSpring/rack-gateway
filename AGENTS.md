@@ -783,8 +783,11 @@ run). CI on GitHub then runs everything `task ci` runs:
 
 - Web Biome lint via `bun run lint`
 - Go vet/fmt/staticcheck
-- Go unit and integration tests (uses isolated test databases)
+- Go unit and integration tests (uses isolated test databases), and the unit tests' coverage floor
+  (`task go:coverage:check`)
+- Generated files up to date: `task generate` must leave no diff, so commit what it generates
 - Web unit tests (Vitest)
+- The iPhone app's Swift tests, when `mobile/` changes (`.github/workflows/mobile.yml`)
 - Web and CLI E2E tests (Playwright + scripts)
 - Full builds of all components
 
