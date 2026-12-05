@@ -77,7 +77,9 @@ imported here when it exists: @AGENTS.local.md
 
 **Pre-commit hooks enforce:**
 
-- Code formatting (`task fmt`, `task web:lint:fix`)
+- Code formatting: the hook formats the staged files and stages the result (Go with `scripts/format_go.sh`: gofmt -s,
+  goimports, gofumpt; web and mock-oauth with `biome check --write`). CI has no format check, so formatting never
+  fails a build: `task go:format` or `task lint:fix` formats everything
 - Linting with auto-fix
 - Module tidying (`task go:mod:tidy`, `bun install`)
 - Code duplication check (`task duplication`)
@@ -707,7 +709,7 @@ When in doubt, choose the straightforward, well‑named, maintainable structure 
 | --------------------------- | ----------------------------------------------------- |
 | `task go:build`             | Build all Go binaries                                 |
 | `task go:build:cli:nofido`  | Build CLI without libfido2 support (for CI)           |
-| `task go:lint`              | Run Go linters (vet/fmt/staticcheck)                  |
+| `task go:lint`              | Run Go linters (golangci-lint; no format check)       |
 | `task go:test`              | Run Go unit and integration tests (uses test DB)      |
 | `task go:test:unit`         | Run Go unit tests only                                |
 | `task go:test:integration`  | Run Go integration tests against the built binaries   |
@@ -782,9 +784,12 @@ Run the focused checks for what you changed (`task lint:fix`, `task go:test:unit
 run). CI on GitHub then runs everything `task ci` runs:
 
 - Web Biome lint via `bun run lint`
-- Go vet/fmt/staticcheck
-- Go unit and integration tests (uses isolated test databases)
+- Go linters (golangci-lint: vet, staticcheck and the rest; formatting is the hook's job)
+- Go unit and integration tests (uses isolated test databases), and the unit tests' coverage floor
+  (`task go:coverage:check`)
+- Generated files up to date: `task generate` must leave no diff, so commit what it generates
 - Web unit tests (Vitest)
+- The iPhone app's Swift tests, when `mobile/` changes (`.github/workflows/mobile.yml`)
 - Web and CLI E2E tests (Playwright + scripts)
 - Full builds of all components
 

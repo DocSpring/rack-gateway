@@ -9,14 +9,10 @@ pre-commit:
       run: scripts/fix_whitespace.sh {staged_files}
       stage_fixed: true
 
+    # Formatting is the hook's job: CI doesn't check it.
     go-format:
       glob: "**/*.go"
-      run: go fmt ./cmd/... ./internal/...
-      stage_fixed: true
-
-    go-imports:
-      glob: "**/*.go"
-      run: goimports -w ./cmd ./internal
+      run: scripts/format_go.sh {staged_files}
       stage_fixed: true
 
     go-lint:
@@ -31,15 +27,18 @@ pre-commit:
       glob: ".golangci.yml"
       run: golangci-lint config verify
 
-    biome-format:
+    # Formats, sorts imports and applies safe lint fixes. CI runs only biome lint.
+    biome-fix:
       root: "web/"
-      # Run across the web project every commit to avoid misses
-      run: bunx biome format --write .
+      glob: "**/*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
 
-    biome-lint:
-      root: "web/"
-      # Run across the web project every commit to avoid misses
-      run: bunx biome check --write .
+    mock-oauth-biome-fix:
+      root: "mock-oauth/"
+      glob: "**/*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
 
     web-typecheck:
       root: "web/"
@@ -65,9 +64,8 @@ pre-commit:
       run: scripts/check_file_length.sh {staged_files}
 
     biome-ignores:
-      root: "web/"
-      glob: "**/*.{ts,tsx}"
-      run: task check-ignores
+      glob: "web/**/*.{ts,tsx}"
+      run: scripts/check_biome_ignores.sh
 
     go-nolint:
       glob: "**/*.go"

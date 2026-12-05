@@ -1,0 +1,47 @@
+name: Mobile
+
+# The iPhone app and its DeviceKey package: their Swift tests, on a Mac. Only when they change.
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  swift-tests:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: DeviceKey tests
+        working-directory: mobile/DeviceKey
+        run: swift test
+
+      # The formula comes from the runner image's Homebrew snapshot (no auto-update).
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install xcodegen
+
+      # The Simulator has no Secure Enclave, so its builds use a software key (mobile/README.md).
+      - name: App tests in the Simulator
+        working-directory: mobile/ios
+        run: |
+          xcodegen generate
+          simulator="$(xcrun simctl list devices available --json | jq -r '
+            [.devices | to_entries[] | select(.key | contains("iOS")) | .value[]
+              | select(.name | startswith("iPhone"))] | last | .udid // empty')"
+          if [ -z "$simulator" ]; then
+            echo "::error::No iPhone Simulator on this runner"
+            exit 1
+          fi
+          xcodebuild -project RackGateway.xcodeproj -scheme RackGateway -destination "id=${simulator}" \
+            -derivedDataPath build test

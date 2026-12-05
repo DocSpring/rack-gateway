@@ -116,25 +116,6 @@ linters:
     misspell:
       locale: US
 
-formatters:
-  enable:
-    - gofmt
-    - goimports
-    - gofumpt
-  exclusions:
-    paths:
-      - reference
-      - tmp
-      - bin
-      - node_modules
-  settings:
-    gofmt:
-      simplify: true
-    goimports:
-      local-prefixes:
-        - github.com/DocSpring/rack-gateway
-    gofumpt: {}
-
 issues:
   max-same-issues: 0
   max-issues-per-linter: 0

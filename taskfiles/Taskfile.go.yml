@@ -199,7 +199,7 @@ tasks:
       # -timeout is a per-package hang guard for slow or busy machines. The suite needs the test bypasses (DEV_MODE
       # and friends); the second run checks the release variant of the testbypass package (bypasses off, and the
       # refusal to start with one set).
-      - ./scripts/safe-test.sh -v -race -short -tags testbypass -timeout 5m ./cmd/... ./internal/cli/... ./internal/gateway/...
+      - ./scripts/safe-test.sh -v -race -short -tags testbypass -timeout 5m -coverprofile=coverage.out ./cmd/... ./internal/cli/... ./internal/gateway/...
       - ./scripts/safe-test.sh -v -race -short -timeout 5m ./internal/gateway/testbypass/...
 
   test:integration:
@@ -212,9 +212,9 @@ tasks:
       - ./scripts/safe-test.sh -v -race -count=1 -tags=integration -timeout 5m ./internal/integration/...
 
   format:
-    desc: Format Go code with gofmt
+    desc: Format every Go file (gofmt -s, goimports, gofumpt; CI doesn't check formatting, the pre-commit hook does it)
     cmds:
-      - go fmt ./...
+      - scripts/format_go.sh
 
   imports:
     desc: Fix Go imports with goimports
@@ -275,8 +275,16 @@ tasks:
       - scripts/check_duplication.sh go
 
   coverage:
-    desc: Generate coverage report
-    deps: [test]
+    desc: Run the unit tests and check their coverage
+    deps: [test:unit]
+    cmds:
+      - task: coverage:check
+
+  coverage:check:
+    desc: Check coverage.out from the last unit test run against the coverage floor (CI runs this)
+    env:
+      # The floor: raise it as coverage grows, never lower it to pass.
+      COVERAGE_THRESHOLD: "60"
     cmds:
       - scripts/coverage_report.sh coverage.out
 
