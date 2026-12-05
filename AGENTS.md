@@ -64,6 +64,10 @@ imported here when it exists: @AGENTS.local.md
 
 **Web (Biome):**
 
+- Biome lints and formats the web app and mock-oauth (Ultracite's preset, `web/biome.json`), the docs site formats
+  with it, and the pre-commit hook applies its fixes. It stays rather than moving to oxlint and oxfmt: those are for
+  projects with no JavaScript linter yet or an old ESLint, and switching would trade one fast Rust linter for another
+  at the cost of rule churn and a reformat of every file
 - **NO `// biome-ignore` comments allowed** - zero tolerance
 - Fix the code, don't suppress the linter
 - Enforced by `task web:check-ignores` in CI and pre-commit hooks
