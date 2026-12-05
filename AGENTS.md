@@ -819,6 +819,11 @@ run). CI on GitHub then runs everything `task ci` runs:
   base commit's API: people run CLIs older than their gateway, and the phone app updates on its own. Make the change
   additive, or put `[breaking-api]` and the reason in a commit message. Redocly and oasdiff are pinned in `mise.toml`
 
+**Flaky tests have a budget.** Playwright retries a failed web E2E test twice in CI, and the E2E workflow saves the
+results (`playwright-results`). Every Sunday the Flake digest workflow (`scripts/flake_digest.sh`) lists the tests
+that passed only on a retry and the jobs that passed only when re-run, and fails when a test flaked in more than two
+runs that week. Fix the test or the cause of its flakes; don't raise the budget or add retries.
+
 **If CI doesn't pass completely, the task is NOT done.**
 
 ## Database Maintenance
