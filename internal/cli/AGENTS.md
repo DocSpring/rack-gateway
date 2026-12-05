@@ -183,6 +183,10 @@ Development builds (`Version` isn't a release) refuse to update. Without `--vers
 `update.Replaceable` says which builds no release can replace: a platform without a release build, or a Linux
 build with security keys (only the macOS release has them). `update` refuses those before downloading anything, and
 the notice and `update --check` tell them to build the new release from source.
+The release lookups (not the downloads) send a GitHub token when there is one (`update.GitHubToken`: `GH_TOKEN`,
+`GITHUB_TOKEN`, then `gh auth token --hostname github.com`), and retry without it on a 401. A rate-limited
+response becomes a `StatusError` that says so, when the limit resets and how to get a higher one. Test clients set
+`Client.Token` to nil, so a developer's token never reaches a test server.
 `update.Repository` defaults to `DocSpring/rack-gateway`; `scripts/build-cli-release.sh` sets it to the repository
 that builds the release.
 

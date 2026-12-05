@@ -47,6 +47,8 @@ type Client struct {
 	DownloadBaseURL string
 	Repository      string
 	UserAgent       string
+	// Token is sent with the release lookups (not the downloads) when it returns one.
+	Token TokenSource
 }
 
 // NewClient returns a client for this CLI's GitHub releases. Requests and redirects may only go to GitHub over
@@ -61,6 +63,7 @@ func NewClient(currentVersion string, timeout time.Duration) *Client {
 		DownloadBaseURL: githubDownloadBaseURL,
 		Repository:      Repository,
 		UserAgent:       "rack-gateway/" + currentVersion,
+		Token:           GitHubToken,
 	}
 }
 
@@ -98,10 +101,24 @@ func (c *Client) ReleaseByTag(ctx context.Context, tag string) (*Release, error)
 
 func (c *Client) release(ctx context.Context, path string) (*Release, error) {
 	endpoint := fmt.Sprintf("%s/repos/%s/%s", c.APIBaseURL, c.Repository, path)
-	body, err := c.get(ctx, endpoint, maxAPIResponseBytes, map[string]string{
+	headers := map[string]string{
 		"Accept":               "application/vnd.github+json",
 		"X-GitHub-Api-Version": "2022-11-28",
-	})
+	}
+	token := ""
+	if c.Token != nil {
+		token = c.Token(ctx)
+	}
+	if token != "" {
+		headers["Authorization"] = "Bearer " + token
+	}
+	body, err := c.get(ctx, endpoint, maxAPIResponseBytes, headers)
+	var status *StatusError
+	if token != "" && errors.As(err, &status) && status.Code == http.StatusUnauthorized {
+		// An expired or revoked token: a public repository's releases don't need one.
+		delete(headers, "Authorization")
+		body, err = c.get(ctx, endpoint, maxAPIResponseBytes, headers)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -146,7 +163,7 @@ func (c *Client) get(ctx context.Context, endpoint string, limit int64, headers 
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s: %s", endpoint, resp.Status)
+		return nil, newStatusError(endpoint, resp, req.Header.Get("Authorization") != "")
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	if err != nil {
