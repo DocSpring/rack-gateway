@@ -28,6 +28,7 @@ import (
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getUsersEmailAuditLogs
 // @Router /users/{email}/audit-logs [get]
 func (h *AdminHandler) ListUserAuditLogs(c *gin.Context) {
 	email := strings.TrimSpace(c.Param("email"))
