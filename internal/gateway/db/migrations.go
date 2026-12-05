@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -104,24 +105,40 @@ func (d *Database) loadAppliedMigrations() (map[string]bool, error) {
 	return applied, rows.Err()
 }
 
+// migrationName is a migration file's name: a 14-digit timestamp (the version schema_migrations records) and a
+// snake_case description. scripts/check_migrations.sh checks the same in CI.
+var migrationName = regexp.MustCompile(`^([0-9]{14})_[a-z0-9_]+\.sql$`)
+
+// loadMigrationFiles lists the embedded migrations in the order they run.
 func loadMigrationFiles() ([]string, error) {
 	entries, err := migrationsFS.ReadDir("migrations")
 	if err != nil {
 		return nil, err
 	}
-
 	names := make([]string, 0, len(entries))
 	for _, e := range entries {
-		if e.IsDir() {
-			continue
-		}
-		name := e.Name()
-		if strings.HasSuffix(name, ".sql") {
-			names = append(names, name)
-		}
+		names = append(names, e.Name())
 	}
-	sort.Strings(names)
-	return names, nil
+	return orderMigrations(names)
+}
+
+// orderMigrations sorts migration file names into the order they run. It refuses a badly named file and a timestamp
+// used twice: only the timestamp is recorded, so a database that applied one of the two would skip the other.
+func orderMigrations(names []string) ([]string, error) {
+	seen := make(map[string]string, len(names))
+	for _, name := range names {
+		version := extractVersionFromFilename(name)
+		if version == "" {
+			return nil, fmt.Errorf("migration %s isn't named <YYYYMMDDHHMMSS>_snake_case.sql", name)
+		}
+		if other, ok := seen[version]; ok {
+			return nil, fmt.Errorf("migrations %s and %s share the version %s", other, name, version)
+		}
+		seen[version] = name
+	}
+	sorted := append([]string(nil), names...)
+	sort.Strings(sorted)
+	return sorted, nil
 }
 
 func (d *Database) applyPendingMigrations(files []string, applied map[string]bool) error {
@@ -138,14 +155,20 @@ func (d *Database) applyPendingMigrations(files []string, applied map[string]boo
 	return nil
 }
 
+// extractVersionFromFilename returns a migration file's version (its timestamp), or "" when the name isn't a
+// migration's.
 func extractVersionFromFilename(name string) string {
-	version := strings.TrimSuffix(name, ".sql")
-	// Extract just the timestamp prefix (before first underscore)
-	if idx := strings.Index(version, "_"); idx > 0 {
-		version = version[:idx]
+	m := migrationName.FindStringSubmatch(name)
+	if m == nil {
+		return ""
 	}
-	return version
+	return m[1]
 }
+
+// migrationLockTimeout bounds how long a migration waits for a table lock. The running release keeps serving while
+// `migrate` runs, and every query on a table queues behind a migration waiting to lock it, so a migration that can't
+// get its lock soon fails (and the deploy stops before the promote) rather than stalling the gateway.
+const migrationLockTimeout = "10s"
 
 func (d *Database) applyMigration(name, version string) error {
 	sqlBytes, err := migrationsFS.ReadFile("migrations/" + name)
@@ -156,6 +179,11 @@ func (d *Database) applyMigration(name, version string) error {
 	tx, err := d.db.Begin()
 	if err != nil {
 		return err
+	}
+
+	if _, err := tx.Exec("SET LOCAL lock_timeout = '" + migrationLockTimeout + "'"); err != nil {
+		_ = tx.Rollback()
+		return fmt.Errorf("migration %s: failed to set lock_timeout: %w", name, err)
 	}
 
 	if _, err := tx.Exec(string(sqlBytes)); err != nil {

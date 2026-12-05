@@ -1,0 +1,28 @@
+# Squawk lints the migrations that are new or changed on a branch (scripts/check_migrations.sh).
+#
+# The release still serving keeps running while `migrate` applies the new one's migrations, and stays live if the
+# promote fails. So a migration only adds: tables, nullable columns or columns with a default, indexes, functions.
+# Dropping, renaming or tightening waits for a later release, once nothing running uses the old shape. A migration
+# that has to break that rule (the running release doesn't use what it removes) says so on the line before it:
+#
+#   -- squawk-ignore ban-drop-column -- no released version reads it
+#
+# Every ignore names its rule and gives the reason, like the zizmor and gosec exceptions.
+pg_version = "17.0"
+
+# The runner wraps each migration in one transaction (internal/gateway/db/migrations.go).
+assume_in_transaction = true
+
+excluded_rules = [
+  # CREATE INDEX CONCURRENTLY can't run inside a transaction. On a large table (audit_logs), build the index in the
+  # migration of a release that doesn't write to it yet, or ask for a migration that runs outside a transaction.
+  "require-concurrent-index-creation",
+  "require-concurrent-index-deletion",
+  # The runner sets lock_timeout on each migration's transaction, so a migration waiting for a lock fails instead of
+  # stalling every request behind it.
+  "require-lock-timeout",
+  # A data migration may rightly run long; lock_timeout is what protects the running release.
+  "require-statement-timeout",
+  # VARCHAR(n) is how the schema caps lengths, and Postgres widens one without rewriting the table.
+  "prefer-text-field",
+]
