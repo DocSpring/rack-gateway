@@ -799,6 +799,11 @@ run). CI on GitHub then runs everything `task ci` runs:
   actionlint, zizmor, typos and hadolint versions pinned in `mise.toml`. A word typos should accept goes in
   `_typos.toml`; test data misspelled on purpose ends its line with `// spellchecker:disable-line`
 
+**Flaky tests have a budget.** Playwright retries a failed web E2E test twice in CI, and the E2E workflow saves the
+results (`playwright-results`). Every Sunday the Flake digest workflow (`scripts/flake_digest.sh`) lists the tests
+that passed only on a retry and the jobs that passed only when re-run, and fails when a test flaked in more than two
+runs that week. Fix the test or the cause of its flakes; don't raise the budget or add retries.
+
 **If CI doesn't pass completely, the task is NOT done.**
 
 ## Database Maintenance
