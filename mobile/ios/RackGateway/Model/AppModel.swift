@@ -1,0 +1,194 @@
+import DeviceKey
+import Foundation
+import Observation
+import UIKit
+
+/// The app's state: the gateways this phone is signed in to, where each stands, and their pending deploys.
+@Observable
+@MainActor
+final class AppModel {
+    static let redirectURI = "com.docspring.rackgateway:/auth/callback"
+    static let callbackScheme = "com.docspring.rackgateway"
+
+    private(set) var accounts: [GatewayAccount] = []
+    private(set) var states: [UUID: AccountState] = [:]
+    private(set) var approvals: [UUID: [DeployApprovalRequest]] = [:]
+
+    private let defaults: UserDefaults
+    private let keyStore: DeviceKeyStore
+    private static let accountsKey = "accounts"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        #if targetEnvironment(simulator)
+            keyStore = DeviceKeyStore(backing: .softwareForTesting)
+        #else
+            keyStore = DeviceKeyStore(backing: .secureEnclave)
+        #endif
+        if let data = defaults.data(forKey: Self.accountsKey),
+           let saved = try? JSONDecoder().decode([GatewayAccount].self, from: data)
+        {
+            accounts = saved
+        }
+    }
+
+    func state(of account: GatewayAccount) -> AccountState {
+        states[account.id] ?? .loading
+    }
+
+    func refreshAll() async {
+        for account in accounts {
+            await refresh(account.id)
+        }
+    }
+
+    // MARK: Signing in
+
+    /// Opens the system browser sheet at the URL with the callback scheme, and returns the URL it came back to.
+    typealias WebAuthenticator = @MainActor (URL, String) async throws -> URL
+
+    func signIn(to baseURL: URL, authenticate: WebAuthenticator) async throws {
+        let pkce = PKCE.random()
+        let anonymous = GatewayClient(baseURL: baseURL)
+        let start = try await anonymous.startMobileLogin(MobileLoginStartRequest(
+            codeChallenge: pkce.challenge, redirectURI: Self.redirectURI, state: pkce.state,
+            deviceName: DeviceInfo.name
+        ))
+        let callback = try await authenticate(start.authURL, Self.callbackScheme)
+        let code = try LoginCallback.parse(callback, expectedState: pkce.state)
+        let login = try await anonymous.completeMobileLogin(MobileLoginCompleteRequest(
+            loginCode: code, codeVerifier: pkce.verifier, deviceID: DeviceInfo.id, deviceName: DeviceInfo.name,
+            deviceOS: DeviceInfo.os, clientVersion: DeviceInfo.appVersion
+        ))
+        // Signing in to the same gateway as the same person again keeps the phone's key.
+        var account = accounts.first {
+            $0.baseURL.origin == baseURL.origin && $0.email.caseInsensitiveCompare(login.email) == .orderedSame
+        } ?? GatewayAccount(
+            id: UUID(), baseURL: baseURL, email: login.email, name: login.name, sessionID: login.sessionID,
+            sessionExpiresAt: login.expiresAt
+        )
+        account.name = login.name
+        account.sessionID = login.sessionID
+        account.sessionExpiresAt = login.expiresAt
+        try SessionTokenStore.save(login.token, for: account.id)
+        save(account)
+        // Adding the phone's key needs the step-up the sign-in sheet's MFA has just opened, so do it now.
+        let client = GatewayClient(baseURL: baseURL, token: login.token)
+        if !(try await hasUsableKey(account, client: client)) {
+            try await enroll(account, client: client)
+        }
+        await refresh(account.id)
+    }
+
+    func remove(_ account: GatewayAccount) {
+        try? keyStore.delete(tag: account.keyTag)
+        SessionTokenStore.delete(for: account.id)
+        accounts.removeAll { $0.id == account.id }
+        states[account.id] = nil
+        approvals[account.id] = nil
+        persist()
+    }
+
+    // MARK: Refreshing
+
+    func refresh(_ id: UUID) async {
+        guard let account = accounts.first(where: { $0.id == id }) else { return }
+        guard let token = SessionTokenStore.load(for: id), account.sessionExpiresAt > .now else {
+            states[id] = .signedOut(reason: nil)
+            return
+        }
+        let client = GatewayClient(baseURL: account.baseURL, token: token)
+        do {
+            guard try await hasUsableKey(account, client: client) else {
+                // The phone lost its key (or the gateway removed it): a new one needs a fresh sign-in's step-up.
+                states[id] = .signedOut(reason: "Sign in again to add this phone.")
+                return
+            }
+            approvals[id] = try await client.pendingDeployApprovals()
+            states[id] = .ready
+        } catch GatewayError.signedOut {
+            SessionTokenStore.delete(for: id)
+            states[id] = .signedOut(reason: nil)
+        } catch {
+            states[id] = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Whether this phone still has the key the gateway knows for the account.
+    private func hasUsableKey(_ account: GatewayAccount, client: GatewayClient) async throws -> Bool {
+        guard let keyID = account.deviceKeyID, try keyStore.load(tag: account.keyTag) != nil else { return false }
+        return try await client.listDeviceKeys().contains { $0.id == keyID }
+    }
+
+    private func enroll(_ account: GatewayAccount, client: GatewayClient) async throws {
+        let key = try keyStore.create(tag: account.keyTag, access: .biometryCurrentSet)
+        let record = try await client.enrollDeviceKey(EnrollDeviceKeyRequest(
+            label: DeviceInfo.name, publicKey: key.publicKeyDER().base64EncodedString()
+        ))
+        var updated = account
+        updated.deviceKeyID = record.id
+        save(updated)
+    }
+
+    // MARK: Face ID
+
+    /// Approves or rejects the deploy the person is looking at: gets the gateway's statement, checks it says exactly
+    /// that (this gateway, action, deploy and person, and the details on screen), and signs it with Face ID.
+    func decide(_ request: DeployApprovalRequest, approve: Bool, on account: GatewayAccount) async throws {
+        let app = request.app.flatMap { $0.isEmpty ? nil : $0 } ?? "this deploy"
+        let (client, key, keyID) = try signingContext(
+            account, reason: "\(approve ? "Approve" : "Reject") \(app) on \(account.title)"
+        )
+        let challenge = try await client.startDeployChallenge(
+            id: request.publicID, deviceKeyID: keyID, action: approve ? "approve" : "reject"
+        )
+        let checked = try StatementCheck(
+            gatewayOrigin: account.baseURL.origin,
+            action: approve ? Statement.approveDeploy : Statement.rejectDeploy,
+            target: request.publicID, approver: account.email, deviceKeyID: keyID,
+            details: request.statementDetails
+        ).check(challenge)
+        let signature = try await key.sign(checked.bytes)
+        try await client.decideDeploy(id: request.publicID, approve: approve, signed: SignedChallenge(
+            challengeID: checked.challengeID, signature: signature.base64EncodedString()
+        ))
+        await refresh(account.id)
+    }
+
+    private func signingContext(
+        _ account: GatewayAccount, reason: String
+    ) throws -> (GatewayClient, DeviceKey, String) {
+        guard let token = SessionTokenStore.load(for: account.id) else { throw GatewayError.signedOut }
+        guard let keyID = account.deviceKeyID, let key = try keyStore.load(tag: account.keyTag, reason: reason) else {
+            throw DeviceKeyError.notFound
+        }
+        return (GatewayClient(baseURL: account.baseURL, token: token), key, keyID)
+    }
+
+    // MARK: Persistence
+
+    private func save(_ account: GatewayAccount) {
+        if let index = accounts.firstIndex(where: { $0.id == account.id }) {
+            accounts[index] = account
+        } else {
+            accounts.append(account)
+        }
+        persist()
+    }
+
+    private func persist() {
+        if let data = try? JSONEncoder().encode(accounts) {
+            defaults.set(data, forKey: Self.accountsKey)
+        }
+    }
+}
+
+/// What the app tells the gateway about this phone at sign-in.
+enum DeviceInfo {
+    @MainActor static var name: String { UIDevice.current.name }
+    @MainActor static var os: String { "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)" }
+    @MainActor static var id: String { UIDevice.current.identifierForVendor?.uuidString ?? "" }
+    static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+}

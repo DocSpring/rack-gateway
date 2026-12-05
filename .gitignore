@@ -66,3 +66,9 @@ scripts/cli-e2e-testdata/convox.valid-image-tag.yml
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# iOS app: XcodeGen generates the project; builds and SwiftPM state stay local
+mobile/ios/*.xcodeproj/
+mobile/ios/build/
+mobile/DeviceKey/.build/
+mobile/DeviceKey/.swiftpm/
