@@ -16,7 +16,11 @@ set -euo pipefail
 
 module="github.com/keys-pub/go-libfido2"
 arch="$(go env GOARCH)"
-module_dir="$(go list -m -f '{{.Dir}}' "$module")"
+module_dir="$(go mod download -json "$module" | jq -r '.Dir // empty')"
+if [ ! -d "$module_dir" ]; then
+  echo "Error: go mod download didn't give a directory for ${module}" >&2
+  exit 1
+fi
 cgo_file="fido2_static_${arch}.go"
 bundled_libcbor="\${SRCDIR}/darwin/${arch}/lib/libcbor.a"
 if ! grep -qF "$bundled_libcbor" "${module_dir}/${cgo_file}"; then
