@@ -13,7 +13,7 @@
     "generate:client": "bunx orval --config orval.config.ts",
     "generate:openapi": "bunx swagger2openapi ../internal/gateway/openapi/generated/swagger.json --outfile src/api/openapi.json --yaml=false && echo >> src/api/openapi.json",
     "knip": "bunx knip",
-    "lint": "bunx biome check .",
+    "lint": "bunx biome lint .",
     "lint:fix": "bunx biome check --write .",
     "lint:unsafe": "bunx biome check --write --unsafe .",
     "preview": "bunx vite preview",

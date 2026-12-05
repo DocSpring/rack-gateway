@@ -212,9 +212,9 @@ tasks:
       - ./scripts/safe-test.sh -v -race -count=1 -tags=integration -timeout 5m ./internal/integration/...
 
   format:
-    desc: Format Go code with gofmt
+    desc: Format every Go file (gofmt -s, goimports, gofumpt; CI doesn't check formatting, the pre-commit hook does it)
     cmds:
-      - go fmt ./...
+      - scripts/format_go.sh
 
   imports:
     desc: Fix Go imports with goimports

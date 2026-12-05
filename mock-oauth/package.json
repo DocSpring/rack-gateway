@@ -8,7 +8,7 @@
     "build": "bunx tsc --project tsconfig.build.json",
     "dev": "bun --watch src/server.ts",
     "format": "bunx biome format --write .",
-    "lint": "bunx biome check .",
+    "lint": "bunx biome lint .",
     "lint:fix": "bunx biome check --write .",
     "start": "bun run build && bun dist/server.js",
     "test": "SKIP_AUTOSTART=true bun test tests",
