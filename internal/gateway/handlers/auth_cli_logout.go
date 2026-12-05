@@ -24,6 +24,7 @@ type CLILogoutResponse struct {
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Failure 503 {object} ErrorResponse
+// @ID postAuthCliLogout
 // @Router /auth/cli/logout [post]
 func (h *AuthHandler) CLILogout(c *gin.Context) {
 	sessionToken := extractBearerToken(c)

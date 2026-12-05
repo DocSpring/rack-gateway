@@ -4,11 +4,14 @@ node = "26.11.1"
 bun = "1.4.3"
 # Matches GOLANGCI_LINT_VERSION in .github/workflows/ci.yml; it must be built with a Go at least as new as ours
 golangci-lint = "2.14.0"
-# Repository checks (task lint:actions, lint:typos, lint:docker); CI installs these versions from here
+# Repository checks (task lint:actions, lint:typos, lint:docker, lint:openapi); CI installs these versions from here
 actionlint = "1.7.12"
 hadolint = "2.15.1"
 typos = "1.52.2"
 zizmor = "1.33.1"
+# OpenAPI checks (task lint:openapi); oasdiff isn't in mise's registry
+"npm:@redocly/cli" = "2.84.0"
+"github:oasdiff/oasdiff" = "1.41.0"
 
 [env]
 # PORT CONFIGURATION - SINGLE SOURCE OF TRUTH

@@ -99,6 +99,7 @@ func parseJobListLimit(limitStr string) int {
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getJobs
 // @Router /jobs [get]
 func (h *AdminHandler) ListJobs(c *gin.Context) {
 	if !h.requireJobsAccess(c, rbac.ActionList) {
@@ -225,6 +226,7 @@ func parseJobCursor(c *gin.Context, afterCursor string) (*int64, error) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getJobsId
 // @Router /jobs/{id} [get]
 func (h *AdminHandler) GetJob(c *gin.Context) {
 	if !h.requireJobsAccess(c, rbac.ActionRead) {
@@ -260,6 +262,7 @@ func (h *AdminHandler) GetJob(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID deleteJobsId
 // @Router /jobs/{id} [delete]
 func (h *AdminHandler) DeleteJob(c *gin.Context) {
 	if !h.requireJobsAccess(c, rbac.ActionDelete) {
@@ -295,6 +298,7 @@ func (h *AdminHandler) DeleteJob(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID postJobsIdRetry
 // @Router /jobs/{id}/retry [post]
 func (h *AdminHandler) RetryJob(c *gin.Context) {
 	if !h.requireJobsAccess(c, rbac.ActionUpdate) {

@@ -24,8 +24,11 @@ type AuditVerificationResponse struct {
 // @Tags Audit
 // @Produce json
 // @Success 200 {object} AuditVerificationResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getAuditLogsVerification
 // @Router /audit-logs/verification [get]
 func (h *AdminHandler) GetAuditVerification(c *gin.Context) {
 	status, err := h.database.AuditVerificationStatus(c.Request.Context())

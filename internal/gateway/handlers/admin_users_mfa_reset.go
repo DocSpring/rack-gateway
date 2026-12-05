@@ -25,6 +25,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsersEmailMfaReset
 // @Router /users/{email}/mfa/reset [post]
 func (h *AdminHandler) ResetUserMFA(c *gin.Context) {
 	start := time.Now()

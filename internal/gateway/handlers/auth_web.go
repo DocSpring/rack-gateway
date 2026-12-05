@@ -65,6 +65,8 @@ func (h *AuthHandler) getValidatedRedirectURL(c *gin.Context) string {
 // @Tags Auth
 // @Param returnTo query string false "URL to redirect to after successful login (must start with /app/)"
 // @Success 302 {string} string "Redirect to identity provider"
+// @Failure 429 {string} string "Too Many Requests (rate limited)"
+// @ID getAuthWebLogin
 // @Router /auth/web/login [get]
 func (h *AuthHandler) WebLoginStart(c *gin.Context) {
 	if !h.auditLogin(c, "web", "success") {
@@ -93,6 +95,7 @@ func (h *AuthHandler) WebLoginStart(c *gin.Context) {
 // @Failure 400 {string} string "Invalid state"
 // @Failure 401 {string} string "User not authorized"
 // @Failure 500 {string} string "Authentication failure"
+// @ID getAuthWebCallback
 // @Router /auth/web/callback [get]
 func (h *AuthHandler) WebLoginCallback(c *gin.Context) {
 	// Check for OAuth error response
@@ -193,6 +196,7 @@ func (h *AuthHandler) WebLoginCallback(c *gin.Context) {
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Failure 503 {object} ErrorResponse
+// @ID postAuthWebLogout
 // @Router /auth/web/logout [post]
 func (h *AuthHandler) WebLogout(c *gin.Context) {
 	h.clearWebOAuthStateCookie(c)

@@ -57,6 +57,7 @@ var deviceKeyChallengeActions = map[string]string{
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getDeviceKeys
 // @Router /device-keys [get]
 func (h *AuthHandler) ListDeviceKeys(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -86,6 +87,7 @@ func (h *AuthHandler) ListDeviceKeys(c *gin.Context) {
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID postDeviceKeys
 // @Router /device-keys [post]
 func (h *AuthHandler) EnrollDeviceKey(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -130,6 +132,7 @@ func (h *AuthHandler) EnrollDeviceKey(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID deleteDeviceKeysId
 // @Router /device-keys/{id} [delete]
 func (h *AuthHandler) DeleteDeviceKey(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -166,6 +169,7 @@ func (h *AuthHandler) DeleteDeviceKey(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID postDeployApprovalRequestsIdDeviceKeyChallenge
 // @Router /deploy-approval-requests/{id}/device-key-challenge [post]
 func (h *AuthHandler) StartDeviceKeyChallenge(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)

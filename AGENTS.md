@@ -798,6 +798,11 @@ run). CI on GitHub then runs everything `task ci` runs:
 - Workflows, spelling and Dockerfiles (`task lint:actions`, `task lint:typos`, `task lint:docker`), with the
   actionlint, zizmor, typos and hadolint versions pinned in `mise.toml`. A word typos should accept goes in
   `_typos.toml`; test data misspelled on purpose ends its line with `// spellchecker:disable-line`
+- The OpenAPI spec (`task lint:openapi`, `scripts/check_openapi.sh`): Redocly lints `web/src/api/openapi.json`
+  (`redocly.yaml`; exceptions with their reasons in `.redocly.lint-ignore.yaml`), so every operation has an `@ID`,
+  `@Security` unless it's public, and its 2xx and 4xx responses. oasdiff fails on a change that breaks clients of the
+  base commit's API: people run CLIs older than their gateway, and the phone app updates on its own. Make the change
+  additive, or put `[breaking-api]` and the reason in a commit message. Redocly and oasdiff are pinned in `mise.toml`
 
 **If CI doesn't pass completely, the task is NOT done.**
 

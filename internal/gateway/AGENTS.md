@@ -60,6 +60,12 @@ route). Use the builders in `rbac/http_routes.go`:
 - `newOwnUserRoute` - `/users/:email/...` routes a user may call for their own account; anyone else
   needs the listed permissions
 
+Each `/api/v1` handler has swag annotations (`// @Summary`, `@Param`, `@Success`, `@Failure`, `@Security`, `@ID`,
+`@Router`), which `task generate` turns into the OpenAPI spec and the web client. `@ID` is the client function's
+name: orval's method-plus-path name (`getApiTokensTokenID`), so the generated client keeps its names. List 401 (and
+403 for a permission) under `@Failure` on authenticated routes, and `@Security SessionCookie` (plus `CSRFToken` for
+writes). `task lint:openapi` checks them.
+
 Permissions on a route also select its MFA level (`rbac/mfa_requirements.go`). Handlers that act on
 another user's resources (e.g. API tokens) must still check ownership themselves.
 

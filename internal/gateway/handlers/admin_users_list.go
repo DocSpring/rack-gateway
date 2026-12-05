@@ -18,8 +18,11 @@ import (
 // @Tags Users
 // @Produce json
 // @Success 200 {array} db.User
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getUsers
 // @Router /users [get]
 func (h *AdminHandler) ListUsers(c *gin.Context) {
 	users, err := h.database.ListUsers()
@@ -70,6 +73,7 @@ func directoryEntry(user *db.User) *db.User {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getUsersEmail
 // @Router /users/{email} [get]
 func (h *AdminHandler) GetUser(c *gin.Context) {
 	email := strings.TrimSpace(c.Param("email"))

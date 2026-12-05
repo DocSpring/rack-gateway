@@ -78,6 +78,7 @@ func parseNonNegativeInt(c *gin.Context, param string) (int, bool) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getDeployApprovalRequests
 // @Router /deploy-approval-requests [get]
 func (h *AdminHandler) ListDeployApprovalRequests(c *gin.Context) {
 	if _, ok := h.requireDeployApprovalAccess(c, rbac.ActionApprove); !ok {
@@ -123,6 +124,7 @@ func (h *AdminHandler) getDeployApprovalExpiry() (time.Time, error) {
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID postDeployApprovalRequestsIdApprove
 // @Router /deploy-approval-requests/{id}/approve [post]
 func (h *AdminHandler) ApproveDeployApprovalRequest(c *gin.Context) {
 	input, ok := h.parseApprovalWindowRequest(c)
@@ -174,6 +176,7 @@ func (h *AdminHandler) ApproveDeployApprovalRequest(c *gin.Context) {
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID postDeployApprovalRequestsIdReject
 // @Router /deploy-approval-requests/{id}/reject [post]
 func (h *AdminHandler) RejectDeployApprovalRequest(c *gin.Context) {
 	input, ok := h.parseDeployApprovalStatusUpdateRequest(c)
@@ -220,6 +223,7 @@ func (h *AdminHandler) RejectDeployApprovalRequest(c *gin.Context) {
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID postDeployApprovalRequestsIdExtend
 // @Router /deploy-approval-requests/{id}/extend [post]
 func (h *AdminHandler) ExtendDeployApprovalRequest(c *gin.Context) {
 	input, ok := h.parseApprovalWindowRequest(c)
@@ -385,6 +389,7 @@ func circleCIApprovalJobArgs(
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getDeployApprovalRequestsIdAuditLogs
 // @Router /deploy-approval-requests/{id}/audit-logs [get]
 func (h *AdminHandler) GetDeployApprovalRequestAuditLogs(c *gin.Context) {
 	if _, ok := h.requireDeployApprovalAccess(c, rbac.ActionApprove); !ok {

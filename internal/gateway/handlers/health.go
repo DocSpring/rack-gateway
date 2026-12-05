@@ -25,6 +25,7 @@ func NewHealthHandler() *HealthHandler {
 // @Produce json
 // @Success 200 {object} HealthResponse
 // @Failure 503 {object} HealthResponse
+// @ID getHealth
 // @Router /health [get]
 func (_ *HealthHandler) Health(c *gin.Context) {
 	if err := audit.WriteHealth(time.Now()); err != nil {
