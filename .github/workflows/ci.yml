@@ -238,3 +238,29 @@ jobs:
 
       - name: Mock OAuth tests
         run: task mock-oauth:test
+
+  # The Release workflow's macOS CLI build, on every push: it links Homebrew's libfido2 statically, so a runner image
+  # with newer Homebrew formulae can break it, and this finds that before a release does.
+  cli-darwin:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: "1.27.4"
+
+      # The formulae come from the runner image's Homebrew snapshot (no auto-update), as in the Release workflow.
+      - name: Install libfido2
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install libfido2 openssl@3
+
+      - name: Build the release archive
+        env:
+          GOFLAGS: -mod=readonly
+        run: ./scripts/build-cli-release.sh 0.0.0-ci "$GITHUB_REPOSITORY"
