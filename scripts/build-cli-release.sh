@@ -4,7 +4,8 @@
 # runner, so it can run the binary it built.
 #
 # macOS builds link libfido2 and OpenSSL statically from Homebrew (brew install libfido2 openssl@3), so they
-# support security keys. Linux builds use the nofido tag: go-libfido2 links libfido2 dynamically there.
+# support security keys, with a static libcbor that scripts/libfido2-build-flags.sh builds to match (it needs cmake).
+# Linux builds use the nofido tag: go-libfido2 links libfido2 dynamically there.
 #
 # Usage: scripts/build-cli-release.sh <version> <repository>
 set -euo pipefail
@@ -39,7 +40,9 @@ LDFLAGS+=" -X github.com/DocSpring/rack-gateway/internal/cli/update.Repository=$
 
 rm -rf dist/build
 mkdir -p dist/build
-go build -tags "$TAGS" -buildvcs=false -trimpath -ldflags "$LDFLAGS" -o dist/build/rack-gateway ./cmd/rack-gateway/
+LIBFIDO2_FLAGS="$(scripts/libfido2-build-flags.sh)"
+go build ${LIBFIDO2_FLAGS:+"$LIBFIDO2_FLAGS"} -tags "$TAGS" -buildvcs=false -trimpath -ldflags "$LDFLAGS" \
+  -o dist/build/rack-gateway ./cmd/rack-gateway/
 
 # rack-gateway update runs build-info on the binary it downloads, so check it here too.
 info="$(dist/build/rack-gateway build-info)"
