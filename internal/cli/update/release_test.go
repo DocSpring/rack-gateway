@@ -22,6 +22,7 @@ func testClient(t *testing.T, handler http.Handler) *Client {
 	client.APIBaseURL = server.URL
 	client.DownloadBaseURL = server.URL
 	client.Repository = testRepository
+	client.Token = nil
 	return client
 }
 

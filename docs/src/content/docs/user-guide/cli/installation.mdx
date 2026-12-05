@@ -202,6 +202,13 @@ replaces the installed one. `rack-gateway update --check` only reports whether t
 If you can't write to the directory the CLI is installed in, run `sudo rack-gateway update`. A Linux build from
 source with security key support isn't replaced by a release, which has none: rebuild it from source instead.
 
+GitHub allows 60 API requests an hour from an IP address without a token, which machines sharing an address (an
+office, a VPN, CI) can use up. The update and the daily check (below) look up releases with a GitHub token when there
+is one: `GH_TOKEN`, else `GITHUB_TOKEN`, else the account the `gh` CLI is signed in to (`gh auth token`). The token
+only goes to GitHub's API, never into the downloads or the output, and a token GitHub refuses is dropped for that
+lookup. `sudo` drops both variables and runs `gh` as root, so with `sudo`, pass one through:
+`sudo --preserve-env=GH_TOKEN rack-gateway update`.
+
 Once a day, the CLI checks GitHub for a newer release in the background, and after a command, prints a line
 suggesting `rack-gateway update` when there is one. Only release builds check, and only when stderr is a terminal:
 never when `CI` is set, or for `version`, `update` and `completion`. Set `RACK_GATEWAY_NO_UPDATE_CHECK=1` to turn it

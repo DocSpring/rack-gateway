@@ -41,6 +41,7 @@ func releaseClient(t *testing.T, latest string) *update.Client {
 	client.APIBaseURL = server.URL
 	client.DownloadBaseURL = "https://github.com"
 	client.Repository = "DocSpring/rack-gateway"
+	client.Token = nil
 	return client
 }
 
