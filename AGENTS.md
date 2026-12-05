@@ -98,8 +98,11 @@ tests, web and CLI E2E, builds) is too slow to run locally on every push. CI run
 - `govulncheck` - Check for known Go vulnerabilities
 - `shellcheck` - Validate all shell scripts
 - `task sec:js` - `bun audit` of the web, docs and mock OAuth packages; fails on any high or critical advisory
+- `task lint:actions` - actionlint and zizmor's security audits of the GitHub Actions workflows. Every checkout sets
+  `persist-credentials: false` (no job pushes). An exception names its audit and gives the reason, inline
+  (`# zizmor: ignore[<audit>]`) or in `.github/zizmor.yml`
 
-CI runs all three on every push. The nightly Security Scan workflow (`.github/workflows/security-scan.yml`) runs
+CI runs all four on every push. The nightly Security Scan workflow (`.github/workflows/security-scan.yml`) runs
 `govulncheck` and the JavaScript audit again, and scans the published Docker image with Trivy, so new advisories
 show up when nobody pushes. Fix a failing scan by upgrading the package (refresh its `bun.lock` entry if it's a
 transitive dependency).
@@ -792,6 +795,9 @@ run). CI on GitHub then runs everything `task ci` runs:
 - The iPhone app's Swift tests, when `mobile/` changes (`.github/workflows/mobile.yml`)
 - Web and CLI E2E tests (Playwright + scripts)
 - Full builds of all components
+- Workflows, spelling and Dockerfiles (`task lint:actions`, `task lint:typos`, `task lint:docker`), with the
+  actionlint, zizmor, typos and hadolint versions pinned in `mise.toml`. A word typos should accept goes in
+  `_typos.toml`; test data misspelled on purpose ends its line with `// spellchecker:disable-line`
 
 **If CI doesn't pass completely, the task is NOT done.**
 

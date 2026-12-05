@@ -21,6 +21,9 @@ tasks:
       - task: duplication
       - task: file-length
       - task: shellcheck
+      - task: lint:actions
+      - task: lint:typos
+      - task: lint:docker
       - task: sec:js
       - task: web:check-ignores
       - task: build
@@ -40,6 +43,23 @@ tasks:
     cmds:
       - git ls-files "*.sh" | xargs shellcheck
 
+  lint:actions:
+    desc: Check the GitHub Actions workflows (actionlint, and zizmor's security audits)
+    cmds:
+      - actionlint
+      # The release workflow's draft step uses an action zizmor rates informational (superfluous-actions).
+      - zizmor --offline --min-severity low .github
+
+  lint:typos:
+    desc: Spell-check the code and docs (typos; words it should accept go in _typos.toml)
+    cmds:
+      - typos
+
+  lint:docker:
+    desc: Lint the Dockerfiles (hadolint; settings in .hadolint.yaml)
+    cmds:
+      - git ls-files "Dockerfile*" "**/Dockerfile*" | xargs hadolint
+
   sec:js:
     desc: Fail on high or critical advisories in the web, docs and mock OAuth packages
     cmds:
@@ -50,8 +70,8 @@ tasks:
     deps: [go:format, web:format, mock-oauth:format]
 
   lint:
-    desc: Run web + Go linters and typecheck
-    deps: [web:lint, go:lint, mock-oauth:lint]
+    desc: Run web + Go linters and typecheck, and the repository checks (workflows, spelling, Dockerfiles)
+    deps: [web:lint, go:lint, mock-oauth:lint, lint:actions, lint:typos, lint:docker]
 
   lint:fix:
     desc: Run web + Go linters and typecheck

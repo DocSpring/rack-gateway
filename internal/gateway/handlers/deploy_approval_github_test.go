@@ -131,7 +131,7 @@ func TestGitHubVerificationBlocksTheDefaultBranch(t *testing.T) {
 }
 
 // The repository's own default branch is refused too, whatever the default_branch setting says.
-func TestGitHubVerificationBlocksTheRepositorysDefaultBranch(t *testing.T) {
+func TestGitHubVerificationBlocksTheRepoDefaultBranch(t *testing.T) {
 	f := newVerifyingFixture(t, true, nil)
 	resp := f.createOnBranch(t, ghBranchHead, ghRepoDefault)
 	require.Equal(t, http.StatusBadRequest, resp.StatusCode)

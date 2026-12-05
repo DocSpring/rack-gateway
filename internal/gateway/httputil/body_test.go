@@ -37,7 +37,7 @@ func TestTruncateBytes(t *testing.T) {
 			name:     "input longer than limit",
 			input:    []byte("hello world, this is a test"),
 			limit:    10,
-			expected: "hello worl…(truncated)",
+			expected: "hello worl…(truncated)", // spellchecker:disable-line
 		},
 		{
 			name:     "zero limit returns original",
@@ -87,7 +87,7 @@ func TestTruncateString(t *testing.T) {
 			name:     "input longer than limit",
 			input:    []byte("hello world, this is a test"),
 			limit:    10,
-			expected: "hello worl…(truncated)",
+			expected: "hello worl…(truncated)", // spellchecker:disable-line
 		},
 		{
 			name:     "zero limit returns original",

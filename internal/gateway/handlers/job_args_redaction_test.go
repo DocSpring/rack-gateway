@@ -37,7 +37,7 @@ func TestRedactJobArgs(t *testing.T) {
 	assert.Equal(t, "ok", item["name"])
 }
 
-func TestRedactJobArgsWithholdsUnparseableArgs(t *testing.T) {
+func TestRedactJobArgsWithholdsUnparsableArgs(t *testing.T) {
 	assert.Nil(t, redactJobArgs(json.RawMessage(`not json "token":"x"`)))
 	assert.Nil(t, redactJobArgs(nil))
 }

@@ -11,7 +11,7 @@ import (
 	"unicode/utf8"
 )
 
-// Column limits of audit.audit_event, in characters (VARCHAR(n) and the CHECKs on command and details).
+// Column limits of audit.audit_event, in characters (VARCHAR(n) and the CHECK constraints on command and details).
 const (
 	auditUserEmailMax    = 254
 	auditUserNameMax     = 200

@@ -1,0 +1,16 @@
+# typos spell-checks the code and docs in CI (task lint:typos). Add a word here only when it's spelled right.
+[files]
+# Module paths and lockfiles hold hashes and other people's names.
+extend-exclude = ["go.mod", "go.sum", "**/bun.lock", "mobile/**/*.pbxproj"]
+
+[default]
+# Test data that is misspelled on purpose ends its line with this comment.
+extend-ignore-re = ["(?Rm)^.*(#|//)\\s*spellchecker:disable-line$"]
+
+[default.extend-words]
+# COSE: CBOR Object Signing and Encryption, the key format in WebAuthn.
+cose = "cose"
+# OT, as typos splits OTPs (YubiKey one-time passwords).
+ot = "ot"
+# RTO: recovery time objective.
+rto = "rto"
