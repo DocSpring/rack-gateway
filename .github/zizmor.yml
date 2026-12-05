@@ -1,0 +1,7 @@
+# zizmor audits the workflows and actions in CI (task lint:actions).
+rules:
+  # zizmor asks for GitHub's self-repository syntax (uses: $/.github/actions/...), but actionlint rejects it until a
+  # release understands it. No step here checks out or writes other code before using these actions, so ./ loads
+  # this commit's own actions.
+  self-repository:
+    disable: true

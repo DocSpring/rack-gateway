@@ -67,10 +67,10 @@ describe('JsonSettingCard', () => {
 
   // Only the parse is about the JSON: a failed request must show the server's error, not "Invalid JSON format".
   it("saves the parsed value to the setting's path, and shows the API's error when that fails", async () => {
-    mockPut.mockRejectedValue(new Error('unknown field "comand"'))
+    mockPut.mockRejectedValue(new Error('unknown field "comand"')) // spellchecker:disable-line
     renderCard()
     save('[{"command": "rake db:migrate", "env": ["STRIPE_KEY"]}]')
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith('unknown field "comand"'))
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith('unknown field "comand"')) // spellchecker:disable-line
     expect(mockPut).toHaveBeenCalledWith('/api/v1/apps/web/settings/approved-deploy-commands', [
       { command: 'rake db:migrate', env: ['STRIPE_KEY'] },
     ])

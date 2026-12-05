@@ -68,9 +68,9 @@ func TestCommandJustificationIsRecordedAndNotForwarded(t *testing.T) {
 func TestInvalidCommandJustificationIsRefused(t *testing.T) {
 	f := newProtectedEnvFixture(t)
 	for justification, reason := range map[string]string{
-		audit.EncodeJustification("checking"):                            "the justification is too short",
-		audit.EncodeJustification(testJustification + "\nrm"):            "must be one line",
-		audit.EncodeJustification("Count templates \u202e42 tnuocca fo"): "must be one line",
+		audit.EncodeJustification("checking"):                       "the justification is too short",
+		audit.EncodeJustification(testJustification + "\nrm"):       "must be one line",
+		audit.EncodeJustification("Count templates \u202e42 sresu"): "must be one line",
 	} {
 		rr := f.processRequest(t, http.MethodPost, processStartPath, "", placeholderStart(justification))
 		require.Equal(t, http.StatusBadRequest, rr.Code, rr.Body.String())

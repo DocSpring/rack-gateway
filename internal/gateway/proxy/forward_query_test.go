@@ -57,7 +57,7 @@ func TestDisallowedQueryParams(t *testing.T) {
 	require.Empty(t, disallowedQueryParams(url.Values{}))
 }
 
-func TestProxyRefusesAnUnparseableQueryString(t *testing.T) {
+func TestProxyRefusesAnUnparsableQueryString(t *testing.T) {
 	h, database, rack := newRecordingProxy(t)
 	req := withPath(requestAs(t, database, "admin@test.com"), http.MethodGet, "/apps/myapp/releases")
 	req = withQuery(req, "limit=%zz")

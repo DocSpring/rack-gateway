@@ -21,7 +21,7 @@ func TestActive(t *testing.T) {
 			map[string]string{"DEV_MODE": "false", "E2E_TEST_MODE": "0", "COOKIE_SECURE": "true"},
 			nil,
 		},
-		{"unparseable flag", map[string]string{"DEV_MODE": "yes"}, nil},
+		{"unparsable flag", map[string]string{"DEV_MODE": "yes"}, nil},
 		{"https OIDC issuer", map[string]string{"GOOGLE_OAUTH_BASE_URL": "https://accounts.example.com"}, nil},
 		{"DEV_MODE", map[string]string{"DEV_MODE": "1"}, []string{"DEV_MODE"}},
 		{"E2E_TEST_MODE", map[string]string{"E2E_TEST_MODE": " true "}, []string{"E2E_TEST_MODE"}},

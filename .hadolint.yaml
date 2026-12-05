@@ -1,0 +1,7 @@
+# hadolint lints the Dockerfiles in CI (task lint:docker).
+failure-threshold: warning
+ignored:
+  # Pin versions in apk add: Alpine removes a package's old version from its repository when it updates it, so a
+  # pinned version stops building. The base images are pinned by digest, and the release image runs apk upgrade
+  # for security fixes.
+  - DL3018

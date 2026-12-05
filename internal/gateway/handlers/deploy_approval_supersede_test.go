@@ -34,7 +34,7 @@ func storedStatus(t *testing.T, f *createApprovalFixture, publicID string) strin
 
 // A new request for a branch expires the branch's older pending request, audit-logged as superseded by the new
 // one. Requests for other branches stay pending.
-func TestCreateSupersedesTheBranchsOlderPendingRequest(t *testing.T) {
+func TestCreateSupersedesOlderPendingRequestsOnTheBranch(t *testing.T) {
 	f := newAutoApproveFixture(t, nil)
 	older := createOnBranchAndDecode(t, f, "abc123def4567890abc123def4567890abc123de", "feature/deploy")
 	other := createOnBranchAndDecode(t, f, "bbb123def4567890abc123def4567890abc123de", "feature/other")
