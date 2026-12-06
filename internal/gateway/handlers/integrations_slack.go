@@ -48,6 +48,17 @@ var defaultChannelActions = map[string]interface{}{
 }
 
 // SlackOAuthAuthorizeHandler initiates the Slack OAuth flow
+// @Summary Start connecting a Slack workspace
+// @Tags integrations
+// @Produce json
+// @Success 200 {object} SlackAuthorizeResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Failure 503 {object} ErrorResponse "Slack integration not configured"
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
+// @ID postIntegrationsSlackOauthAuthorize
+// @Router /integrations/slack/oauth/authorize [post]
 func (h *AdminHandler) SlackOAuthAuthorizeHandler(c *gin.Context) {
 	if h.config.SlackClientID == "" || h.config.SlackClientSecret == "" {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Slack integration not configured"})
@@ -78,10 +89,24 @@ func (h *AdminHandler) SlackOAuthAuthorizeHandler(c *gin.Context) {
 		url.QueryEscape(state),
 	)
 
-	c.JSON(http.StatusOK, gin.H{"authorization_url": authURL})
+	c.JSON(http.StatusOK, SlackAuthorizeResponse{AuthorizationURL: authURL})
 }
 
 // SlackOAuthCallbackHandler handles the OAuth callback from Slack
+// @Summary Finish connecting a Slack workspace
+// @Description Slack sends the browser here. The state must be one this user's session started.
+// @Tags integrations
+// @Param code query string true "Authorization code"
+// @Param state query string true "State from the authorize request"
+// @Param error query string false "Error from Slack"
+// @Success 302 {string} string "Redirect to the integrations page"
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Security SessionCookie
+// @Security BearerToken
+// @ID getIntegrationsSlackOauthCallback
+// @Router /integrations/slack/oauth/callback [get]
 func (h *AdminHandler) SlackOAuthCallbackHandler(c *gin.Context) {
 	code := c.Query("code")
 	state := c.Query("state")
@@ -151,6 +176,7 @@ func (h *AdminHandler) SlackOAuthCallbackHandler(c *gin.Context) {
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getIntegrationsSlack
 // @Router /integrations/slack [get]
 func (h *AdminHandler) GetSlackIntegrationHandler(c *gin.Context) {
@@ -167,19 +193,27 @@ func (h *AdminHandler) GetSlackIntegrationHandler(c *gin.Context) {
 }
 
 // UpdateSlackChannelsHandler updates the channel action mappings
+// @Summary Update the Slack channel mappings
+// @Tags integrations
+// @Accept json
+// @Produce json
+// @Param request body UpdateSlackChannelsRequest true "Channel mappings"
+// @Success 200 {object} SuccessResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Failure 409 {object} ErrorResponse "The mappings changed since they were loaded"
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
+// @ID putIntegrationsSlackChannels
+// @Router /integrations/slack/channels [put]
 func (h *AdminHandler) UpdateSlackChannelsHandler(c *gin.Context) {
 	if !h.enforceIntegrationPermission(c, rbac.ActionManage) {
 		return
 	}
 
-	// integration_id and previous_channel_actions are the integration and configuration the change was made to: the
-	// update is refused if either has changed since, so a change made to an older one can't undo another save or
-	// change an integration a reconnect has replaced.
-	var req struct {
-		IntegrationID          int64                  `json:"integration_id"           binding:"required"`
-		ChannelActions         map[string]interface{} `json:"channel_actions"          binding:"required"`
-		PreviousChannelActions map[string]interface{} `json:"previous_channel_actions" binding:"required"`
-	}
+	var req UpdateSlackChannelsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
 		return
@@ -202,10 +236,20 @@ func (h *AdminHandler) UpdateSlackChannelsHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"success": true})
+	c.JSON(http.StatusOK, SuccessResponse{Success: true})
 }
 
 // DeleteSlackIntegrationHandler removes the Slack integration
+// @Summary Disconnect Slack
+// @Tags integrations
+// @Produce json
+// @Success 200 {object} SuccessResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
+// @ID deleteIntegrationsSlack
+// @Router /integrations/slack [delete]
 func (h *AdminHandler) DeleteSlackIntegrationHandler(c *gin.Context) {
 	if !h.enforceIntegrationPermission(c, rbac.ActionManage) {
 		return
@@ -216,10 +260,21 @@ func (h *AdminHandler) DeleteSlackIntegrationHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"success": true})
+	c.JSON(http.StatusOK, SuccessResponse{Success: true})
 }
 
 // ListSlackChannelsHandler lists available Slack channels
+// @Summary List Slack channels
+// @Tags integrations
+// @Produce json
+// @Success 200 {object} SlackChannelsResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Security SessionCookie
+// @Security BearerToken
+// @ID getIntegrationsSlackChannelsList
+// @Router /integrations/slack/channels/list [get]
 func (h *AdminHandler) ListSlackChannelsHandler(c *gin.Context) {
 	if !h.enforceIntegrationPermission(c, rbac.ActionRead) {
 		return
@@ -241,18 +296,30 @@ func (h *AdminHandler) ListSlackChannelsHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"channels": channels})
+	c.JSON(http.StatusOK, SlackChannelsResponse{Channels: channels})
 }
 
 // TestSlackNotificationHandler sends a test notification
+// @Summary Send a test Slack message
+// @Tags integrations
+// @Accept json
+// @Produce json
+// @Param request body TestSlackNotificationRequest true "Channel"
+// @Success 200 {object} SuccessResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
+// @ID postIntegrationsSlackTest
+// @Router /integrations/slack/test [post]
 func (h *AdminHandler) TestSlackNotificationHandler(c *gin.Context) {
 	if !h.enforceIntegrationPermission(c, rbac.ActionManage) {
 		return
 	}
 
-	var req struct {
-		ChannelID string `json:"channel_id"`
-	}
+	var req TestSlackNotificationRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		gtwlog.Warnf("slack test notification: invalid JSON request: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
@@ -306,19 +373,30 @@ func (h *AdminHandler) TestSlackNotificationHandler(c *gin.Context) {
 	}
 
 	gtwlog.Infof("slack test notification: successfully sent test message to channel %s", req.ChannelID)
-	c.JSON(http.StatusOK, gin.H{"success": true})
+	c.JSON(http.StatusOK, SuccessResponse{Success: true})
 }
 
 // UpdateSlackAlertSettingsHandler updates deploy approval alert configuration
+// @Summary Update the Slack deploy approval alerts
+// @Tags integrations
+// @Accept json
+// @Produce json
+// @Param request body UpdateSlackAlertSettingsRequest true "Alert settings"
+// @Success 200 {object} SuccessResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
+// @ID putIntegrationsSlackAlerts
+// @Router /integrations/slack/alerts [put]
 func (h *AdminHandler) UpdateSlackAlertSettingsHandler(c *gin.Context) {
 	if !h.enforceIntegrationPermission(c, rbac.ActionManage) {
 		return
 	}
 
-	var req struct {
-		DeployApprovalsEnabled   bool   `json:"deploy_approvals_enabled"`
-		DeployApprovalsChannelID string `json:"deploy_approvals_channel_id"`
-	}
+	var req UpdateSlackAlertSettingsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
 		return
@@ -340,7 +418,7 @@ func (h *AdminHandler) UpdateSlackAlertSettingsHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"success": true})
+	c.JSON(http.StatusOK, SuccessResponse{Success: true})
 }
 
 // slackRedirectURI is the OAuth callback registered with Slack. It comes from DOMAIN, never the request's Host.

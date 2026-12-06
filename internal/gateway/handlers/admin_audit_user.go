@@ -28,6 +28,7 @@ import (
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getUsersEmailAuditLogs
 // @Router /users/{email}/audit-logs [get]
 func (h *AdminHandler) ListUserAuditLogs(c *gin.Context) {

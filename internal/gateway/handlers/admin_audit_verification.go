@@ -28,6 +28,7 @@ type AuditVerificationResponse struct {
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAuditLogsVerification
 // @Router /audit-logs/verification [get]
 func (h *AdminHandler) GetAuditVerification(c *gin.Context) {

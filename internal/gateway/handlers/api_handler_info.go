@@ -31,6 +31,7 @@ import (
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getInfo
 // @Router /info [get]
 func (h *APIHandler) GetInfo(c *gin.Context) {
@@ -219,6 +220,7 @@ func (h *APIHandler) buildIntegrationsInfo() IntegrationsInfo {
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getCreatedBy
 // @Router /created-by [get]
 func (h *APIHandler) GetCreatedBy(c *gin.Context) {
@@ -322,6 +324,7 @@ func normalizeStringSlice(value interface{}) []string {
 // @Failure 502 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getRack
 // @Router /rack [get]
 func (h *APIHandler) GetRackInfo(c *gin.Context) {

@@ -7,6 +7,8 @@ web/src/api/openapi.json:
     - '#/paths/~1auth~1cli~1return/get/responses'
     - '#/paths/~1auth~1web~1callback/get/responses'
     - '#/paths/~1auth~1web~1login/get/responses'
+    # Slack sends the browser back here after connecting a workspace; success redirects to the integrations page.
+    - '#/paths/~1integrations~1slack~1oauth~1callback/get/responses'
   operation-4xx-response:
     # The health check answers 200 or 503, never a client error.
     - '#/paths/~1health/get/responses'

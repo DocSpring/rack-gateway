@@ -6,7 +6,8 @@ extends:
 
 rules:
   security-defined:
-    # Routes anyone may call: health checks, logins, and logouts (which work with or without a session).
+    # Routes anyone may call: health checks, logins, and logouts (which work with or without a session). A CLI
+    # login's steps in the browser (/auth/cli/mfa) check the login's browser-binding cookie instead of a session.
     exceptions:
       - path: /health
         methods: [get]
@@ -21,7 +22,7 @@ rules:
       - path: /auth/cli/callback
         methods: [get]
       - path: /auth/cli/mfa
-        methods: [get]
+        methods: [get, post]
       - path: /auth/cli/return
         methods: [get]
       - path: /auth/cli/initiator

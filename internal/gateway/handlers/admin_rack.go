@@ -17,8 +17,8 @@ import (
 // @Failure 403 {object} ErrorResponse
 // @Failure 501 {object} ErrorResponse
 // @Failure 502 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postSettingsRackTlsCertRefresh
 // @Router /settings/rack_tls_cert/refresh [post]
 func (h *AdminHandler) RefreshRackTLSCert(c *gin.Context) {

@@ -49,6 +49,7 @@ var auditCSVHeader = []string{
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAuditLogsExport
 // @Router /audit-logs/export [get]
 func (h *AdminHandler) ExportAuditLogs(c *gin.Context) {

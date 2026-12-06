@@ -22,6 +22,7 @@ import (
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAuditLogsId
 // @Router /audit-logs/{id} [get]
 func (h *AdminHandler) GetAuditLog(c *gin.Context) {

@@ -99,6 +99,7 @@ func parseJobListLimit(limitStr string) int {
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getJobs
 // @Router /jobs [get]
 func (h *AdminHandler) ListJobs(c *gin.Context) {
@@ -226,6 +227,7 @@ func parseJobCursor(c *gin.Context, afterCursor string) (*int64, error) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getJobsId
 // @Router /jobs/{id} [get]
 func (h *AdminHandler) GetJob(c *gin.Context) {
@@ -262,6 +264,7 @@ func (h *AdminHandler) GetJob(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID deleteJobsId
 // @Router /jobs/{id} [delete]
 func (h *AdminHandler) DeleteJob(c *gin.Context) {
@@ -298,6 +301,7 @@ func (h *AdminHandler) DeleteJob(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID postJobsIdRetry
 // @Router /jobs/{id}/retry [post]
 func (h *AdminHandler) RetryJob(c *gin.Context) {

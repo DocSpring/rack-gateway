@@ -302,6 +302,19 @@ func cliChallengeURL(record *db.CLILoginState) string {
 // CLILoginMFASubmit handles both TOTP and WebAuthn verification for CLI login.
 // Only the browser bound to the login may submit codes, so a third party who learns the
 // login state cannot burn the user's MFA attempts.
+// @Summary Verify MFA for a CLI login
+// @Description Called by the browser bound to the CLI login. Answers with where to send the browser next.
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body CLILoginMFARequest true "MFA proof"
+// @Success 200 {object} CLILoginMFAResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 429 {object} ErrorResponse "Too many attempts"
+// @Failure 503 {object} ErrorResponse
+// @ID postAuthCliMfa
+// @Router /auth/cli/mfa [post]
 func (h *AuthHandler) CLILoginMFASubmit(c *gin.Context) {
 	if h.database == nil || h.mfaService == nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "service_unavailable"})
@@ -322,7 +335,7 @@ func (h *AuthHandler) CLILoginMFASubmit(c *gin.Context) {
 		return
 	}
 	if record.MFAVerifiedAt.Valid {
-		c.JSON(http.StatusOK, gin.H{"redirect": cliReturnRoute(parsed.state)})
+		c.JSON(http.StatusOK, CLILoginMFAResponse{Redirect: cliReturnRoute(parsed.state)})
 		return
 	}
 	if !record.LoginEmail.Valid {
@@ -346,7 +359,7 @@ func (h *AuthHandler) CLILoginMFASubmit(c *gin.Context) {
 	}
 	h.recordAuthResult(c, audit.ActionMFAVerify, "cli", userRecord.Email, userRecord.Name, status)
 	if verified {
-		c.JSON(http.StatusOK, gin.H{"redirect": cliReturnRoute(parsed.state)})
+		c.JSON(http.StatusOK, CLILoginMFAResponse{Redirect: cliReturnRoute(parsed.state)})
 	}
 }
 
@@ -373,13 +386,7 @@ func (h *AuthHandler) verifyCLILoginMFA(c *gin.Context, user *db.User, parsed cl
 
 // parseMFASubmitRequest parses and validates the MFA submit request payload.
 func (_ *AuthHandler) parseMFASubmitRequest(c *gin.Context) (cliMFASubmit, bool) {
-	var req struct {
-		State             string `json:"state"`
-		Method            string `json:"method"`
-		Code              string `json:"code"`
-		SessionData       string `json:"session_data"`
-		AssertionResponse string `json:"assertion_response"`
-	}
+	var req CLILoginMFARequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid_request"})
 		return cliMFASubmit{}, false

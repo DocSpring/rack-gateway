@@ -29,8 +29,8 @@ import (
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postApiTokens
 // @Router /api-tokens [post]
 func (h *AdminHandler) CreateAPIToken(c *gin.Context) {
@@ -133,6 +133,7 @@ func (h *AdminHandler) CreateAPIToken(c *gin.Context) {
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getApiTokens
 // @Router /api-tokens [get]
 func (h *AdminHandler) ListAPITokens(c *gin.Context) {
@@ -157,6 +158,7 @@ func (h *AdminHandler) ListAPITokens(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getApiTokensTokenID
 // @Router /api-tokens/{tokenID} [get]
 func (h *AdminHandler) GetAPIToken(c *gin.Context) {
@@ -188,8 +190,8 @@ func (h *AdminHandler) GetAPIToken(c *gin.Context) {
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putApiTokensTokenID
 // @Router /api-tokens/{tokenID} [put]
 func (h *AdminHandler) UpdateAPIToken(c *gin.Context) {
@@ -261,8 +263,8 @@ func (h *AdminHandler) UpdateAPIToken(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteApiTokensTokenID
 // @Router /api-tokens/{tokenID} [delete]
 func (h *AdminHandler) DeleteAPIToken(c *gin.Context) {
@@ -343,6 +345,7 @@ func (h *AdminHandler) DeleteAPIToken(c *gin.Context) {
 // @Success 200 {object} TokenPermissionMetadata
 // @Failure 401 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getApiTokensPermissions
 // @Router /api-tokens/permissions [get]
 func (h *AdminHandler) GetTokenPermissionMetadata(c *gin.Context) {

@@ -22,8 +22,8 @@ import (
 // @Failure 401 {object} ErrorResponse
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaVerify
 // @Router /auth/mfa/verify [post]
 func (h *AuthHandler) VerifyMFA(c *gin.Context) {
@@ -75,6 +75,7 @@ func (h *AuthHandler) VerifyMFA(c *gin.Context) {
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID postAuthMfaWebauthnAssertionStart
 // @Router /auth/mfa/webauthn/assertion/start [post]
 func (h *AuthHandler) StartWebAuthnAssertion(c *gin.Context) {
@@ -112,6 +113,7 @@ func (h *AuthHandler) StartWebAuthnAssertion(c *gin.Context) {
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID postAuthMfaWebauthnAssertionVerify
 // @Router /auth/mfa/webauthn/assertion/verify [post]
 func (h *AuthHandler) VerifyWebAuthnAssertion(c *gin.Context) {
