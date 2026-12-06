@@ -36,6 +36,7 @@ type cliMFASubmit struct {
 // @Success 200 {object} CLILoginStartResponse
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
+// @ID postAuthCliStart
 // @Router /auth/cli/start [post]
 func (h *AuthHandler) CLILoginStart(c *gin.Context) {
 	var req CLILoginStartRequest
@@ -108,6 +109,8 @@ func cliStartBindError(err error) string {
 // @Param state query string true "State"
 // @Param error query string false "Identity provider error"
 // @Success 307 {string} string "Temporary Redirect"
+// @Failure 429 {string} string "Too Many Requests (rate limited)"
+// @ID getAuthCliCallback
 // @Router /auth/cli/callback [get]
 func (h *AuthHandler) CLILoginCallback(c *gin.Context) {
 	state := strings.TrimSpace(c.Query("state"))
@@ -208,6 +211,8 @@ func (h *AuthHandler) bindCLILoginBrowser(c *gin.Context, record *db.CLILoginSta
 // @Tags Auth
 // @Param state query string true "State"
 // @Success 307 {string} string "Temporary Redirect"
+// @Failure 429 {string} string "Too Many Requests (rate limited)"
+// @ID getAuthCliMfa
 // @Router /auth/cli/mfa [get]
 func (h *AuthHandler) CLILoginMFAForm(c *gin.Context) {
 	state := strings.TrimSpace(c.Query("state"))

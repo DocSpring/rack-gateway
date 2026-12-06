@@ -39,6 +39,7 @@ func buildChallengeURL(base string, params url.Values) string {
 // @Success 200 {object} CLILoginResponse
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
+// @ID postAuthCliComplete
 // @Router /auth/cli/complete [post]
 func (h *AuthHandler) CLILoginComplete(c *gin.Context) {
 	h.redeemLoginCode(c, db.LoginClientCLI)

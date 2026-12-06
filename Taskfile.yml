@@ -26,6 +26,7 @@ tasks:
       - task: lint:docker
       - task: lint:migrations
       - task: lint:licenses
+      - task: lint:openapi
       - task: sec:js
       - task: web:check-ignores
       - task: build
@@ -72,6 +73,11 @@ tasks:
     cmds:
       - scripts/check_licenses.sh
 
+  lint:openapi:
+    desc: Lint the OpenAPI spec (Redocly) and fail on breaking API changes since origin/main (oasdiff)
+    cmds:
+      - scripts/check_openapi.sh {{.CLI_ARGS}}
+
   sec:js:
     desc: Fail on high or critical advisories in the web, docs and mock OAuth packages
     cmds:
@@ -83,8 +89,9 @@ tasks:
 
   lint:
     desc: Run web + Go linters and typecheck, and the repository checks (workflows, spelling, Dockerfiles, migrations,
-      licences)
-    deps: [web:lint, go:lint, mock-oauth:lint, lint:actions, lint:typos, lint:docker, lint:migrations, lint:licenses]
+      licences, OpenAPI)
+    deps: [web:lint, go:lint, mock-oauth:lint, lint:actions, lint:typos, lint:docker, lint:migrations, lint:licenses,
+      lint:openapi]
 
   lint:fix:
     desc: Run web + Go linters and typecheck

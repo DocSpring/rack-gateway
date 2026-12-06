@@ -34,6 +34,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postUsers
 // @Router /users [post]
 func (h *AdminHandler) CreateUser(c *gin.Context) {
 	start := time.Now()

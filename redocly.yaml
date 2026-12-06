@@ -1,0 +1,38 @@
+# Redocly lints the generated OpenAPI spec (web/src/api/openapi.json) in `task lint:openapi`. Fix a finding in the
+# handler's swag annotations, then `task generate`. A finding that's right for a stated reason goes below (rule
+# options) or in .redocly.lint-ignore.yaml, with the reason.
+extends:
+  - recommended
+
+rules:
+  security-defined:
+    # Routes anyone may call: health checks, logins, and logouts (which work with or without a session).
+    exceptions:
+      - path: /health
+        methods: [get]
+      - path: /auth/web/login
+        methods: [get]
+      - path: /auth/web/callback
+        methods: [get]
+      - path: /auth/web/logout
+        methods: [post]
+      - path: /auth/cli/start
+        methods: [post]
+      - path: /auth/cli/callback
+        methods: [get]
+      - path: /auth/cli/mfa
+        methods: [get]
+      - path: /auth/cli/return
+        methods: [get]
+      - path: /auth/cli/initiator
+        methods: [get]
+      - path: /auth/cli/cancel
+        methods: [post]
+      - path: /auth/cli/complete
+        methods: [post]
+      - path: /auth/cli/logout
+        methods: [post]
+      - path: /auth/mobile/start
+        methods: [post]
+      - path: /auth/mobile/complete
+        methods: [post]

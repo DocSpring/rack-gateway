@@ -72,6 +72,7 @@ func (h *APIHandler) logEnvUpdateDiffs(
 // @Failure 502 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getAppsAppEnv
 // @Router /apps/{app}/env [get]
 func (h *APIHandler) GetEnvValues(c *gin.Context) {
 	app := strings.TrimSpace(c.Param("app"))
@@ -245,6 +246,7 @@ func (h *APIHandler) logEnvRead(
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID putAppsAppEnv
 // @Router /apps/{app}/env [put]
 func (h *APIHandler) UpdateEnvValues(c *gin.Context) {
 	ctx, ok := h.prepareEnvUpdateContext(c)

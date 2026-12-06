@@ -813,6 +813,11 @@ run). CI on GitHub then runs everything `task ci` runs:
   one that's fine for a stated reason (a build tool that's never published), goes in `osv-scanner.toml` with that
   reason. OSV-Scanner rather than Trivy: Trivy can't parse `web/bun.lock` (its GitHub-hosted package) and reports no
   licences for bun packages
+- The OpenAPI spec (`task lint:openapi`, `scripts/check_openapi.sh`): Redocly lints `web/src/api/openapi.json`
+  (`redocly.yaml`; exceptions with their reasons in `.redocly.lint-ignore.yaml`), so every operation has an `@ID`,
+  `@Security` unless it's public, and its 2xx and 4xx responses. oasdiff fails on a change that breaks clients of the
+  base commit's API: people run CLIs older than their gateway, and the phone app updates on its own. Make the change
+  additive, or put `[breaking-api]` and the reason in a commit message. Redocly and oasdiff are pinned in `mise.toml`
 
 **If CI doesn't pass completely, the task is NOT done.**
 

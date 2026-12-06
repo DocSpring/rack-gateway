@@ -24,6 +24,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID deleteUsersEmail
 // @Router /users/{email} [delete]
 func (h *AdminHandler) DeleteUser(c *gin.Context) {
 	start := time.Now()

@@ -31,6 +31,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postApiTokens
 // @Router /api-tokens [post]
 func (h *AdminHandler) CreateAPIToken(c *gin.Context) {
 	start := time.Now()
@@ -128,8 +129,11 @@ func (h *AdminHandler) CreateAPIToken(c *gin.Context) {
 // @Tags API Tokens
 // @Produce json
 // @Success 200 {array} db.APIToken
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getApiTokens
 // @Router /api-tokens [get]
 func (h *AdminHandler) ListAPITokens(c *gin.Context) {
 	tokens, err := h.visibleAPITokens(c)
@@ -153,6 +157,7 @@ func (h *AdminHandler) ListAPITokens(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getApiTokensTokenID
 // @Router /api-tokens/{tokenID} [get]
 func (h *AdminHandler) GetAPIToken(c *gin.Context) {
 	tokenID := strings.TrimSpace(c.Param("tokenID"))
@@ -185,6 +190,7 @@ func (h *AdminHandler) GetAPIToken(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID putApiTokensTokenID
 // @Router /api-tokens/{tokenID} [put]
 func (h *AdminHandler) UpdateAPIToken(c *gin.Context) {
 	start := time.Now()
@@ -257,6 +263,7 @@ func (h *AdminHandler) UpdateAPIToken(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID deleteApiTokensTokenID
 // @Router /api-tokens/{tokenID} [delete]
 func (h *AdminHandler) DeleteAPIToken(c *gin.Context) {
 	start := time.Now()
@@ -336,6 +343,7 @@ func (h *AdminHandler) DeleteAPIToken(c *gin.Context) {
 // @Success 200 {object} TokenPermissionMetadata
 // @Failure 401 {object} ErrorResponse
 // @Security SessionCookie
+// @ID getApiTokensPermissions
 // @Router /api-tokens/permissions [get]
 func (h *AdminHandler) GetTokenPermissionMetadata(c *gin.Context) {
 	email := strings.TrimSpace(c.GetString("user_email"))

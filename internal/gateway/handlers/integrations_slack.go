@@ -147,7 +147,11 @@ func (h *AdminHandler) SlackOAuthCallbackHandler(c *gin.Context) {
 // @Tags integrations
 // @Produce json
 // @Success 200 {object} db.SlackIntegration
+// @Failure 401 {object} ErrorResponse
+// @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
+// @Security SessionCookie
+// @ID getIntegrationsSlack
 // @Router /integrations/slack [get]
 func (h *AdminHandler) GetSlackIntegrationHandler(c *gin.Context) {
 	if !h.enforceIntegrationPermission(c, rbac.ActionRead) {

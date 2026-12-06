@@ -38,6 +38,7 @@ var errInvalidMobileRedirectURI = errors.New("redirect_uri must be " + MobileRed
 // @Success 200 {object} CLILoginStartResponse
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
+// @ID postAuthMobileStart
 // @Router /auth/mobile/start [post]
 func (h *AuthHandler) MobileLoginStart(c *gin.Context) {
 	var req CLILoginStartRequest
@@ -67,6 +68,7 @@ func (h *AuthHandler) MobileLoginStart(c *gin.Context) {
 // @Success 200 {object} CLILoginResponse
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
+// @ID postAuthMobileComplete
 // @Router /auth/mobile/complete [post]
 func (h *AuthHandler) MobileLoginComplete(c *gin.Context) {
 	h.redeemLoginCode(c, db.LoginClientMobile)

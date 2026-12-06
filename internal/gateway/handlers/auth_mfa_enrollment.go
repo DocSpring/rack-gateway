@@ -26,6 +26,7 @@ import (
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postAuthMfaEnrollTotpStart
 // @Router /auth/mfa/enroll/totp/start [post]
 func (h *AuthHandler) StartTOTPEnrollment(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -62,6 +63,7 @@ func (h *AuthHandler) StartTOTPEnrollment(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postAuthMfaEnrollTotpConfirm
 // @Router /auth/mfa/enroll/totp/confirm [post]
 func (h *AuthHandler) ConfirmTOTPEnrollment(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -120,6 +122,7 @@ func (h *AuthHandler) ConfirmTOTPEnrollment(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postAuthMfaEnrollYubiotpStart
 // @Router /auth/mfa/enroll/yubiotp/start [post]
 func (h *AuthHandler) StartYubiOTPEnrollment(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -166,6 +169,7 @@ func (h *AuthHandler) StartYubiOTPEnrollment(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postAuthMfaEnrollWebauthnStart
 // @Router /auth/mfa/enroll/webauthn/start [post]
 func (h *AuthHandler) StartWebAuthnEnrollment(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
@@ -219,6 +223,7 @@ func (h *AuthHandler) StartWebAuthnEnrollment(c *gin.Context) {
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
 // @Security CSRFToken
+// @ID postAuthMfaEnrollWebauthnConfirm
 // @Router /auth/mfa/enroll/webauthn/confirm [post]
 func (h *AuthHandler) ConfirmWebAuthnEnrollment(c *gin.Context) {
 	ctx, ok := h.getMFAContext(c)
