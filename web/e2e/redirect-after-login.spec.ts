@@ -1,8 +1,17 @@
+import type { Page } from '@playwright/test'
 import { WebRoute } from '@/lib/routes'
 import { expect, test } from './fixtures'
 import { clickLoginButton, enforceMfaFor, resetMfaFor } from './helpers'
 
 const ADMIN_EMAIL = 'admin@example.com'
+
+// expireSession signs the browser out the way an expired session does. It leaves the app first: a page still open
+// when the cookies go would get a 401 on its next request and redirect to sign in with its own returnTo, racing the
+// test's next navigation.
+async function expireSession(page: Page): Promise<void> {
+  await page.goto('about:blank')
+  await page.context().clearCookies()
+}
 
 test.describe('Redirect after login', () => {
   test.beforeEach(async () => {
@@ -206,8 +215,7 @@ test.describe('Redirect after login', () => {
     await page.goto(WebRoute('rack'))
     await expect(page.getByRole('heading', { name: 'Rack', exact: true })).toBeVisible()
 
-    // Now simulate session expiration by clearing cookies
-    await page.context().clearCookies()
+    await expireSession(page)
 
     // Try to navigate to a different protected page
     const targetPath = '/app/api-tokens'
@@ -259,7 +267,7 @@ test.describe('Redirect after login', () => {
     const entryId = String(await latestAuditEventId())
     const auditLogs = WebRoute('audit-logs')
 
-    await page.context().clearCookies()
+    await expireSession(page)
     await page.goto(`${auditLogs}?entry=${entryId}`)
 
     await expect(page).toHaveURL(/\/app\/login\?returnTo=/u, { timeout: 10_000 })
