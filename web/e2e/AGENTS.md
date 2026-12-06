@@ -404,6 +404,8 @@ reviews the change. A screen with a JavaScript error does fail, like any other t
   times counted from when it started, requests outside the test stack are refused, and animations are off.
 - A value that changes from run to run (a relative time, a duration) gets `data-screenshot-mask` in the component:
   the spec draws it as a plain block of fixed width. A new screen goes in `SCREENS`, and only once two runs of it match.
+- A screen that lists the run's own activity (the audit log) shows seeded data instead: the spec seeds the viewer's
+  audit entries (`AUDIT_SEEDS`), the viewer never signs in during the run, and the audit screens show only theirs.
 
 ## Performance Tips
 
