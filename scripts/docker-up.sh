@@ -175,17 +175,18 @@ echo "  Services: $SERVICES"
 echo "  Dependency services: $DEPENDENCY_SERVICES"
 echo ""
 
-# Build flag
-BUILD_FLAG=""
+# Build every image first, so the migrations below run the code being started rather than the previous build's.
 if [ "$SKIP_BUILD" != "true" ]; then
-  BUILD_FLAG="--build"
+  echo "Building images: $DEPENDENCY_SERVICES $SERVICES"
+  # shellcheck disable=SC2086
+  docker compose --profile "$PROFILE" build $DEPENDENCY_SERVICES $SERVICES
 fi
 
 # Start dependency services first (if any)
 if [ -n "$DEPENDENCY_SERVICES" ]; then
   echo "Starting dependency services: $DEPENDENCY_SERVICES"
   # shellcheck disable=SC2086
-  docker compose --profile "$PROFILE" up -d $BUILD_FLAG $DEPENDENCY_SERVICES
+  docker compose --profile "$PROFILE" up -d $DEPENDENCY_SERVICES
 fi
 
 # Wait for postgres and ensure databases exist before starting main services
@@ -247,10 +248,16 @@ if [ "${#GATEWAY_SERVICES[@]}" -gt 0 ]; then
   echo "Database migrations completed"
 fi
 
+# The test stack's gateways all share one image tag, and Compose can leave a gateway that's still running from an
+# earlier run on the old image, so E2E tests would pass against old code. Start them in new containers every time.
+if [ "$STACK" = "test" ] && [ "${#GATEWAY_SERVICES[@]}" -gt 0 ]; then
+  docker compose --profile "$PROFILE" rm --stop --force "${GATEWAY_SERVICES[@]}"
+fi
+
 # Start main services
 echo "Starting main services: $SERVICES"
 # shellcheck disable=SC2086
-docker compose --profile "$PROFILE" up -d $BUILD_FLAG $SERVICES
+docker compose --profile "$PROFILE" up -d $SERVICES
 
 echo ""
 echo "Dev stack started successfully!"
