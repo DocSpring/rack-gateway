@@ -133,12 +133,14 @@ function getRedirectTarget({
   }
 }
 
+type AuthUser = ReturnType<typeof useAuth>['user']
+
 function UserSection({
   currentUserHref,
   user,
 }: {
   currentUserHref: string | null
-  user: ReturnType<typeof useAuth>['user']
+  user: AuthUser
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
@@ -161,6 +163,52 @@ function UserSection({
         </div>
       )}
       <ThemeToggle />
+    </div>
+  )
+}
+
+// The rack's name, with its host in a tooltip on hover
+function RackLabel({ rack }: { rack: NonNullable<AuthUser>['rack'] }) {
+  if (!rack) {
+    return null
+  }
+  return (
+    <div className="group relative mb-1 w-fit text-muted-foreground text-xs">
+      Rack: {rack.alias || rack.name || 'Unknown'}
+      <div
+        className="pointer-events-none absolute top-full left-0 z-50 mt-1 hidden w-max max-w-[260px] rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground shadow-md group-hover:block"
+        role="tooltip"
+      >
+        {rack.host || 'Unknown host'}
+      </div>
+    </div>
+  )
+}
+
+function SidebarFooter({
+  currentUserHref,
+  logout,
+  user,
+}: {
+  currentUserHref: string | null
+  logout: () => Promise<void>
+  user: AuthUser
+}) {
+  return (
+    <div className="relative shrink-0 bg-card px-5 pt-3 pb-4">
+      <div className="pointer-events-none absolute -top-[43px] left-0 h-[42px] w-full bg-gradient-to-t from-card via-card/5 to-transparent" />
+      <UserSection currentUserHref={currentUserHref} user={user} />
+      <RackLabel rack={user?.rack} />
+      <div className="mb-5 text-muted-foreground text-xs">
+        Version:{' '}
+        <span data-screenshot-mask>
+          v{__APP_VERSION__} ({__COMMIT_HASH__})
+        </span>
+      </div>
+      <Button className="w-full" onClick={logout} size="sm" variant="outline">
+        <LogOut className="mr-2 h-4 w-4" />
+        Logout
+      </Button>
     </div>
   )
 }
@@ -338,34 +386,7 @@ export function Layout() {
 
         <Separator className="shrink-0" />
 
-        {/* User section */}
-        <div className="relative shrink-0 bg-card px-5 pt-3 pb-4">
-          <div className="pointer-events-none absolute -top-[43px] left-0 h-[42px] w-full bg-gradient-to-t from-card via-card/5 to-transparent" />
-          <UserSection currentUserHref={currentUserHref} user={user} />
-          {user?.rack && (
-            <div className="mb-1 text-muted-foreground text-xs">
-              <div className="group relative inline-flex items-center">
-                <span>Rack: {user.rack.alias || user.rack.name || 'Unknown'}</span>
-                <div
-                  className="pointer-events-none absolute top-full left-0 z-50 mt-1 hidden w-max max-w-[260px] rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground shadow-md group-hover:block"
-                  role="tooltip"
-                >
-                  {user.rack.host || 'Unknown host'}
-                </div>
-              </div>
-            </div>
-          )}
-          <div className="mb-5 text-muted-foreground text-xs">
-            Version:{' '}
-            <span data-screenshot-mask>
-              v{__APP_VERSION__} ({__COMMIT_HASH__})
-            </span>
-          </div>
-          <Button className="w-full" onClick={logout} size="sm" variant="outline">
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
-        </div>
+        <SidebarFooter currentUserHref={currentUserHref} logout={logout} user={user} />
       </div>
 
       {/* Main content */}
