@@ -203,7 +203,7 @@ func buildProcess(app, serviceName string, ordinal int) Process {
 		Name:     serviceName,
 		Ports:    ports,
 		Release:  releaseForApp(app),
-		Started:  time.Now().Add(-time.Duration(ordinal) * time.Hour),
+		Started:  listedAt().Add(-time.Duration(ordinal) * time.Hour),
 		Status:   "running",
 	}
 }

@@ -42,7 +42,7 @@ func getProcess(w http.ResponseWriter, r *http.Request) {
 		Name:     "web",
 		Ports:    []string{"80:3000"},
 		Release:  "RAPI123456",
-		Started:  time.Now().Add(-3 * time.Hour),
+		Started:  listedAt().Add(-3 * time.Hour),
 		Status:   "running",
 	}
 

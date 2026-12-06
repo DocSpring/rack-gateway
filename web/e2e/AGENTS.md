@@ -392,6 +392,19 @@ The E2E tests run automatically in GitHub Actions on every push. If CI fails:
 3. Search logs with `rg -i 'error|fail' tmp/ci-logs`
 4. Reproduce locally with `task web:e2e`
 
+## Screenshots (VisualCI)
+
+`screenshots/screens.spec.ts` takes the main screens at desktop and phone sizes into `web/screenshots/`. The E2E
+workflow's web-e2e job takes them before the rest of the suite and sends them to VisualCI (`visualci.yml`, project
+`docspring/rack-gateway`). A changed screen never fails CI: the pull request's VisualCI check waits until someone
+reviews the change. A screen with a JavaScript error does fail, like any other test.
+
+- Only runs when asked: `E2E_SCREENSHOTS=1 task web:e2e -- --project screenshots`.
+- Two runs of the same commit must match pixel for pixel. The browser clock is fixed, the mock rack lists its data at
+  times counted from when it started, requests outside the test stack are refused, and animations are off.
+- A value that changes from run to run (a relative time, a duration) gets `data-screenshot-mask` in the component:
+  the spec draws it as a plain block of fixed width. A new screen goes in `SCREENS`, and only once two runs of it match.
+
 ## Performance Tips
 
 - **Parallel execution**: Playwright runs tests in parallel by default

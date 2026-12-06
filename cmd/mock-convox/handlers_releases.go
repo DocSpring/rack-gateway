@@ -61,7 +61,7 @@ func getRelease(w http.ResponseWriter, r *http.Request) {
 			Build:       "B" + id[1:],
 			Description: "Deployed by mock",
 			Version:     10,
-			Created:     time.Now().Add(-24 * time.Hour),
+			Created:     listedAt().Add(-24 * time.Hour),
 		}
 	}
 	if rel.Env == "" {
