@@ -83,8 +83,10 @@ export function SourceIndicator({ setting }: { setting: SettingsSetting | undefi
   return null
 }
 
+// getSettingValue is the setting's value, or defaultValue when it has none. The gateway sends a setting that isn't
+// configured (no repository yet) as null.
 export function getSettingValue<T>(setting: SettingsSetting | undefined, defaultValue: T): T {
-  if (!setting || setting.value === undefined) {
+  if (!setting || setting.value === undefined || setting.value === null) {
     return defaultValue
   }
   return setting.value as T
