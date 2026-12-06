@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from '@tanstack/react-router'
-import { LogOut } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { LogOut, Menu } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../contexts/auth-context'
 import { redirectToMfaChallenge } from '../lib/mfa-challenge-redirect'
 import { cn } from '../lib/utils'
@@ -165,7 +165,15 @@ function UserSection({
   )
 }
 
-function NavigationItemComponent({ item, pathname }: { item: NavigationItem; pathname: string }) {
+function NavigationItemComponent({
+  item,
+  pathname,
+  onNavigate,
+}: {
+  item: NavigationItem
+  pathname: string
+  onNavigate: () => void
+}) {
   const Icon = item.icon
   const isActive = isNavigationItemActive(item, pathname)
   const itemClassName = cn(
@@ -190,6 +198,7 @@ function NavigationItemComponent({ item, pathname }: { item: NavigationItem; pat
         aria-disabled={item.disabled ? true : undefined}
         className={itemClassName}
         key={item.name}
+        onClick={onNavigate}
         tabIndex={item.disabled ? -1 : undefined}
         to={item.href}
       >
@@ -204,7 +213,10 @@ function NavigationItemComponent({ item, pathname }: { item: NavigationItem; pat
       className={cn(itemClassName, 'w-full', !item.disabled && 'cursor-pointer')}
       disabled={item.disabled}
       key={item.name}
-      onClick={item.onSelect}
+      onClick={() => {
+        onNavigate()
+        item.onSelect?.()
+      }}
       type="button"
     >
       <Icon className="mr-4 h-6 w-6" />
@@ -218,6 +230,21 @@ export function Layout() {
   const location = useLocation()
   const pathname = useMemo(() => normalizePathname(location.pathname), [location.pathname])
   const [showCliDialog, setShowCliDialog] = useState(false)
+  // Below the md breakpoint the sidebar is a drawer, opened from the top bar's menu button
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  useEffect(() => {
+    if (!menuOpen) {
+      return
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
 
   const needsMfaEnrollment = Boolean(user?.mfa_required && !user?.mfa_enrolled)
 
@@ -265,8 +292,23 @@ export function Layout() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      {/* Sidebar */}
-      <div className="flex w-64 flex-col border-r bg-card">
+      {menuOpen ? (
+        <button
+          aria-label="Close menu"
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          onClick={closeMenu}
+          type="button"
+        />
+      ) : null}
+
+      {/* Sidebar: always shown from md up; below that, a drawer (invisible while closed, so it's out of the tab order) */}
+      <div
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-card transition-transform md:static md:translate-x-0',
+          menuOpen ? 'translate-x-0' : '-translate-x-full max-md:invisible'
+        )}
+        id="app-sidebar"
+      >
         {/* Logo */}
         <div className="flex h-16 shrink-0 items-center px-6">
           <img
@@ -285,7 +327,12 @@ export function Layout() {
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           {navigation.map((item) => (
-            <NavigationItemComponent item={item} key={item.name} pathname={pathname} />
+            <NavigationItemComponent
+              item={item}
+              key={item.name}
+              onNavigate={closeMenu}
+              pathname={pathname}
+            />
           ))}
         </nav>
 
@@ -323,16 +370,32 @@ export function Layout() {
       </div>
 
       {/* Main content */}
-      <div className="flex-1 overflow-y-auto">
-        {needsMfaEnrollment ? (
-          <div className="bg-destructive text-destructive-foreground">
-            <div className="px-6 py-3 font-semibold text-sm">
-              Multi-factor authentication is required before you can access the rest of the app.
-              Visit <span className="underline">Account Security</span> to finish setup.
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-3 md:hidden">
+          <Button
+            aria-controls="app-sidebar"
+            aria-expanded={menuOpen}
+            aria-label="Open menu"
+            onClick={() => setMenuOpen(true)}
+            size="icon"
+            variant="ghost"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          <img alt="" aria-hidden className="size-6" height={24} src="/app/logo.svg" width={24} />
+          <span className="font-semibold">Rack Gateway</span>
+        </header>
+        <div className="flex-1 overflow-y-auto">
+          {needsMfaEnrollment ? (
+            <div className="bg-destructive text-destructive-foreground">
+              <div className="px-6 py-3 font-semibold text-sm">
+                Multi-factor authentication is required before you can access the rest of the app.
+                Visit <span className="underline">Account Security</span> to finish setup.
+              </div>
             </div>
-          </div>
-        ) : null}
-        <Outlet />
+          ) : null}
+          <Outlet />
+        </div>
       </div>
 
       {/* Configure CLI Dialog */}

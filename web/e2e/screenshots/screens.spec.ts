@@ -128,5 +128,13 @@ for (const viewport of VIEWPORTS) {
       await page.goto(WebRoute(route))
       await capture(page, `${viewport.name}/${name}`)
     }
+
+    // On a phone the sidebar is a drawer: the menu, open
+    const menu = page.getByRole('button', { name: 'Open menu' })
+    if (await menu.isVisible()) {
+      await page.goto(WebRoute('rack'))
+      await menu.click()
+      await capture(page, `${viewport.name}/navigation-menu`)
+    }
   })
 }
