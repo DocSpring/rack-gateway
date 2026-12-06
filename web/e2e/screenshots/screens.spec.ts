@@ -50,7 +50,8 @@ const SCREENS: [name: string, route: string][] = [
 ]
 
 // What changes from run to run: elements marked data-screenshot-mask (relative times, which count from when the
-// stack started or a row was written, and the audit log's average response time) and <time> elements. They're drawn
+// stack started or a row was written, the audit log's average response time, and the sidebar's version and commit,
+// which every commit changes) and <time> elements. They're drawn
 // as blocks of one fixed width, so a different value doesn't change a column's width or wrap a line either.
 const MASK_STYLE = `[data-screenshot-mask], time {
   display: inline-block !important;
