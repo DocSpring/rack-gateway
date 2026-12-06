@@ -132,20 +132,15 @@ function tabsToLists() {
   };
 }
 
-// Links and images become absolute URLs. The pages link from the domain's root ("/getting-started/"), and the site
-// lives under a path, so a root-relative link resolves against the site's base.
-function absoluteLinks(pageUrl: string, siteBase: string) {
-  const basePath = new URL(siteBase).pathname;
+// Links and images become absolute URLs
+function absoluteLinks(pageUrl: string) {
   return (tree: Root) => {
     for (const node of selectAll("a[href], img[src]", tree)) {
       const attribute = node.tagName === "a" ? "href" : "src";
       const value = node.properties[attribute];
-      if (typeof value !== "string") continue;
-      const rooted =
-        value.startsWith("/") && !value.startsWith("//") && !value.startsWith(basePath);
-      node.properties[attribute] = rooted
-        ? new URL(value.slice(1), siteBase).toString()
-        : new URL(value, pageUrl).toString();
+      if (typeof value === "string") {
+        node.properties[attribute] = new URL(value, pageUrl).toString();
+      }
     }
   };
 }
@@ -160,11 +155,7 @@ function unescapeLinkAmpersands(markdown: string): string {
   );
 }
 
-export async function htmlToMarkdown(
-  html: string,
-  pageUrl: string,
-  siteBase: string,
-): Promise<string> {
+export async function htmlToMarkdown(html: string, pageUrl: string): Promise<string> {
   const file = await unified()
     .use(rehypeParse, { fragment: true })
     .use(removeChrome)
@@ -174,7 +165,7 @@ export async function htmlToMarkdown(
     .use(cardTitles)
     .use(codeBlockLanguages)
     .use(tabsToLists)
-    .use(absoluteLinks, pageUrl, siteBase)
+    .use(absoluteLinks, pageUrl)
     .use(rehypeRemark)
     .use(remarkGfm)
     .use(remarkStringify)

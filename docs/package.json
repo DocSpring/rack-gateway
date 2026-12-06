@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && node scripts/rewrite-base-paths.js && tsx scripts/check-links-post-build.ts && tsx scripts/check-llms.ts",
+    "build": "astro build && tsx scripts/check-links-post-build.ts && tsx scripts/check-llms.ts && tsx scripts/check-seo.ts",
     "build:dev": "astro build",
     "preview": "astro preview",
     "astro": "astro",

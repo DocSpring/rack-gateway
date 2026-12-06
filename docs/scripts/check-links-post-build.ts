@@ -119,7 +119,8 @@ function urlToFilePath(url: string, htmlDir: string, distDir: string): string | 
       const candidates = [
         join(distDir, path),
         join(distDir, path, 'index.html'),
-        join(distDir, `${path}.html`),
+        // A page Astro writes as a file (404.html), linked with a trailing slash by its canonical URL
+        join(distDir, `${path.replace(/\/$/, '')}.html`),
       ];
 
       for (const candidate of candidates) {

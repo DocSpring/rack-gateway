@@ -9,8 +9,11 @@ import { htmlToMarkdown } from "./html-to-markdown";
 
 export type DocsEntry = CollectionEntry<"docs">;
 
-// The site's root URL, with its trailing slash: astro.config.mjs's `site` is https://docspring.github.io/rack-gateway.
-export const SITE_BASE = `${import.meta.env.SITE.replace(/\/+$/, "")}/`;
+// The site's root URL, with its trailing slash: astro.config.mjs's `site` and `base`
+export const SITE_BASE = new URL(
+  import.meta.env.BASE_URL.replace(/\/?$/, "/"),
+  import.meta.env.SITE,
+).toString();
 
 export const pageUrl = (id: string): string =>
   new URL(id === "index" ? "" : `${id}/`, SITE_BASE).toString();
@@ -58,7 +61,7 @@ export async function pageMarkdown(entry: DocsEntry, locals: App.Locals): Promis
   const { Content } = await render(entry);
   const html = await container.renderToString(Content, { locals });
   const url = pageUrl(entry.id);
-  const body = await htmlToMarkdown(html, url, SITE_BASE);
+  const body = await htmlToMarkdown(html, url);
   const header = [`# ${entry.data.title}`];
   if (entry.data.description) {
     header.push(`> ${entry.data.description}`);
