@@ -18,10 +18,8 @@ export interface ExpectedError {
 }
 
 export const test = base.extend<{ expectedErrors: ExpectedError[] }>({
-  // Allow tests to specify expected console errors that should be ignored
-  expectedErrors: async ({}, use) => {
-    await use([])
-  },
+  // Console errors a test expects, which don't fail it: an option, set with test.use({ expectedErrors: [...] })
+  expectedErrors: [[], { option: true }],
 
   // Override baseURL per worker for parallel test shards
   // Only uses multiple ports when E2E_GATEWAY_PORTS is set (by task web:e2e)

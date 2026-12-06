@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { WebRoute } from '@/lib/routes'
-import { test as base, type ExpectedError, expect } from '../fixtures'
+import { expect, test } from '../fixtures'
 import { login } from '../helpers'
 
 // The web UI's main screens, sent to VisualCI (visualci.yml) by the E2E workflow. A changed screen never fails this
@@ -15,19 +15,6 @@ import { login } from '../helpers'
 // - what still changes (relative times, response times) is drawn as a plain block (MASK_STYLE);
 // - animations are off and the caret hidden;
 // - requests to anything but the local test stack are refused, so nothing outside it draws on a screen.
-
-// The integrations page asks for the Slack integration, which answers 404 when none is connected.
-const test = base.extend<{ expectedErrors: ExpectedError[] }>({
-  expectedErrors: async ({}, use) => {
-    await use([
-      {
-        pattern:
-          /Failed to load resource: the server responded with a status of 404 \(Not Found\)/i,
-        description: 'No Slack integration on the integrations page',
-      },
-    ])
-  },
-})
 
 const OUTPUT_DIR = path.join(process.cwd(), 'screenshots')
 const FROZEN_AT = new Date()
@@ -112,6 +99,16 @@ async function capture(page: Page, name: string) {
 }
 
 test.describe.configure({ mode: 'serial' })
+
+// The integrations page asks for the Slack integration, which answers 404 when none is connected.
+test.use({
+  expectedErrors: [
+    {
+      pattern: /Failed to load resource: the server responded with a status of 404 \(Not Found\)/i,
+      description: 'No Slack integration on the integrations page',
+    },
+  ],
+})
 
 test.beforeAll(() => {
   mkdirSync(OUTPUT_DIR, { recursive: true })

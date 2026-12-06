@@ -1,9 +1,7 @@
 import { WebRoute } from '@/lib/routes'
 import { getUserMfaSecret } from './db'
-import { test as base, type ExpectedError, expect } from './fixtures'
+import { expect, test } from './fixtures'
 import { clearStepUpSessions, login, satisfyMFAStepUpModal } from './helpers'
-
-const test = base
 
 function escapeRegex(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -117,23 +115,23 @@ test.describe('User Audit Logs', () => {
     await expect(cleanupRow).toHaveCount(0)
   })
 
-  const testWith404 = test.extend<{ expectedErrors: ExpectedError[] }>({
-    expectedErrors: async ({}, use) => {
-      await use([
+  test.describe('a missing user', () => {
+    test.use({
+      expectedErrors: [
         {
           pattern:
             /Failed to load resource: the server responded with a status of 404 \(Not Found\)/i,
           description: 'Expected 404 for missing user',
         },
-      ])
-    },
-  })
+      ],
+    })
 
-  testWith404('invalid user email shows error state', async ({ page }) => {
-    await login(page)
-    const missingEmail = encodeURIComponent('missing-user@example.com')
-    await page.goto(WebRoute(`users/${missingEmail}`))
-    await expect(page.getByRole('heading', { name: 'User' })).toBeVisible()
-    await expect(page.getByText(/Unable to load user/i)).toBeVisible()
+    test('invalid user email shows error state', async ({ page }) => {
+      await login(page)
+      const missingEmail = encodeURIComponent('missing-user@example.com')
+      await page.goto(WebRoute(`users/${missingEmail}`))
+      await expect(page.getByRole('heading', { name: 'User' })).toBeVisible()
+      await expect(page.getByText(/Unable to load user/i)).toBeVisible()
+    })
   })
 })
