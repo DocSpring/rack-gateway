@@ -54,7 +54,7 @@ async function signInToMfaChallenge(page: Page) {
 
 async function submitBackupCode(page: Page, code: string) {
   await page.getByRole('button', { name: 'Use a backup code' }).click()
-  await expect(page.getByLabel(/Trust this/i)).toHaveCount(0)
+  await expect(page.getByLabel(/Trust this/iu)).toHaveCount(0)
   await page.getByLabel('Backup code').fill(code)
   await page.getByRole('button', { name: 'Verify backup code' }).click()
 }
@@ -72,12 +72,12 @@ test.describe('MFA backup codes', () => {
     // Type it the way a person might: lowercase, with a dash between the groups
     await submitBackupCode(page, `${code.slice(0, 6).toLowerCase()}-${code.slice(6).toLowerCase()}`)
     await page.waitForURL((url) => !isOnMfaChallengeUrl(url), { timeout: 15_000 })
-    await expect(page).toHaveURL(/\/app\/rack/)
-    await expect(page.getByRole('dialog', { name: /Multi-Factor Authentication/i })).toHaveCount(0)
+    await expect(page).toHaveURL(/\/app\/rack/u)
+    await expect(page.getByRole('dialog', { name: /Multi-Factor Authentication/iu })).toHaveCount(0)
 
     await signInToMfaChallenge(page)
     await submitBackupCode(page, code)
-    await expect(page.getByRole('alert').filter({ hasText: /verification failed/i })).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: /verification failed/iu })).toBeVisible()
     expect(isOnMfaChallengeUrl(new URL(page.url()))).toBe(true)
   })
 })

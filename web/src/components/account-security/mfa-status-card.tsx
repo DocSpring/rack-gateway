@@ -41,7 +41,7 @@ export function MfaStatusCard({
       </CardHeader>
       <CardContent className="flex-1 space-y-7">
         {required && !enrolled ? (
-          <div className="rounded-md border border-destructive bg-destructive/10 p-4 font-medium text-destructive-foreground text-sm">
+          <div className="border-destructive bg-destructive/10 text-destructive-foreground rounded-md border p-4 text-sm font-medium">
             Multi-factor authentication is required for all gateway users. Enable MFA now to restore
             access to the CLI and the rest of the web console.
           </div>
@@ -60,7 +60,7 @@ export function MfaStatusCard({
         {enrolled && hasBothMethods ? (
           <div className="space-y-5">
             <div className="space-y-3">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide">
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">
                 Preferred sign-in method
               </p>
               <RadioGroup

@@ -8,7 +8,7 @@ import { clearStepUpSessions, login, satisfyMFAStepUpModal, setupBothMfaMethods 
  * Opens the Add User dialog and fills in email and name fields.
  */
 async function openAndFillAddUserDialog(page: Page, email: string, name: string) {
-  await page.getByRole('button', { name: /Add User/i }).click()
+  await page.getByRole('button', { name: /Add User/iu }).click()
   const addDialog = page.getByRole('dialog', { name: 'Add User' })
   await expect(addDialog).toBeVisible()
   await addDialog.getByLabel('Email').fill(email)
@@ -41,7 +41,7 @@ async function submitAddUserDialog(
     createUserResponse,
     usersReload,
     (async () => {
-      await addDialog.getByRole('button', { name: /Add User/i }).click()
+      await addDialog.getByRole('button', { name: /Add User/iu }).click()
       await satisfyMFAStepUpModal(page, {
         email: 'admin@example.com',
         secret: adminSecret,
@@ -59,13 +59,13 @@ async function deleteUserViaDropdown(
   row: ReturnType<Page['locator']>,
   adminSecret: string
 ) {
-  await row.getByRole('button', { name: /Actions for/i }).click()
+  await row.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByRole('menuitem', { name: 'Delete User' }).click()
   const deleteDialog = page.getByRole('dialog')
   await expect(deleteDialog).toBeVisible()
   await deleteDialog.getByLabel('Confirmation', { exact: false }).fill('DELETE')
   await clearStepUpSessions()
-  await deleteDialog.getByRole('button', { name: /Delete User/i }).click()
+  await deleteDialog.getByRole('button', { name: /Delete User/iu }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,
@@ -83,7 +83,7 @@ async function setupTestUser(page: Page) {
 
   // Navigate to Users
   await page.goto(WebRoute('users'))
-  await expect(page.getByRole('heading', { name: /Users/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Users/iu })).toBeVisible()
 
   const timestamp = Date.now()
   const email = `e2e-web-user-${timestamp}@example.com`
@@ -109,26 +109,26 @@ test('users: add, edit role, delete', async ({ page }) => {
 
   // Ensure "Added By" column exists and has a value for this row
   const headers = page.locator('table thead th')
-  await expect(headers.getByText(/Added By/i)).toBeVisible()
+  await expect(headers.getByText(/Added By/iu)).toBeVisible()
   const headerTexts = await headers.allTextContents()
-  const addedByIdx = headerTexts.findIndex((t: string) => /Added By/i.test(t))
+  const addedByIdx = headerTexts.findIndex((t: string) => /Added By/iu.test(t))
   if (addedByIdx >= 0) {
     const addedByCell = row.locator('td').nth(addedByIdx)
-    await expect(addedByCell).toHaveText(/.+/)
+    await expect(addedByCell).toHaveText(/.+/u)
   }
 
   // Edit role to admin - open dropdown and click Edit User
-  await row.getByRole('button', { name: /Actions for/i }).click()
+  await row.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByRole('menuitem', { name: 'Edit User' }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByRole('radio', { name: /^Admin\b/i }).check()
+  await dialog.getByRole('radio', { name: /^Admin\b/iu }).check()
   await clearStepUpSessions()
   const updateRoleResponse = page.waitForResponse(
     (response) =>
       response.request().method() === 'PUT' &&
       response.url().includes(`/api/v1/users/${encodeURIComponent(email)}`)
   )
-  await dialog.getByRole('button', { name: /Save Changes/i }).click()
+  await dialog.getByRole('button', { name: /Save Changes/iu }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,
@@ -150,16 +150,16 @@ test('current user footer link opens profile page', async ({ page }) => {
   await page.goto(WebRoute('rack'))
   await expect(page.getByRole('heading', { name: 'Rack', exact: true })).toBeVisible()
 
-  const footerLink = page.getByRole('link', { name: /Admin User\s+admin@example.com/i })
+  const footerLink = page.getByRole('link', { name: /Admin User\s+admin@example.com/iu })
   await expect(footerLink).toBeVisible()
 
-  const navigation = page.waitForURL(/\/users\/admin%40example\.com$/)
+  const navigation = page.waitForURL(/\/users\/admin%40example\.com$/u)
   await footerLink.click()
   await navigation
 
-  await expect(page).toHaveURL(/\/users\/admin%40example\.com$/)
+  await expect(page).toHaveURL(/\/users\/admin%40example\.com$/u)
   await expect(page.getByTestId('user-email')).toHaveText('admin@example.com')
-  await expect(page.getByRole('button', { name: /Delete User/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Delete User/iu })).toBeVisible()
 })
 
 test('user detail view shows sessions and audit logs', async ({ page }) => {
@@ -167,9 +167,9 @@ test('user detail view shows sessions and audit logs', async ({ page }) => {
 
   await page.goto(WebRoute('users/admin%40example.com'))
 
-  await expect(page.getByRole('heading', { name: /^Admin User$/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Admin User$/u })).toBeVisible()
   await expect(page.getByTestId('user-email')).toHaveText('admin@example.com')
-  await expect(page.getByText(/Unable to load user/i)).not.toBeVisible()
+  await expect(page.getByText(/Unable to load user/iu)).not.toBeVisible()
 
   const sessionsCard = page.getByTestId('user-sessions-card')
   await expect(sessionsCard).toBeVisible()
@@ -194,18 +194,16 @@ test('users: add shows all fields and persists after refresh', async ({ page }) 
   // Determine column indices after reload
   const headers = page.locator('table thead th')
   const headerTexts = await headers.allTextContents()
-  const createdIdx = headerTexts.findIndex((t: string) => /Created/i.test(t))
-  const addedByIdx = headerTexts.findIndex((t: string) => /Added By/i.test(t))
+  const createdIdx = headerTexts.findIndex((t: string) => /Created/iu.test(t))
+  const addedByIdx = headerTexts.findIndex((t: string) => /Added By/iu.test(t))
   if (createdIdx >= 0) {
     const createdCell = row.locator('td').nth(createdIdx)
-    const createdText = (await createdCell.innerText()).trim()
-    expect(createdText).not.toBe('—')
-    expect(createdText).not.toBe('-')
-    expect(createdText.length).toBeGreaterThan(0)
+    // Not empty, and not the placeholder dash
+    await expect(createdCell).not.toHaveText(/^\s*(?:—|-)?\s*$/u)
   }
   if (addedByIdx >= 0) {
     const addedByCell = row.locator('td').nth(addedByIdx)
-    await expect(addedByCell).toHaveText(/admin@/i)
+    await expect(addedByCell).toHaveText(/admin@/iu)
   }
 
   // Delete user to keep DB clean between runs - open dropdown and click Delete User
@@ -218,7 +216,7 @@ test('tokens: create, rename, delete', async ({ page }) => {
 
   // Navigate to API Tokens
   await page.goto(WebRoute('api-tokens'))
-  await expect(page.getByRole('heading', { name: /API Tokens/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /API Tokens/iu })).toBeVisible()
 
   const timestamp = Date.now()
   const name1 = `E2E Web API Token ${timestamp}`
@@ -228,7 +226,7 @@ test('tokens: create, rename, delete', async ({ page }) => {
   }
 
   // Create token - opens create dialog
-  await page.getByRole('button', { name: /Create Token/i }).click()
+  await page.getByRole('button', { name: /Create Token/iu }).click()
   const createDialog = page.getByRole('dialog')
   await expect(createDialog).toBeVisible()
   await createDialog.getByLabel('Token Name').fill(name1)
@@ -240,7 +238,7 @@ test('tokens: create, rename, delete', async ({ page }) => {
       response.request().method() === 'POST' && response.url().includes('/api/v1/api-tokens')
   )
   await clearStepUpSessions()
-  await createDialog.getByRole('button', { name: /Create Token/i }).click()
+  await createDialog.getByRole('button', { name: /Create Token/iu }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,
@@ -249,15 +247,15 @@ test('tokens: create, rename, delete', async ({ page }) => {
   await createResponse
 
   // Token should be created successfully and success dialog appears
-  await expect(page.getByText(/API token created successfully/i)).toBeVisible()
-  await page.getByRole('button', { name: /Done/i }).click()
+  await expect(page.getByText(/API token created successfully/iu)).toBeVisible()
+  await page.getByRole('button', { name: /Done/iu }).click()
 
   // Verify row appears
   const row = page.locator('tr', { hasText: name1 })
   await expect(row).toBeVisible()
 
   // Rename token - click dropdown and select "Edit Token"
-  await row.getByRole('button', { name: /Actions for/i }).click()
+  await row.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByText('Edit Token').click()
   const name2 = `${name1} Renamed`
   await page.getByLabel('Token Name').fill(name2)
@@ -266,7 +264,7 @@ test('tokens: create, rename, delete', async ({ page }) => {
     (response) =>
       response.request().method() === 'PUT' && response.url().includes('/api/v1/api-tokens')
   )
-  await page.getByRole('button', { name: /^Save$/ }).click()
+  await page.getByRole('button', { name: /^Save$/u }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,
@@ -274,12 +272,12 @@ test('tokens: create, rename, delete', async ({ page }) => {
   })
   await renameResponse
   // Wait for Edit dialog to close
-  await expect(page.getByRole('dialog', { name: /Edit API Token/i })).toBeHidden()
+  await expect(page.getByRole('dialog', { name: /Edit API Token/iu })).toBeHidden()
   await expect(page.locator('tr', { hasText: name2 })).toBeVisible()
 
   // Delete token - click dropdown and select "Delete Token"
   const row2 = page.locator('tr', { hasText: name2 })
-  await row2.getByRole('button', { name: /Actions for/i }).click()
+  await row2.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByText('Delete Token').click()
   // Confirm modal: type DELETE then confirm
   const confirmDialog = page.getByRole('dialog')
@@ -289,7 +287,7 @@ test('tokens: create, rename, delete', async ({ page }) => {
     (response) =>
       response.request().method() === 'DELETE' && response.url().includes('/api/v1/api-tokens')
   )
-  await confirmDialog.getByRole('button', { name: /Delete Token/i }).click()
+  await confirmDialog.getByRole('button', { name: /Delete Token/iu }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,
@@ -303,19 +301,19 @@ test('tokens: name length validation', async ({ page }) => {
   await login(page)
 
   await page.goto(WebRoute('api-tokens'))
-  await expect(page.getByRole('heading', { name: /API Tokens/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /API Tokens/iu })).toBeVisible()
 
-  await page.getByRole('button', { name: /Create Token/i }).click()
+  await page.getByRole('button', { name: /Create Token/iu }).click()
 
   const longName = 'X'.repeat(151)
   await page.getByLabel('Token Name').fill(longName)
-  await page.getByRole('button', { name: /Create Token/i }).click()
+  await page.getByRole('button', { name: /Create Token/iu }).click()
 
   await expect(
     page.getByText('Token name must be 150 characters or less', { exact: true })
   ).toBeVisible()
 
-  await page.getByRole('button', { name: /Cancel/i }).click()
+  await page.getByRole('button', { name: /Cancel/iu }).click()
 })
 
 test('audit logs: view and filter', async ({ page }) => {
@@ -328,14 +326,14 @@ test('audit logs: view and filter', async ({ page }) => {
 
   // Create a token to ensure we have a recent audit entry to filter
   await page.goto(WebRoute('api-tokens'))
-  await expect(page.getByRole('heading', { name: /API Tokens/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /API Tokens/iu })).toBeVisible()
   const adminSecret = await getUserMfaSecret('admin@example.com')
   if (!adminSecret) {
     throw new Error('admin@example.com missing TOTP secret')
   }
 
   // Open create token dialog
-  await page.getByRole('button', { name: /Create Token/i }).click()
+  await page.getByRole('button', { name: /Create Token/iu }).click()
   const createDialog = page.getByRole('dialog')
   await expect(createDialog).toBeVisible()
   await createDialog.getByLabel('Token Name').fill(tokenName)
@@ -345,7 +343,7 @@ test('audit logs: view and filter', async ({ page }) => {
     (response) =>
       response.request().method() === 'POST' && response.url().includes('/api/v1/api-tokens')
   )
-  await createDialog.getByRole('button', { name: /Create Token/i }).click()
+  await createDialog.getByRole('button', { name: /Create Token/iu }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,
@@ -355,14 +353,14 @@ test('audit logs: view and filter', async ({ page }) => {
 
   // Token should be created successfully
   await expect(page.getByText('API token created successfully', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: /Done/i }).click()
+  await page.getByRole('button', { name: /Done/iu }).click()
 
   const tokenCell = page.locator('table tbody td', { hasText: tokenName })
   await expect(tokenCell).toBeVisible()
 
   // Navigate to Audit Logs
   await page.goto(WebRoute('audit-logs'))
-  await expect(page.getByRole('heading', { name: /Audit Logs/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Audit Logs/iu })).toBeVisible()
 
   // Ensure table rendered
   const table = page.getByRole('table')
@@ -388,12 +386,12 @@ test('audit logs: view and filter', async ({ page }) => {
   await page.goto(WebRoute('api-tokens'))
   const row = page.locator('tr', { hasText: tokenName })
   await expect(row).toBeVisible()
-  await row.getByRole('button', { name: /Actions for/i }).click()
+  await row.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByText('Delete Token').click()
   const confirmDialog = page.getByRole('dialog')
   await confirmDialog.getByLabel('Confirmation').fill('DELETE')
   await clearStepUpSessions()
-  await confirmDialog.getByRole('button', { name: /Delete Token/i }).click()
+  await confirmDialog.getByRole('button', { name: /Delete Token/iu }).click()
   await satisfyMFAStepUpModal(page, {
     email: 'admin@example.com',
     secret: adminSecret,

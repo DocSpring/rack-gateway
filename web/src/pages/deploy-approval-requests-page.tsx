@@ -26,12 +26,11 @@ import { UuidCell } from '@/components/uuid-cell'
 import { useAuth } from '@/contexts/auth-context'
 import { useStepUp } from '@/contexts/step-up-context'
 import { useMutation } from '@/hooks/use-mutation'
+import type { DeployApprovalRequest, UpdateDeployApprovalRequestStatusRequest } from '@/lib/api'
 import {
   approveDeployApprovalRequest,
-  type DeployApprovalRequest,
   listDeployApprovalRequests,
   rejectDeployApprovalRequest,
-  type UpdateDeployApprovalRequestStatusRequest,
 } from '@/lib/api'
 import { DEFAULT_PER_PAGE } from '@/lib/constants'
 import { withAPIErrorMessage } from '@/lib/error-utils'
@@ -384,7 +383,7 @@ function DeployApprovalRequestRow({
 
   return (
     <TableRow
-      className="cursor-pointer hover:bg-muted/40"
+      className="hover:bg-muted/40 cursor-pointer"
       key={publicId}
       onClick={handleRowClick}
       onKeyDown={handleKeyDown}
@@ -431,7 +430,7 @@ function DeployApprovalRequestRow({
         <div className="flex items-center gap-1 text-sm">
           {showExpiresAt ? (
             <>
-              <Timer className="h-4 w-4 text-muted-foreground" />
+              <Timer className="text-muted-foreground h-4 w-4" />
               <ExpiryTime date={request.approval_expires_at} />
             </>
           ) : (

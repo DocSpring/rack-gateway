@@ -19,7 +19,7 @@ async function expectRedirectToAccountSecurity(page: Page) {
     })
   }
 
-  await expect(page).toHaveURL(/account\/security/, { timeout: 10_000 })
+  await expect(page).toHaveURL(/account\/security/u, { timeout: 10_000 })
 }
 
 test.describe('MFA enrollment enforcement', () => {
@@ -36,7 +36,7 @@ test.describe('MFA enrollment enforcement', () => {
     await expectRedirectToAccountSecurity(page)
 
     // Should show the security page heading
-    await expect(page.getByRole('heading', { name: /Security/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Security/iu })).toBeVisible()
 
     // Should show MFA enrollment section and the enable button
     await expect(page.getByRole('button', { name: 'Enable MFA' })).toBeVisible()
@@ -54,14 +54,14 @@ test.describe('MFA enrollment enforcement', () => {
 
     // Check that sidebar links are disabled (rendered as non-links)
     // The "Rack" item should be rendered as a span, not a link, so getByRole('link') should not find it
-    const rackLink = page.getByRole('link', { name: /^Rack$/i })
+    const rackLink = page.getByRole('link', { name: /^Rack$/iu })
     await expect(rackLink).toHaveCount(0)
 
     // Verify the text is still visible (as a span) and appears disabled
-    const rackText = page.locator('nav').getByText(/^Rack$/i)
+    const rackText = page.locator('nav').getByText(/^Rack$/iu)
     await expect(rackText).toBeVisible()
     // Check for the disabled styling class we use in Layout.tsx
-    await expect(rackText).toHaveClass(/opacity-50/)
+    await expect(rackText).toHaveClass(/opacity-50/u)
   })
 
   test('attempting to navigate to /rack redirects back to account/security', async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('MFA enrollment enforcement', () => {
     await page.goto(WebRoute('rack'))
 
     // Should be redirected back to account/security (with redirect parameter to preserve original destination)
-    await expect(page).toHaveURL(/\/app\/account\/security/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/account\/security/u, { timeout: 10_000 })
   })
 
   test('attempting to navigate to /users redirects back to account/security', async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe('MFA enrollment enforcement', () => {
     await page.goto(WebRoute('users'))
 
     // Should be redirected back to account/security (with redirect parameter to preserve original destination)
-    await expect(page).toHaveURL(/\/app\/account\/security/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/account\/security/u, { timeout: 10_000 })
   })
 
   test('after completing MFA enrollment, user can navigate freely', async ({ page }) => {
@@ -121,6 +121,6 @@ test.describe('MFA enrollment enforcement', () => {
 
     // Should be able to navigate to other pages
     await page.goto(WebRoute('users'))
-    await expect(page.getByRole('heading', { name: /Users/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Users/iu })).toBeVisible()
   })
 })

@@ -14,7 +14,7 @@ const Alert = forwardRef<
 >(({ className, variant = 'default', ...props }, ref) => (
   <div
     className={cn(
-      'relative w-full rounded-lg border border-border/60 px-4 py-3 text-sm [&>svg]:absolute [&>svg]:top-3 [&>svg]:left-4 [&>svg]:text-foreground',
+      'border-border/60 [&>svg]:text-foreground relative w-full rounded-lg border px-4 py-3 text-sm [&>svg]:absolute [&>svg]:top-3 [&>svg]:left-4',
       alertVariants[variant],
       className
     )}

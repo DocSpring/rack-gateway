@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api'
-import { type UserReset, UserResetDialog } from './user-reset-dialog'
+import type { UserReset } from './user-reset-dialog'
+import { UserResetDialog } from './user-reset-dialog'
 
 vi.mock('@/lib/api', () => ({
   api: {
@@ -11,8 +12,8 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
-const RESET_MFA_BUTTON = /^reset mfa$/i
-const RESET_SIGN_IN_BUTTON = /^reset sign-in$/i
+const RESET_MFA_BUTTON = /^reset mfa$/iu
+const RESET_SIGN_IN_BUTTON = /^reset sign-in$/iu
 
 function renderDialog(reset: UserReset, onOpenChange = vi.fn()) {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -31,8 +32,8 @@ describe('UserResetDialog', () => {
 
   it('says what an MFA reset removes and keeps', () => {
     renderDialog('mfa')
-    expect(screen.getByText(/backup codes and trusted devices/)).toBeInTheDocument()
-    expect(screen.getByText(/API tokens are kept/)).toBeInTheDocument()
+    expect(screen.getByText(/backup codes and trusted devices/u)).toBeInTheDocument()
+    expect(screen.getByText(/API tokens are kept/u)).toBeInTheDocument()
   })
 
   it('resets the MFA of the user and closes', async () => {
@@ -60,7 +61,7 @@ describe('UserResetDialog', () => {
   it('resets the sign-in of the user, keeping their MFA', async () => {
     vi.mocked(api.resetUserSignIn).mockResolvedValue({ status: 'reset' })
     const onOpenChange = renderDialog('sign-in')
-    expect(screen.getByText(/MFA methods and API tokens are kept/)).toBeInTheDocument()
+    expect(screen.getByText(/MFA methods and API tokens are kept/u)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: RESET_SIGN_IN_BUTTON }))
 

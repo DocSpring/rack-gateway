@@ -26,12 +26,12 @@ export function BackupCodesCard({
       <CardContent className="flex-1 space-y-6 pb-2">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <p className="text-muted-foreground text-xs uppercase tracking-wide">Unused codes</p>
-            <p className="font-semibold text-2xl">{backupSummary?.unused ?? 0}</p>
+            <p className="text-muted-foreground text-xs tracking-wide uppercase">Unused codes</p>
+            <p className="text-2xl font-semibold">{backupSummary?.unused ?? 0}</p>
           </div>
           {backupSummary?.last_generated_at ? (
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide">
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">
                 Last generated
               </p>
               <p className="text-sm">

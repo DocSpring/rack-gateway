@@ -41,8 +41,8 @@ export const STATUS_TYPES = {
 
 export const VALID_DATE_RANGES = new Set(['15m', '1h', '24h', '7d', '30d', 'all', 'custom'])
 export const DEFAULT_DATE_RANGE = '7d'
-const DATE_SPLIT_PATTERN = /[T\s]/
-const TIME_PATTERN = /^[0-9]{2}:[0-9]{2}$/
+const DATE_SPLIT_PATTERN = /[T\s]/u
+const TIME_PATTERN = /^[0-9]{2}:[0-9]{2}$/u
 
 interface PaginationOptions {
   page?: number

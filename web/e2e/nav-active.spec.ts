@@ -9,8 +9,8 @@ test('sidebar nav link shows active styling', async ({ page }) => {
   await page.getByRole('link', { name: 'Builds' }).waitFor({ state: 'visible' })
   await page.getByRole('link', { name: 'Builds' }).click()
   const builds = page.getByRole('link', { name: 'Builds' })
-  await expect(builds).toHaveClass(/bg-accent/)
-  await expect(builds).toHaveClass(/text-foreground/)
+  await expect(builds).toHaveClass(/bg-accent/u)
+  await expect(builds).toHaveClass(/text-foreground/u)
 })
 
 test.describe('on a phone', () => {
@@ -27,7 +27,7 @@ test.describe('on a phone', () => {
     await menu.click()
     await expect(menu).toHaveAttribute('aria-expanded', 'true')
     await users.click()
-    await expect(page).toHaveURL(/\/users$/)
+    await expect(page).toHaveURL(/\/users$/u)
     await expect(users).toBeHidden()
 
     await menu.click()

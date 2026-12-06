@@ -1,16 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  type EnrollmentState,
-  getDefaultLabelForType,
-  type MFAMethodType,
-} from '@/components/account-security/types'
+import type { EnrollmentState, MFAMethodType } from '@/components/account-security/types'
+import { getDefaultLabelForType } from '@/components/account-security/types'
 import { formatCodeForDownload } from '@/components/account-security/utils'
 import { toast } from '@/components/ui/use-toast'
 import { useAuth } from '@/contexts/auth-context'
 import { useStepUp } from '@/contexts/step-up-context'
-import { getMFAStatus, type MFAStatusResponse } from '@/lib/api'
+import type { MFAStatusResponse } from '@/lib/api'
+import { getMFAStatus } from '@/lib/api'
 import { normalizeRedirectPath } from '@/lib/navigation'
 import { QUERY_KEYS } from '@/lib/query-keys'
 import { resolveWebRedirect } from '@/lib/routes'

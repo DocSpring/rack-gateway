@@ -12,13 +12,15 @@ import { UserLockDialog, useUnlockUser } from '@/components/user-lock-dialog'
 import { useAuth } from '@/contexts/auth-context'
 import { useCan } from '@/hooks/use-can'
 import { useMutation } from '@/hooks/use-mutation'
-import { api, type RoleName, type UpdateUserRequest } from '@/lib/api'
+import type { RoleName, UpdateUserRequest } from '@/lib/api'
+import { api } from '@/lib/api'
 import { apiPath } from '@/lib/api-path'
 import { DEFAULT_PER_PAGE } from '@/lib/constants'
 import { PERMISSIONS } from '@/lib/permissions'
 import { QUERY_KEYS } from '@/lib/query-keys'
 import { pickPrimaryRole } from '@/lib/user-roles'
-import { canModifyUser, determineUserUpdatePlan, type User } from '@/pages/users/user-utils'
+import type { User } from '@/pages/users/user-utils'
+import { canModifyUser, determineUserUpdatePlan } from '@/pages/users/user-utils'
 import { UsersTableRow } from '@/pages/users/users-table-row'
 
 // The values the user dialog starts with: the edited user's, or blank for a new user.
@@ -302,8 +304,8 @@ export function UsersPage() {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="font-bold text-3xl">Users</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1 className="text-3xl font-bold">Users</h1>
+        <p className="text-muted-foreground mt-2">
           {canManageUsers
             ? 'Manage user access and permissions for the gateway'
             : 'People with access to this gateway and their roles'}

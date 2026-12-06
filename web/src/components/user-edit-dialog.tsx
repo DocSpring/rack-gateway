@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { RoleName } from '../lib/api'
 import { AVAILABLE_ROLES } from '../lib/api'
 import { ROLE_PRIORITY } from '../lib/user-roles'
@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from './ui/dialog'
 import { Input } from './ui/input'
-import { Label } from './ui/label'
+import { GroupLabel, Label } from './ui/label'
 
 export type UserEditDialogMode = 'create' | 'edit'
 
@@ -38,7 +38,7 @@ const ROLE_ENTRIES = ROLE_PRIORITY.map((role) => [role, AVAILABLE_ROLES[role]]) 
   (typeof AVAILABLE_ROLES)[RoleName],
 ][]
 
-const formatRoleName = (value: string) => value.replace(/\b\w/g, (char) => char.toUpperCase())
+const formatRoleName = (value: string) => value.replace(/\b\w/gu, (char) => char.toUpperCase())
 
 export function UserEditDialog({
   open,
@@ -50,6 +50,7 @@ export function UserEditDialog({
   onOpenChange,
   onSubmit,
 }: UserEditDialogProps) {
+  const roleLabelId = useId()
   const [email, setEmail] = useState(initialEmail)
   const [name, setName] = useState(initialName)
   const [role, setRole] = useState<RoleName>(initialRole)
@@ -149,8 +150,8 @@ export function UserEditDialog({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label>Role</Label>
+          <fieldset aria-labelledby={roleLabelId} className="min-w-0 space-y-2">
+            <GroupLabel id={roleLabelId}>Role</GroupLabel>
             <div className="space-y-2">
               {ROLE_ENTRIES.map(([roleKey, meta]) => (
                 <label
@@ -177,7 +178,7 @@ export function UserEditDialog({
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           <DialogFooter>
             <Button onClick={handleCancel} type="button" variant="outline">

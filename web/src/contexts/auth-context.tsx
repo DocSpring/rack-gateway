@@ -14,8 +14,8 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
-const SANITIZE_PATH_REGEX = /\/+/g
-const SANITIZE_PATH_TRAILING_REGEX = /\/+$/
+const SANITIZE_PATH_REGEX = /\/+/gu
+const SANITIZE_PATH_TRAILING_REGEX = /\/+$/u
 
 const normalizePathname = (value: string) => {
   if (!value) {

@@ -46,7 +46,7 @@ describe('route tree', () => {
   })
 })
 
-const USE_PARAMS_FROM_RE = /useParams\(\{ from: '([^']+)' \}\)/g
+const USE_PARAMS_FROM_RE = /useParams\(\{ from: '(?<from>[^']+)' \}\)/gu
 
 describe('route ids', () => {
   // useParams({ from }) throws "Invariant failed" when the id doesn't exist, e.g. after the route tree changes.
@@ -58,7 +58,7 @@ describe('route ids', () => {
       eager: true,
     })
     const ids = Object.values(sources).flatMap((source) =>
-      [...String(source).matchAll(USE_PARAMS_FROM_RE)].map((match) => match[1])
+      [...String(source).matchAll(USE_PARAMS_FROM_RE)].map((match) => match.groups?.from)
     )
     expect(ids.length).toBeGreaterThan(0)
     for (const id of ids) {

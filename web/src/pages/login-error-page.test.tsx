@@ -20,7 +20,7 @@ describe('LoginErrorPage', () => {
         'You are not authorized to access this application. Please contact your administrator.'
       )
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Try again/ })).toHaveAttribute('href', '/app/login')
+    expect(screen.getByRole('link', { name: /Try again/u })).toHaveAttribute('href', '/app/login')
   })
 
   it('explains a canceled sign-in', () => {
@@ -33,7 +33,7 @@ describe('LoginErrorPage', () => {
       '?error=unauthorized&message=Call+555-0100+to+restore+access&reason=Call+555-0100'
     )
     expect(screen.getByRole('heading', { name: 'Account not authorized' })).toBeInTheDocument()
-    expect(screen.queryByText(/555-0100/)).toBeNull()
+    expect(screen.queryByText(/555-0100/u)).toBeNull()
   })
 
   it('shows the generic message for an unknown code without echoing it', () => {
@@ -42,7 +42,7 @@ describe('LoginErrorPage', () => {
     expect(
       screen.getByText('Something went wrong while completing your login. Please try again.')
     ).toBeInTheDocument()
-    expect(screen.queryByText(/555-0100/)).toBeNull()
+    expect(screen.queryByText(/555-0100/u)).toBeNull()
   })
 
   it('does not treat object prototype keys as known codes', () => {

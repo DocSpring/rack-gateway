@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
 
 import {
   getSettingValue,
@@ -126,7 +127,7 @@ export function JsonSettingCard({
           <Label htmlFor={inputId}>{label}</Label>
           <div className="flex flex-col gap-2">
             <textarea
-              className="min-h-32 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
+              className="border-input bg-background min-h-32 w-full rounded-md border px-3 py-2 font-mono text-sm"
               disabled={disabled || isSetByEnv(setting)}
               id={inputId}
               onChange={(event) => setValue(event.target.value)}

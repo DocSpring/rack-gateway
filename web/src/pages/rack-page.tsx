@@ -30,7 +30,7 @@ export function RackPage() {
   return (
     <PageLayout description="Overview, parameters, and outputs for the selected rack" title="Rack">
       {error && (
-        <div className="mb-4 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-destructive text-sm">
+        <div className="border-destructive/50 bg-destructive/10 text-destructive mb-4 rounded-md border p-3 text-sm">
           {(error as Error).message}
         </div>
       )}

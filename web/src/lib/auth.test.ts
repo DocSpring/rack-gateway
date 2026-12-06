@@ -26,7 +26,7 @@ describe('authService.logout', () => {
       APIRoute('auth/web/logout'),
       expect.objectContaining({ method: 'POST', credentials: 'include' })
     )
-    expect(assign).toHaveBeenCalledWith(expect.stringMatching(/login$/))
+    expect(assign).toHaveBeenCalledWith(expect.stringMatching(/login$/u))
   })
 
   it('stays on the page when the server did not revoke the session', async () => {

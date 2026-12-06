@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-
-import { type AuditLogEntry, api } from '@/lib/api'
+import type { AuditLogEntry } from '@/lib/api'
+import { api } from '@/lib/api'
 import { apiPath } from '@/lib/api-path'
 
-const ENTRY_ID = /^[1-9]\d*$/
+const ENTRY_ID = /^[1-9]\d*$/u
 
 // linkedEntryID is the audit event ID the page's link names with ?entry=<id> (Slack messages link to the events
 // they describe), or null.

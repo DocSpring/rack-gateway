@@ -1,6 +1,6 @@
 import type { PermissionGroup, PermissionOption, TokenRoleInfo } from './types'
 
-const WORD_DELIMITER_REGEX = /[-_\s]+/
+const WORD_DELIMITER_REGEX = /[-_\s]+/u
 
 export function normalizePermissions(perms: string[]): string[] {
   if (!perms || perms.length === 0) {
@@ -110,5 +110,5 @@ function humanizeAction(value: string): string {
   if (!value || value === '*') {
     return 'all'
   }
-  return value.replace(/_/g, ' ')
+  return value.replace(/_/gu, ' ')
 }

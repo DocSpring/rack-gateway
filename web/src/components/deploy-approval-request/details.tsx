@@ -18,7 +18,7 @@ interface DetailRowProps {
 
 function DetailRow({ label, value, valueClassName }: DetailRowProps) {
   return (
-    <div className="break-words text-sm">
+    <div className="text-sm break-words">
       <span className="text-muted-foreground">{label}:</span>{' '}
       <span className={valueClassName}>{value ?? PLACEHOLDER_VALUE}</span>
     </div>
@@ -76,7 +76,7 @@ export function RequestHeader({
 
   return (
     <div className="space-y-2">
-      <h1 className="font-semibold text-3xl">Deploy Approval Request</h1>
+      <h1 className="text-3xl font-semibold">Deploy Approval Request</h1>
       <DetailRow label="App" value={request.app ?? PLACEHOLDER_VALUE} />
       <DetailRow label="Target Token" value={targetTokenDisplay} />
       <DetailRow
@@ -209,7 +209,7 @@ export function LoadingState() {
 export function ErrorState({ error }: { error: Error }) {
   return (
     <div className="space-y-4">
-      <h1 className="font-semibold text-2xl">Deploy Approval Request</h1>
+      <h1 className="text-2xl font-semibold">Deploy Approval Request</h1>
       <p className="text-destructive text-sm">Unable to load request: {error.message}</p>
     </div>
   )

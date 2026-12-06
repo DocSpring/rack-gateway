@@ -6,9 +6,9 @@ import { DEFAULT_PER_PAGE } from '../lib/constants'
 import { AuditPage } from './audit-page'
 
 // Hoisted regex for Biome performance rule
-const FAILED_LOAD_REGEX = /Failed to load audit logs/i
-const PAGE_FIVE_REGEX = /page=5/
-const PAGE_TWO_REGEX = /page=2/
+const FAILED_LOAD_REGEX = /Failed to load audit logs/iu
+const PAGE_FIVE_REGEX = /page=5/u
+const PAGE_TWO_REGEX = /page=2/u
 
 // Mock @tanstack/react-router
 vi.mock('@tanstack/react-router', () => ({
@@ -29,7 +29,7 @@ vi.mock('@tanstack/react-router', () => ({
   // Like the app's router (basepath /app), the location leaves the basepath out.
   useLocation: () => ({
     pathname:
-      typeof window === 'undefined' ? '/' : window.location.pathname.replace(/^\/app/, '') || '/',
+      typeof window === 'undefined' ? '/' : window.location.pathname.replace(/^\/app/u, '') || '/',
     search: typeof window === 'undefined' ? '' : window.location.search,
     hash: '',
   }),
@@ -199,7 +199,7 @@ describe('AuditPage', () => {
       expect(screen.getByText('×4')).toBeInTheDocument()
       expect(screen.queryByText('×1')).not.toBeInTheDocument()
       expect(screen.getAllByText('API Token')).not.toHaveLength(0)
-      expect(screen.getByText(/Owner: cibot@example.com/)).toBeInTheDocument()
+      expect(screen.getByText(/Owner: cibot@example.com/u)).toBeInTheDocument()
     })
 
     it('displays aggregated logs with last_seen instead of timestamp', async () => {
@@ -243,7 +243,7 @@ describe('AuditPage', () => {
       })
 
       // Check that the detail dialog shows the timestamp from last_seen
-      expect(screen.getByText(/2024-02-20T12:00:00.000Z/)).toBeInTheDocument()
+      expect(screen.getByText(/2024-02-20T12:00:00.000Z/u)).toBeInTheDocument()
 
       // Check that response time is displayed (using avg)
       const responseTimeLabel = screen.getByText('Response Time:')
@@ -396,7 +396,7 @@ describe('AuditPage', () => {
       })
 
       // Find and change action type filter by its id
-      const actionTypeSelect = document.getElementById('action-type')
+      const actionTypeSelect = document.querySelector('#action-type')
       if (!actionTypeSelect) {
         throw new Error('Action type select not found')
       }
@@ -419,7 +419,7 @@ describe('AuditPage', () => {
         expect(screen.getByText('admin@example.com')).toBeInTheDocument()
       })
 
-      const actionTypeSelect = document.getElementById('action-type') as HTMLSelectElement | null
+      const actionTypeSelect = document.querySelector('#action-type') as HTMLSelectElement | null
       if (!actionTypeSelect) {
         throw new Error('Action type select not found')
       }
@@ -441,7 +441,7 @@ describe('AuditPage', () => {
       })
 
       // Find and change resource type filter by its id
-      const rtSelect = document.getElementById('resource-type')
+      const rtSelect = document.querySelector('#resource-type')
       if (!rtSelect) {
         throw new Error('Resource type select not found')
       }
@@ -468,7 +468,7 @@ describe('AuditPage', () => {
       })
 
       // Find and change status filter by its id
-      const statusSelect = document.getElementById('status')
+      const statusSelect = document.querySelector('#status')
       if (!statusSelect) {
         throw new Error('Status select not found')
       }
@@ -495,7 +495,7 @@ describe('AuditPage', () => {
       })
 
       // Find and change date range filter by its id
-      const dateRangeSelect = document.getElementById('date-range')
+      const dateRangeSelect = document.querySelector('#date-range')
       if (!dateRangeSelect) {
         throw new Error('Date range select not found')
       }
@@ -597,7 +597,7 @@ describe('AuditPage', () => {
           expect(api.get).toHaveBeenCalled()
         })
 
-        const actionTypeSelect = document.getElementById('action-type')
+        const actionTypeSelect = document.querySelector('#action-type')
         if (!actionTypeSelect) {
           throw new Error('Action type select not found')
         }
@@ -619,7 +619,7 @@ describe('AuditPage', () => {
       render(<AuditPage />, { wrapper: createWrapper() })
       await waitFor(() => expect(api.get).toHaveBeenCalled())
 
-      const actionTypeSelect = document.getElementById('action-type')
+      const actionTypeSelect = document.querySelector('#action-type')
       if (!actionTypeSelect) {
         throw new Error('Action type select not found')
       }
@@ -641,7 +641,7 @@ describe('AuditPage', () => {
         expect(api.get).toHaveBeenCalledTimes(1)
       })
 
-      const dateRangeSelect = document.getElementById('date-range')
+      const dateRangeSelect = document.querySelector('#date-range')
       if (!dateRangeSelect) {
         throw new Error('Date range select not found')
       }

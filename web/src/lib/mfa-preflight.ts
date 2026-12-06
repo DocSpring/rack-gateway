@@ -28,13 +28,13 @@ for (const requirement of HTTP_ROUTE_MFA_REQUIREMENTS) {
   }
 }
 
-const PARAM_SEGMENT = /^:([A-Za-z0-9_]+)$/
-const QUERY_SPLIT_REGEX = /[?#]/
-const PROTOCOL_PREFIX_REGEX = /^https?:\/\/[^/]+/i
-const TRAILING_SLASH_REGEX = /\/+$/
+const PARAM_SEGMENT = /^:[A-Za-z0-9_]+$/u
+const QUERY_SPLIT_REGEX = /[?#]/u
+const PROTOCOL_PREFIX_REGEX = /^https?:\/\/[^/]+/iu
+const TRAILING_SLASH_REGEX = /\/+$/u
 
 function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 }
 
 function patternToRegex(pattern: string): RegExp {
@@ -53,7 +53,7 @@ function patternToRegex(pattern: string): RegExp {
       return escapeRegExp(segment)
     })
     .join('/')
-  return new RegExp(`^${transformed}$`)
+  return new RegExp(`^${transformed}$`, 'u')
 }
 
 function getRegex(requirement: RequirementWithRegex): RegExp {
@@ -88,7 +88,7 @@ function normalizePath(input: string, baseUrl?: string): string {
     }
   }
 
-  return path.replace(/\/{2,}/g, '/')
+  return path.replace(/\/{2,}/gu, '/')
 }
 
 function findRequirement(

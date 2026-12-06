@@ -24,37 +24,37 @@ export function AuditStatsCards({
     <div className="mb-6 grid gap-6 md:grid-cols-4">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="font-medium text-muted-foreground text-sm">Total Logs</CardTitle>
+          <CardTitle className="text-muted-foreground text-sm font-medium">Total Logs</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="font-bold text-2xl">{totalCount}</div>
+          <div className="text-2xl font-bold">{totalCount}</div>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="font-medium text-muted-foreground text-sm">Success Rate</CardTitle>
+          <CardTitle className="text-muted-foreground text-sm font-medium">Success Rate</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="font-bold text-2xl text-green-600">{successRate}%</div>
+          <div className="text-2xl font-bold text-green-600">{successRate}%</div>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="font-medium text-muted-foreground text-sm">Failed/Denied</CardTitle>
+          <CardTitle className="text-muted-foreground text-sm font-medium">Failed/Denied</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="font-bold text-2xl text-red-600">{failedAndDenied}</div>
+          <div className="text-2xl font-bold text-red-600">{failedAndDenied}</div>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="font-medium text-muted-foreground text-sm">
+          <CardTitle className="text-muted-foreground text-sm font-medium">
             Avg Response Time
           </CardTitle>
         </CardHeader>
         <CardContent>
           {/* It varies from run to run, so the screenshot tests (e2e/screenshots) mask it. */}
-          <div className="font-bold text-2xl" data-screenshot-mask>
+          <div className="text-2xl font-bold" data-screenshot-mask>
             {averageResponseTimeMs}ms
           </div>
         </CardContent>

@@ -41,7 +41,7 @@ export function MfaMethodsTable({
       <CardContent className="space-y-3">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[320px] text-left text-sm">
-            <thead className="border-b text-muted-foreground text-xs uppercase">
+            <thead className="text-muted-foreground border-b text-xs uppercase">
               <tr>
                 <th className="py-2">Type</th>
                 <th className="py-2">Label</th>

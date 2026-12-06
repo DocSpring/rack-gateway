@@ -24,9 +24,9 @@ import type {
   SlackIntegration,
 } from '@/pages/integrations/slack-types'
 
-type ChannelActions = Record<string, ChannelConfig>
-
 import { hasStatus } from '@/pages/integrations/utils'
+
+type ChannelActions = Record<string, ChannelConfig>
 
 export function IntegrationsPage() {
   const [isConnecting, setIsConnecting] = useState(false)
@@ -202,7 +202,7 @@ export function IntegrationsPage() {
     if (!channelName.trim()) {
       return
     }
-    const key = channelName.toLowerCase().replace(/[^a-z0-9]/g, '-')
+    const key = channelName.toLowerCase().replace(/[^a-z0-9]/gu, '-')
     saveChannels((current) => ({ ...current, [key]: { id: null, name: channelName, actions: [] } }))
   }
 
@@ -226,7 +226,7 @@ export function IntegrationsPage() {
     return (
       <div className="container mx-auto p-6">
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-8 animate-spin text-muted-foreground" />
+          <Loader2 className="text-muted-foreground size-8 animate-spin" />
         </div>
       </div>
     )
@@ -237,7 +237,7 @@ export function IntegrationsPage() {
   return (
     <div className="container mx-auto p-6">
       <div className="mb-6">
-        <h1 className="font-bold text-3xl">Integrations</h1>
+        <h1 className="text-3xl font-bold">Integrations</h1>
         <p className="text-muted-foreground">
           Connect external services to receive notifications and automate workflows
         </p>

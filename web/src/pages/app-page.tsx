@@ -41,7 +41,7 @@ export function AppPage() {
             activeProps={{
               className: 'bg-accent text-white hover:bg-accent/90',
             }}
-            className="rounded-md border px-3 py-1 text-muted-foreground text-sm hover:bg-accent hover:text-accent-foreground"
+            className="text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-md border px-3 py-1 text-sm"
             data-testid={`app-tab-${t.key}`}
             key={t.key}
             params={{ app }}

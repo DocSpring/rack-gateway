@@ -50,7 +50,7 @@ export function DeployApprovalAlertsConfig({
     <div className="space-y-4 rounded-lg border p-4">
       <div className="flex items-start justify-between">
         <div>
-          <h4 className="font-medium text-base">Deploy Approval Alerts</h4>
+          <h4 className="text-base font-medium">Deploy Approval Alerts</h4>
           <p className="text-muted-foreground text-sm">
             Send rich notifications when deploy approval requests are created
           </p>
@@ -62,7 +62,7 @@ export function DeployApprovalAlertsConfig({
             onChange={handleEnabledChange}
             type="checkbox"
           />
-          <div className="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:start-[2px] after:top-[2px] after:size-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rtl:peer-checked:after:-translate-x-full dark:border-gray-600 dark:bg-gray-700 dark:peer-focus:ring-blue-800" />
+          <div className="peer h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:outline-none after:absolute after:start-[2px] after:top-[2px] after:size-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white rtl:peer-checked:after:-translate-x-full dark:border-gray-600 dark:bg-gray-700 dark:peer-focus:ring-blue-800" />
         </label>
       </div>
 
@@ -71,7 +71,7 @@ export function DeployApprovalAlertsConfig({
           <div className="space-y-2">
             <Label htmlFor="deploy-approval-channel">Channel</Label>
             <select
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isUpdating || !channels || channels.length === 0}
               id="deploy-approval-channel"
               onChange={handleChannelChange}

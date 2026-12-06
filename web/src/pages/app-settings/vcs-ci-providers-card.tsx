@@ -391,7 +391,7 @@ export function VCSCIProvidersCard({
         </div>
 
         <div className="space-y-4">
-          <h3 className="font-medium text-sm">CircleCI Deploy Approval Settings</h3>
+          <h3 className="text-sm font-medium">CircleCI Deploy Approval Settings</h3>
           <div className={disabled || !circleciAvailable ? 'opacity-50' : ''}>
             <Label htmlFor="circleci-auto-approve">Auto-approve CircleCI job on approval</Label>
             <div className="flex items-center gap-2">
@@ -408,7 +408,7 @@ export function VCSCIProvidersCard({
               />
               <SourceIndicator setting={settings?.circleci_auto_approve_on_approval} />
             </div>
-            <p className="mt-1 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-1 text-xs">
               Automatically trigger the CircleCI approval job when this deploy approval is approved
             </p>
           </div>
@@ -427,7 +427,7 @@ export function VCSCIProvidersCard({
               />
               <SourceIndicator setting={settings?.circleci_approval_job_name} />
             </div>
-            <p className="mt-1 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-1 text-xs">
               The name of the CircleCI approval job to auto-approve (e.g., "approve_deploy_staging")
             </p>
           </div>

@@ -4,7 +4,7 @@ import { expect, test } from './fixtures'
 import { clearStepUpSessions, login, satisfyMFAStepUpModal } from './helpers'
 
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 }
 
 test.describe('User Audit Logs', () => {
@@ -21,7 +21,7 @@ test.describe('User Audit Logs', () => {
       throw new Error('admin@example.com missing TOTP secret')
     }
 
-    await page.getByRole('button', { name: /Add User/i }).click()
+    await page.getByRole('button', { name: /Add User/iu }).click()
     const addDialog = page.getByRole('dialog', { name: 'Add User' })
     await expect(addDialog).toBeVisible()
     await addDialog.getByLabel('Email').fill(targetEmail)
@@ -42,7 +42,7 @@ test.describe('User Audit Logs', () => {
     await Promise.all([
       waitForCreate,
       waitForUsersRefresh,
-      addDialog.getByRole('button', { name: /Add User/i }).click(),
+      addDialog.getByRole('button', { name: /Add User/iu }).click(),
       satisfyMFAStepUpModal(page, {
         email: 'admin@example.com',
         secret: adminSecret,
@@ -58,7 +58,7 @@ test.describe('User Audit Logs', () => {
     const userLink = userRow.locator('a').first()
 
     await Promise.all([
-      page.waitForURL(new RegExp(`/users/${escapeRegex(encodedEmail)}(?:/)?$`)),
+      page.waitForURL(new RegExp(`/users/${escapeRegex(encodedEmail)}(?:/)?$`, 'u')),
       userLink.click(),
     ])
 
@@ -77,7 +77,7 @@ test.describe('User Audit Logs', () => {
     const cleanupRow = page.locator('table tbody tr', { hasText: targetEmail }).first()
     await expect(cleanupRow).toBeVisible()
     // Open dropdown and click Delete User
-    await cleanupRow.getByRole('button', { name: /Actions for/i }).click()
+    await cleanupRow.getByRole('button', { name: /Actions for/iu }).click()
     await page.getByRole('menuitem', { name: 'Delete User' }).click()
     const deleteDialog = page.getByRole('dialog')
     await deleteDialog.getByLabel('Confirmation', { exact: false }).fill('DELETE')
@@ -100,7 +100,7 @@ test.describe('User Audit Logs', () => {
     )
 
     // Click delete button to trigger MFA modal
-    await deleteDialog.getByRole('button', { name: /Delete User/i }).click()
+    await deleteDialog.getByRole('button', { name: /Delete User/iu }).click()
 
     // Satisfy MFA modal, which will trigger the DELETE request
     await satisfyMFAStepUpModal(page, {
@@ -120,7 +120,7 @@ test.describe('User Audit Logs', () => {
       expectedErrors: [
         {
           pattern:
-            /Failed to load resource: the server responded with a status of 404 \(Not Found\)/i,
+            /Failed to load resource: the server responded with a status of 404 \(Not Found\)/iu,
           description: 'Expected 404 for missing user',
         },
       ],
@@ -131,7 +131,7 @@ test.describe('User Audit Logs', () => {
       const missingEmail = encodeURIComponent('missing-user@example.com')
       await page.goto(WebRoute(`users/${missingEmail}`))
       await expect(page.getByRole('heading', { name: 'User' })).toBeVisible()
-      await expect(page.getByText(/Unable to load user/i)).toBeVisible()
+      await expect(page.getByText(/Unable to load user/iu)).toBeVisible()
     })
   })
 })

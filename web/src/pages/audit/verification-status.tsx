@@ -32,7 +32,7 @@ export function AuditVerificationSummary({
     return (
       <Card className="mb-6 py-4">
         <CardContent className="flex items-center gap-3 text-sm">
-          <ShieldQuestionMark className="size-5 shrink-0 text-muted-foreground" />
+          <ShieldQuestionMark className="text-muted-foreground size-5 shrink-0" />
           <span>
             Audit chain not verified yet. The gateway checks the hash chain and its anchors every
             hour.
@@ -73,8 +73,8 @@ export function AuditVerificationSummary({
           )}
         </p>
         <details>
-          <summary className="cursor-pointer text-muted-foreground">Report</summary>
-          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap font-mono text-xs">
+          <summary className="text-muted-foreground cursor-pointer">Report</summary>
+          <pre className="mt-2 max-h-96 overflow-auto font-mono text-xs whitespace-pre-wrap">
             {status.summary}
           </pre>
         </details>

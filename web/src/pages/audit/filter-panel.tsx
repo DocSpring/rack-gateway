@@ -1,5 +1,6 @@
 import { Download, RefreshCw, Search } from 'lucide-react'
-import { type ChangeEvent, useMemo } from 'react'
+import type { ChangeEvent } from 'react'
+import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -76,7 +77,7 @@ export function AuditFilterPanel({
           <div className="mx-4 ml-0 flex flex-1 flex-col space-y-2">
             <Label htmlFor="search">Search</Label>
             <div className="relative">
-              <Search className="absolute top-2.5 left-2 h-4 w-4 text-muted-foreground" />
+              <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
               <Input
                 className="pl-8"
                 id="search"

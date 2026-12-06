@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
-import { Label } from '../../components/ui/label'
+import { GroupLabel } from '../../components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip'
 import { buildPermissionGroups, normalizePermissions, permissionsEqual } from './permission-utils'
 import type { PermissionOption, TokenRoleInfo } from './types'
@@ -19,9 +19,10 @@ function RoleShortcutButtons({
   onRoleSelect: (role: TokenRoleInfo) => void
   canAssignPermission: (permission: string) => boolean
 }) {
+  const shortcutsLabelId = useId()
   return (
-    <div className="space-y-2">
-      <Label>Role Shortcuts</Label>
+    <fieldset aria-labelledby={shortcutsLabelId} className="min-w-0 space-y-2">
+      <GroupLabel id={shortcutsLabelId}>Role Shortcuts</GroupLabel>
       <p className="text-muted-foreground text-sm">
         Choose a baseline permission set and optionally fine-tune the list below.
       </p>
@@ -60,7 +61,7 @@ function RoleShortcutButtons({
           })
         )}
       </div>
-    </div>
+    </fieldset>
   )
 }
 
@@ -77,6 +78,7 @@ function PermissionCheckboxGrid({
   canAssignPermission: (permission: string) => boolean
   isLoading: boolean
 }) {
+  const permissionsLabelId = useId()
   const groupedPermissions = useMemo(
     () => buildPermissionGroups(availablePermissions),
     [availablePermissions]
@@ -99,7 +101,7 @@ function PermissionCheckboxGrid({
     if (assignable) {
       return (
         <label
-          className="flex cursor-pointer items-start gap-3 rounded-md px-2 py-2 text-sm leading-5 transition-colors hover:bg-muted"
+          className="hover:bg-muted flex cursor-pointer items-start gap-3 rounded-md px-2 py-2 text-sm leading-5 transition-colors"
           key={option.value}
         >
           <input
@@ -110,7 +112,7 @@ function PermissionCheckboxGrid({
           />
           <span className="font-normal">
             <span className="block font-medium capitalize">{option.title}</span>
-            <span className="block text-muted-foreground text-xs">{option.description}</span>
+            <span className="text-muted-foreground block text-xs">{option.description}</span>
           </span>
         </label>
       )
@@ -130,7 +132,7 @@ function PermissionCheckboxGrid({
             />
             <span className="font-normal">
               <span className="block font-medium capitalize">{option.title}</span>
-              <span className="block text-muted-foreground text-xs">{option.description}</span>
+              <span className="text-muted-foreground block text-xs">{option.description}</span>
             </span>
           </label>
         </TooltipTrigger>
@@ -142,8 +144,8 @@ function PermissionCheckboxGrid({
   }
 
   return (
-    <div className="space-y-2">
-      <Label>Permissions</Label>
+    <fieldset aria-labelledby={permissionsLabelId} className="min-w-0 space-y-2">
+      <GroupLabel id={permissionsLabelId}>Permissions</GroupLabel>
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Loading permissions…</p>
       ) : (
@@ -160,7 +162,7 @@ function PermissionCheckboxGrid({
 
               {nestedGroups.map((group) => (
                 <div className="space-y-2" key={group.key}>
-                  <p className="font-semibold text-foreground text-sm">{group.label}</p>
+                  <p className="text-foreground text-sm font-semibold">{group.label}</p>
                   <div className="space-y-1">
                     {group.options.map((option) => renderOption(option))}
                   </div>
@@ -170,7 +172,7 @@ function PermissionCheckboxGrid({
           )}
         </div>
       )}
-    </div>
+    </fieldset>
   )
 }
 

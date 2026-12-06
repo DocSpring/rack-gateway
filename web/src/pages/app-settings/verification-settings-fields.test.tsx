@@ -37,7 +37,7 @@ describe('VerificationSettingsFields', () => {
   it('warns when the gateway has no GitHub token, and still lets verification be turned off', () => {
     renderFields({ githubAvailable: false, githubVerification: true, vcsRepo: 'acme/web' })
     expect(screen.getByRole('alert')).toHaveTextContent('the gateway has no GITHUB_TOKEN')
-    expect(screen.getByLabelText(/Enable GitHub verification/)).toBeEnabled()
+    expect(screen.getByLabelText(/Enable GitHub verification/u)).toBeEnabled()
   })
 
   it('shows no warning when verification can run, or is off', () => {
@@ -48,6 +48,6 @@ describe('VerificationSettingsFields', () => {
   it('does not let verification be turned on without a GitHub token', () => {
     renderFields({ githubAvailable: false, githubVerification: false, vcsRepo: '' })
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByLabelText(/Enable GitHub verification/)).toBeDisabled()
+    expect(screen.getByLabelText(/Enable GitHub verification/u)).toBeDisabled()
   })
 })

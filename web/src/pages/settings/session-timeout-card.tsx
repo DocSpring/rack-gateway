@@ -137,7 +137,7 @@ export function SessionTimeoutCard({ settings, disabled }: SessionTimeoutCardPro
             />
             <SourceIndicator setting={settings?.session_timeout_minutes} />
           </div>
-          <p className="mt-1 text-muted-foreground text-xs">
+          <p className="text-muted-foreground mt-1 text-xs">
             Sessions are automatically extended when users are active
           </p>
         </div>

@@ -58,10 +58,10 @@ function ToggleSetting({ checked, disabled, hint, label, onChange, setting }: To
           onChange={(event) => onChange(event.target.checked)}
           type="checkbox"
         />
-        <span className="font-medium text-sm">{label}</span>
+        <span className="text-sm font-medium">{label}</span>
         <SourceIndicator setting={setting} />
       </label>
-      <p className="mt-1 text-muted-foreground text-xs">{hint}</p>
+      <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
     </div>
   )
 }
@@ -153,7 +153,7 @@ export function DeployApprovalsCard({ settings, disabled }: DeployApprovalsCardP
             onChange={(event) => change('deploy_approvals_enabled', event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">Enable deploy approvals</span>
+          <span className="text-sm font-medium">Enable deploy approvals</span>
           <SourceIndicator setting={settings?.deploy_approvals_enabled} />
         </label>
 
@@ -177,7 +177,7 @@ export function DeployApprovalsCard({ settings, disabled }: DeployApprovalsCardP
             />
             <SourceIndicator setting={settings?.deploy_approval_window_minutes} />
           </div>
-          <p className="mt-1 text-muted-foreground text-xs">
+          <p className="text-muted-foreground mt-1 text-xs">
             How long approvals remain valid after admin approval
           </p>
         </div>

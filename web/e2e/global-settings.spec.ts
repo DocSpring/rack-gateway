@@ -31,11 +31,11 @@ test.describe('Global Settings', () => {
 
     // Check for environment variable source indicator
     // The E2E test has RGW_SETTING_MFA_TRUSTED_DEVICE_TTL_DAYS=45 set
-    await expect(page.getByText(/\(from env var, read-only\)/i)).toBeVisible()
-    await expect(page.getByLabel(/trusted device ttl/i)).toBeDisabled()
+    await expect(page.getByText(/\(from env var, read-only\)/iu)).toBeVisible()
+    await expect(page.getByLabel(/trusted device ttl/iu)).toBeDisabled()
 
     // Verify the value from env is displayed
-    const ttlInput = page.getByLabel(/trusted device ttl/i)
+    const ttlInput = page.getByLabel(/trusted device ttl/iu)
     await expect(ttlInput).toHaveValue('45')
 
     // Check for default source indicators on other settings
@@ -49,7 +49,7 @@ test.describe('Global Settings', () => {
     await expect(page.getByText('Allow Destructive Actions').first()).toBeVisible()
 
     // Initially no Save/Cancel buttons should be visible in the Destructive Actions card
-    const allowDestructiveCheckbox = page.getByLabel(/allow destructive actions/i)
+    const allowDestructiveCheckbox = page.getByLabel(/allow destructive actions/iu)
     await expect(allowDestructiveCheckbox).toBeVisible()
 
     // Check the current state
@@ -59,8 +59,8 @@ test.describe('Global Settings', () => {
     await allowDestructiveCheckbox.click()
 
     // Save and Cancel buttons should appear
-    const saveButtons = page.getByRole('button', { name: /^save$/i })
-    const cancelButtons = page.getByRole('button', { name: /^cancel$/i })
+    const saveButtons = page.getByRole('button', { name: /^save$/iu })
+    const cancelButtons = page.getByRole('button', { name: /^cancel$/iu })
 
     // Should have at least one Save button visible (from the card we changed)
     await expect(saveButtons.first()).toBeVisible()
@@ -84,7 +84,7 @@ test.describe('Global Settings', () => {
     // Wait for settings to load
     await expect(page.getByText('Allow Destructive Actions').first()).toBeVisible()
 
-    const allowDestructiveCheckbox = page.getByLabel(/allow destructive actions/i)
+    const allowDestructiveCheckbox = page.getByLabel(/allow destructive actions/iu)
     const secret = await getUserMfaSecret(ADMIN_EMAIL)
     if (!secret) {
       throw new Error('admin@example.com missing TOTP secret')
@@ -104,7 +104,7 @@ test.describe('Global Settings', () => {
         response.request().method() === 'PUT'
     )
 
-    let saveButton = page.getByRole('button', { name: /^save$/i }).first()
+    let saveButton = page.getByRole('button', { name: /^save$/iu }).first()
     await clearStepUpSessions()
     await saveButton.click()
     await satisfyMFAStepUpModal(page, { email: ADMIN_EMAIL, secret, require: true })
@@ -114,7 +114,7 @@ test.describe('Global Settings', () => {
     await expect(saveButton).not.toBeVisible({ timeout: 2000 })
 
     // Clear button should now be visible (setting is in DB)
-    const clearButton = page.getByRole('button', { name: /^clear$/i })
+    const clearButton = page.getByRole('button', { name: /^clear$/iu })
     await expect(clearButton.first()).toBeVisible()
 
     // Step 3: Uncheck the checkbox
@@ -128,7 +128,7 @@ test.describe('Global Settings', () => {
         response.request().method() === 'PUT'
     )
 
-    saveButton = page.getByRole('button', { name: /^save$/i }).first()
+    saveButton = page.getByRole('button', { name: /^save$/iu }).first()
     await clearStepUpSessions()
     await saveButton.click()
     await satisfyMFAStepUpModal(page, { email: ADMIN_EMAIL, secret, require: true })
@@ -167,15 +167,15 @@ test.describe('Global Settings', () => {
     await expect(page.getByText('MFA Requirements').first()).toBeVisible()
 
     // The TTL input should have value from env var (45)
-    const ttlInput = page.getByLabel(/trusted device ttl/i)
+    const ttlInput = page.getByLabel(/trusted device ttl/iu)
     await expect(ttlInput).toHaveValue('45')
 
     // Change step-up window
-    const stepUpInput = page.getByLabel(/step-up window/i)
+    const stepUpInput = page.getByLabel(/step-up window/iu)
     await stepUpInput.fill('15')
 
     // Save button should appear in MFA card
-    const saveButton = page.getByRole('button', { name: /^save$/i }).first()
+    const saveButton = page.getByRole('button', { name: /^save$/iu }).first()
     await expect(saveButton).toBeVisible()
 
     // Wait for API responses (should update step-up window)
@@ -199,7 +199,7 @@ test.describe('Global Settings', () => {
     await expect(page.getByText('MFA Requirements').first()).toBeVisible()
 
     // Step-up window should still be 15
-    await expect(page.getByLabel(/step-up window/i)).toHaveValue('15')
+    await expect(page.getByLabel(/step-up window/iu)).toHaveValue('15')
   })
 
   test('cannot modify settings as non-admin user', async ({ page }) => {
@@ -207,8 +207,8 @@ test.describe('Global Settings', () => {
     await setupBothMfaMethodsForUser(VIEWER_EMAIL)
 
     // Logout admin
-    await page.getByRole('button', { name: /^logout$/i }).click()
-    await page.waitForURL(/app\/login/)
+    await page.getByRole('button', { name: /^logout$/iu }).click()
+    await page.waitForURL(/app\/login/u)
 
     // Login as viewer
     await login(page, { userCardText: 'Viewer User', email: VIEWER_EMAIL })
@@ -230,11 +230,11 @@ test.describe('Global Settings', () => {
     }
 
     // No Save/Cancel buttons should be visible (user can't make changes)
-    await expect(page.getByRole('button', { name: /^save$/i })).not.toBeVisible()
-    await expect(page.getByRole('button', { name: /^cancel$/i })).not.toBeVisible()
+    await expect(page.getByRole('button', { name: /^save$/iu })).not.toBeVisible()
+    await expect(page.getByRole('button', { name: /^cancel$/iu })).not.toBeVisible()
 
     // Clear button may be visible if settings are in DB, but it should be disabled
-    const clearButtons = page.getByRole('button', { name: /^clear$/i })
+    const clearButtons = page.getByRole('button', { name: /^clear$/iu })
     const clearButtonCount = await clearButtons.count()
     if (clearButtonCount > 0) {
       // All Clear buttons should be disabled for non-admin

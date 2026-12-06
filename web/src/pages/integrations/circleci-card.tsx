@@ -26,7 +26,7 @@ export function CircleCiCard({ enabled }: CircleCiCardProps) {
             {enabled ? (
               <CheckCircle2 className="size-5 text-green-600" />
             ) : (
-              <Circle className="size-5 text-muted-foreground" />
+              <Circle className="text-muted-foreground size-5" />
             )}
           </div>
         </div>
@@ -43,7 +43,7 @@ export function CircleCiCard({ enabled }: CircleCiCardProps) {
             </Alert>
             <p className="text-muted-foreground text-sm">
               API token set via{' '}
-              <code className="ml-1 rounded bg-muted px-1 py-0.5">CIRCLECI_TOKEN</code> env var.
+              <code className="bg-muted ml-1 rounded px-1 py-0.5">CIRCLECI_TOKEN</code> env var.
             </p>
             <p className="text-muted-foreground text-sm">
               Per-app repositories and approval job names are configured in app settings.
@@ -54,7 +54,7 @@ export function CircleCiCard({ enabled }: CircleCiCardProps) {
             <p className="text-muted-foreground text-sm">
               Set the CircleCI API token environment variable to enable:
             </p>
-            <div className="w-full space-y-2 rounded border bg-muted p-4 font-mono text-sm">
+            <div className="bg-muted w-full space-y-2 rounded border p-4 font-mono text-sm">
               <div>CIRCLECI_TOKEN=your-api-token</div>
             </div>
             <p className="text-muted-foreground text-xs">

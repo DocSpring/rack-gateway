@@ -7,10 +7,10 @@ import { AuthProvider } from '../contexts/auth-context'
 import { api } from '../lib/api'
 import { UsersPage } from './users-page'
 
-const ADMIN_LABEL_RE = /^Admin\b/i
+const ADMIN_LABEL_RE = /^Admin\b/iu
 
-const ADD_USER_RE = /Add User/i
-const UPDATE_USER_RE = /Save Changes/i
+const ADD_USER_RE = /Add User/iu
+const UPDATE_USER_RE = /Save Changes/iu
 
 // Mock the API
 vi.mock('../lib/api', async () => {
@@ -214,7 +214,7 @@ describe('UsersPage', () => {
 
       // Find the dropdown menu button within that row
       const dropdownButton = within(viewerRow).getByRole('button', {
-        name: /actions for viewer@example.com/i,
+        name: /actions for viewer@example.com/iu,
       })
       const user = userEvent.setup()
       await user.click(dropdownButton)
@@ -267,7 +267,7 @@ describe('UsersPage', () => {
 
       // Open the dropdown menu
       const dropdownButton = within(viewerRow).getByRole('button', {
-        name: /actions for viewer@example.com/i,
+        name: /actions for viewer@example.com/iu,
       })
       const user = userEvent.setup()
       await user.click(dropdownButton)
@@ -277,11 +277,11 @@ describe('UsersPage', () => {
       await user.click(deleteMenuItem)
 
       const dialog = await screen.findByRole('dialog')
-      const confirmationInput = within(dialog).getByLabelText(/confirmation/i)
+      const confirmationInput = within(dialog).getByLabelText(/confirmation/iu)
       fireEvent.change(confirmationInput, { target: { value: 'DELETE' } })
 
       const confirmDeleteButton = within(dialog).getByRole('button', {
-        name: /Delete User/i,
+        name: /Delete User/iu,
       })
       fireEvent.click(confirmDeleteButton)
 
@@ -309,7 +309,7 @@ describe('UsersPage', () => {
 
       // Open the dropdown menu
       const dropdownButton = within(adminRow).getByRole('button', {
-        name: /actions for admin@example.com/i,
+        name: /actions for admin@example.com/iu,
       })
       const user = userEvent.setup()
       await user.click(dropdownButton)

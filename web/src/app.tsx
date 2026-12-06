@@ -269,7 +269,7 @@ function buildRouteTree() {
   ])
 }
 
-const TRAILING_SLASH_RE = /\/$/
+const TRAILING_SLASH_RE = /\/$/u
 
 export function detectBasepath() {
   // Avoid any by narrowing to a minimal env shape

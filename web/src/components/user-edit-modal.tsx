@@ -84,15 +84,15 @@ export function UserEditModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-500 bg-opacity-75 p-4">
+    <div className="bg-opacity-75 fixed inset-0 z-50 flex items-center justify-center bg-gray-500 p-4">
       <div className="w-full max-w-md rounded-lg bg-white p-6">
-        <h3 className="mb-4 font-medium text-gray-900 text-lg">
+        <h3 className="mb-4 text-lg font-medium text-gray-900">
           {isNew ? 'Add User' : 'Edit User'}
         </h3>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block font-medium text-gray-700 text-sm" htmlFor="email">
+            <label className="block text-sm font-medium text-gray-700" htmlFor="email">
               Email
             </label>
             <input
@@ -107,11 +107,11 @@ export function UserEditModal({
               type="email"
               value={email}
             />
-            {errors.email ? <p className="mt-1 text-red-600 text-sm">{errors.email}</p> : null}
+            {errors.email ? <p className="mt-1 text-sm text-red-600">{errors.email}</p> : null}
           </div>
 
           <div>
-            <label className="block font-medium text-gray-700 text-sm" htmlFor="name">
+            <label className="block text-sm font-medium text-gray-700" htmlFor="name">
               Name
             </label>
             <input
@@ -125,11 +125,11 @@ export function UserEditModal({
               type="text"
               value={name}
             />
-            {errors.name ? <p className="mt-1 text-red-600 text-sm">{errors.name}</p> : null}
+            {errors.name ? <p className="mt-1 text-sm text-red-600">{errors.name}</p> : null}
           </div>
 
           <fieldset>
-            <legend className="mb-2 block font-medium text-gray-700 text-sm">Roles</legend>
+            <legend className="mb-2 block text-sm font-medium text-gray-700">Roles</legend>
             <div className="space-y-2">
               {Object.entries(AVAILABLE_ROLES).map(([key, role]) => (
                 <label className="flex items-start" key={key}>
@@ -140,25 +140,25 @@ export function UserEditModal({
                     type="checkbox"
                   />
                   <div className="ml-3">
-                    <span className="font-medium text-gray-700 text-sm">{role.name}</span>
-                    <p className="text-gray-500 text-xs">{role.description}</p>
+                    <span className="text-sm font-medium text-gray-700">{role.name}</span>
+                    <p className="text-xs text-gray-500">{role.description}</p>
                   </div>
                 </label>
               ))}
             </div>
-            {errors.roles ? <p className="mt-1 text-red-600 text-sm">{errors.roles}</p> : null}
+            {errors.roles ? <p className="mt-1 text-sm text-red-600">{errors.roles}</p> : null}
           </fieldset>
 
           <div className="flex justify-end space-x-3 pt-4">
             <button
-              className="rounded-md border border-gray-300 px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
               onClick={onClose}
               type="button"
             >
               Cancel
             </button>
             <button
-              className="rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
               type="submit"
             >
               {isNew ? 'Add User' : 'Save Changes'}

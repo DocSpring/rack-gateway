@@ -63,19 +63,10 @@ vi.mock('@/contexts/auth-context', () => ({
   useAuth: () => mockAuthValue,
 }))
 
-async function createStepUpMock() {
-  const React = await vi.importActual<typeof import('react')>('react')
-  const StepUpContext = React.createContext(stepUpStub)
-  const MockStepUpProvider = ({ children }: { children: ReactNode }) => (
-    <StepUpContext.Provider value={stepUpStub}>{children}</StepUpContext.Provider>
-  )
-  return {
-    StepUpProvider: MockStepUpProvider,
-    useStepUp: () => React.useContext(StepUpContext),
-  }
-}
-
-vi.mock('@/contexts/step-up-context', () => createStepUpMock())
+vi.mock('@/contexts/step-up-context', () => ({
+  StepUpProvider: ({ children }: { children: ReactNode }) => children,
+  useStepUp: () => stepUpStub,
+}))
 
 vi.mock('@/components/ui/use-toast', () => ({
   toast: {
@@ -163,19 +154,19 @@ describe('AccountSecurityPage', () => {
 
     // Click "Enable MFA" to open modal
     const enableButton = await screen.findByRole('button', {
-      name: /enable mfa/i,
+      name: /enable mfa/iu,
     })
     await userEvent.click(enableButton)
 
     // Modal should be open with method selection
     await waitFor(() => {
-      expect(screen.getByText(/Enable Multi-Factor Authentication/i)).toBeInTheDocument()
-      expect(screen.getByText(/Choose authentication method/i)).toBeInTheDocument()
+      expect(screen.getByText(/Enable Multi-Factor Authentication/iu)).toBeInTheDocument()
+      expect(screen.getByText(/Choose authentication method/iu)).toBeInTheDocument()
     })
 
     // Click "Authenticator app" button to start TOTP enrollment
     const totpButton = await screen.findByRole('button', {
-      name: /Authenticator app/i,
+      name: /Authenticator app/iu,
     })
     await userEvent.click(totpButton)
 
@@ -187,6 +178,6 @@ describe('AccountSecurityPage', () => {
 
     // Verify QR code section is visible in modal
     const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveTextContent(/Scan the QR code/i)
+    expect(dialog).toHaveTextContent(/Scan the QR code/iu)
   })
 })

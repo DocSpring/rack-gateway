@@ -312,7 +312,7 @@ describe('TokensPage', () => {
     fireEvent.click(screen.getByText('Create Token'))
     const nameInput = screen.getByLabelText('Token Name')
     fireEvent.change(nameInput, { target: { value: 'New Token' } })
-    fireEvent.click(screen.getByRole('button', { name: /create token/i }))
+    fireEvent.click(screen.getByRole('button', { name: /create token/iu }))
 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith('/api/v1/api-tokens', {
@@ -358,7 +358,7 @@ describe('TokensPage', () => {
     const nameInput = within(dialog).getByLabelText('Token Name')
     await user.clear(nameInput)
     await user.type(nameInput, 'Updated Token')
-    await user.click(within(dialog).getByRole('button', { name: /save/i }))
+    await user.click(within(dialog).getByRole('button', { name: /save/iu }))
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalled()
@@ -391,7 +391,7 @@ describe('TokensPage', () => {
 
     const confirmInput = await screen.findByLabelText('Confirmation')
     await user.type(confirmInput, 'DELETE')
-    await user.click(screen.getByRole('button', { name: /delete token/i }))
+    await user.click(screen.getByRole('button', { name: /delete token/iu }))
 
     await waitFor(() => {
       expect(api.delete).toHaveBeenCalledWith('/api/v1/api-tokens/tok-1')
