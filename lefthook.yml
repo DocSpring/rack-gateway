@@ -9,6 +9,14 @@ pre-commit:
       run: scripts/fix_whitespace.sh {staged_files}
       stage_fixed: true
 
+    # Fixes the misspellings typos is sure of; CI (task lint:typos) fails on any left. --force-exclude keeps
+    # _typos.toml's excluded files out when they're named on the command line.
+    typos-fix:
+      file_types:
+        - text
+      run: typos --write-changes --force-exclude {staged_files}
+      stage_fixed: true
+
     # Formatting is the hook's job: CI doesn't check it.
     go-format:
       glob: "**/*.go"

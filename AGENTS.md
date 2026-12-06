@@ -85,6 +85,7 @@ imported here when it exists: @AGENTS.local.md
   goimports, gofumpt; web and mock-oauth with `biome check --write`). CI has no format check, so formatting never
   fails a build: `task go:format` or `task lint:fix` formats everything
 - Linting with auto-fix
+- Spelling: typos fixes the misspellings it's sure of (`typos --write-changes`) and stages the result
 - Module tidying (`task go:mod:tidy`, `bun install`)
 - Code duplication check (`task duplication`)
 - File length check (`task file-length`)
