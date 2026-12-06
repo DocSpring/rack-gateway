@@ -42,7 +42,20 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: 'screenshots/**',
     },
+    // The screens VisualCI keeps (e2e/screenshots), only when asked for: the E2E workflow runs them on its own,
+    // before the suite, so every run starts from the same data.
+    ...(process.env.E2E_SCREENSHOTS
+      ? [
+          {
+            name: 'screenshots',
+            testMatch: 'screenshots/**/*.spec.ts',
+            retries: 0,
+            use: { ...devices['Desktop Chrome'], timezoneId: 'UTC', locale: 'en-US' },
+          },
+        ]
+      : []),
   ],
 
   // Expect the dev stack to be running (task dev). No internal webServer starter.

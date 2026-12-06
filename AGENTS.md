@@ -827,6 +827,10 @@ run). CI on GitHub then runs everything `task ci` runs:
   base commit's API: people run CLIs older than their gateway, and the phone app updates on its own. Make the change
   additive, or put `[breaking-api]` and the reason in a commit message. Redocly and oasdiff are pinned in `mise.toml`
 
+**Screenshots go to VisualCI.** The web-e2e job takes the main screens (`web/e2e/screenshots`) and sends them to
+VisualCI (`visualci.yml`); the pull request's VisualCI check waits until a changed screen is reviewed. Details, and
+how to keep a screen the same from run to run, in `web/e2e/AGENTS.md`.
+
 **Flaky tests have a budget.** Playwright retries a failed web E2E test twice in CI, and the E2E workflow saves the
 results (`playwright-results`). Every Sunday the Flake digest workflow (`scripts/flake_digest.sh`) lists the tests
 that passed only on a retry and the jobs that passed only when re-run, and fails when a test flaked in more than two

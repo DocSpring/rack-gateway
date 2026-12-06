@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 
 	mclog "github.com/DocSpring/rack-gateway/cmd/mock-convox/logging"
 )
@@ -82,4 +83,13 @@ func parseSubprotocols(h string) []string {
 		}
 	}
 	return out
+}
+
+// startedAt is when the mock started. The times its canned data is listed with ("30 minutes ago") count back from
+// it, so a list merged from several apps' answers (all builds, all releases) has the same times, and so the same
+// order, however the requests interleave; the web UI's screenshot tests compare those lists.
+var startedAt = time.Now()
+
+func listedAt() time.Time {
+	return startedAt
 }

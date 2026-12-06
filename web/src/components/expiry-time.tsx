@@ -22,7 +22,13 @@ export function ExpiryTime({ date }: ExpiryTimeProps) {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className={`cursor-help ${isExpired ? 'text-destructive' : ''}`}>{rel}</span>
+          {/* Relative to when it's drawn, so the screenshot tests (e2e/screenshots) mask it. */}
+          <span
+            className={`cursor-help ${isExpired ? 'text-destructive' : ''}`}
+            data-screenshot-mask
+          >
+            {rel}
+          </span>
         </TooltipTrigger>
         <TooltipContent>
           <span className="font-mono">{exact}</span>

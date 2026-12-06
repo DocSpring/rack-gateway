@@ -53,7 +53,10 @@ export function AuditStatsCards({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="font-bold text-2xl">{averageResponseTimeMs}ms</div>
+          {/* It varies from run to run, so the screenshot tests (e2e/screenshots) mask it. */}
+          <div className="font-bold text-2xl" data-screenshot-mask>
+            {averageResponseTimeMs}ms
+          </div>
         </CardContent>
       </Card>
     </div>

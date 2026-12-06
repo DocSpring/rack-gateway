@@ -110,7 +110,7 @@ var (
 				Build:       "BAPI123456",
 				Description: "Deployed by mock",
 				Version:     10,
-				Created:     time.Now().Add(-24 * time.Hour),
+				Created:     listedAt().Add(-24 * time.Hour),
 				Env:         envString(),
 			},
 			{
@@ -119,7 +119,7 @@ var (
 				Build:       "BAPI123455",
 				Description: "Deployed by mock",
 				Version:     9,
-				Created:     time.Now().Add(-48 * time.Hour),
+				Created:     listedAt().Add(-48 * time.Hour),
 				Env:         envString(),
 			},
 		},

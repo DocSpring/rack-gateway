@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://visualci.com/visualci.schema.json
+# The web UI's main screens at desktop and phone sizes (web/e2e/screenshots), which the E2E workflow's web-e2e job
+# takes before the rest of the suite and sends here. A changed screen never fails CI: the pull request's VisualCI check
+# waits until someone reviews the change.
+project: docspring/rack-gateway
+threshold:
+  "**": 0.1 # browser anti-aliasing
+uploads:
+  - path: web/screenshots

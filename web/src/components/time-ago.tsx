@@ -15,7 +15,10 @@ export function TimeAgo({ date }: { date?: string | Date | null }) {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="cursor-help">{rel}</span>
+          {/* Relative to when it's drawn, so the screenshot tests (e2e/screenshots) mask it. */}
+          <span className="cursor-help" data-screenshot-mask>
+            {rel}
+          </span>
         </TooltipTrigger>
         <TooltipContent>
           <span className="font-mono">{exact}</span>

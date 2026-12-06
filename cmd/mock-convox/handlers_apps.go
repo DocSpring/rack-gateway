@@ -17,24 +17,24 @@ func getApps(w http.ResponseWriter, _ *http.Request) {
 			Status:     "running",
 			Generation: "3",
 			Release:    currentReleaseByApp["rack-gateway"],
-			CreatedAt:  time.Now().Add(-720 * time.Hour),
-			UpdatedAt:  time.Now().Add(-24 * time.Hour),
+			CreatedAt:  listedAt().Add(-720 * time.Hour),
+			UpdatedAt:  listedAt().Add(-24 * time.Hour),
 		},
 		{
 			Name:       "api",
 			Status:     "running",
 			Generation: "3",
 			Release:    "RAPI123456",
-			CreatedAt:  time.Now().Add(-720 * time.Hour),
-			UpdatedAt:  time.Now().Add(-24 * time.Hour),
+			CreatedAt:  listedAt().Add(-720 * time.Hour),
+			UpdatedAt:  listedAt().Add(-24 * time.Hour),
 		},
 		{
 			Name:       "web",
 			Status:     "running",
 			Generation: "3",
 			Release:    "RWEB789012",
-			CreatedAt:  time.Now().Add(-480 * time.Hour),
-			UpdatedAt:  time.Now().Add(-2 * time.Hour),
+			CreatedAt:  listedAt().Add(-480 * time.Hour),
+			UpdatedAt:  listedAt().Add(-2 * time.Hour),
 		},
 	}
 
@@ -53,8 +53,8 @@ func getApp(w http.ResponseWriter, r *http.Request) {
 		Status:     "running",
 		Generation: "3",
 		Release:    rel,
-		CreatedAt:  time.Now().Add(-720 * time.Hour),
-		UpdatedAt:  time.Now().Add(-24 * time.Hour),
+		CreatedAt:  listedAt().Add(-720 * time.Hour),
+		UpdatedAt:  listedAt().Add(-24 * time.Hour),
 	}
 
 	w.Header().Set("Content-Type", "application/json")

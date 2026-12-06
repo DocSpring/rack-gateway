@@ -10,7 +10,7 @@ import (
 
 func getBuilds(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	startRecent := time.Now().Add(-30 * time.Minute)
+	startRecent := listedAt().Add(-30 * time.Minute)
 	endRecent := startRecent.Add(150 * time.Second)
 	builds := []Build{
 		{
@@ -28,8 +28,8 @@ func getBuilds(w http.ResponseWriter, r *http.Request) {
 			Description: "git sha: def456",
 			Status:      "complete",
 			Release:     "RAPI123455",
-			Started:     time.Now().Add(-49 * time.Hour),
-			Ended:       time.Now().Add(-48 * time.Hour),
+			Started:     listedAt().Add(-49 * time.Hour),
+			Ended:       listedAt().Add(-48 * time.Hour),
 		},
 	}
 
@@ -39,7 +39,7 @@ func getBuilds(w http.ResponseWriter, r *http.Request) {
 
 func getBuild(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	startRecent := time.Now().Add(-30 * time.Minute)
+	startRecent := listedAt().Add(-30 * time.Minute)
 	endRecent := startRecent.Add(150 * time.Second)
 	build := Build{
 		ID:          vars["id"],

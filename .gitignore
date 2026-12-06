@@ -55,6 +55,7 @@ docs/.astro/
 web/test-results/
 web/coverage/
 web/playwright-report/
+web/screenshots/
 scripts/cli-e2e-testdata/convox.valid-image-tag.yml
 .test-deploy-request-api-token
 

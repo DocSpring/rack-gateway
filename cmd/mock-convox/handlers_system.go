@@ -14,7 +14,7 @@ func getInstances(w http.ResponseWriter, _ *http.Request) {
 			Status:       "running",
 			PrivateIP:    "10.0.1.10",
 			PublicIP:     "54.123.45.67",
-			Started:      time.Now().Add(-720 * time.Hour),
+			Started:      listedAt().Add(-720 * time.Hour),
 			InstanceType: "t3.medium",
 		},
 		{
@@ -22,7 +22,7 @@ func getInstances(w http.ResponseWriter, _ *http.Request) {
 			Status:       "running",
 			PrivateIP:    "10.0.1.11",
 			PublicIP:     "54.123.45.68",
-			Started:      time.Now().Add(-480 * time.Hour),
+			Started:      listedAt().Add(-480 * time.Hour),
 			InstanceType: "t3.medium",
 		},
 	}
@@ -38,7 +38,7 @@ func getInstance(w http.ResponseWriter, r *http.Request) {
 		Status:       "running",
 		PrivateIP:    "10.0.1.10",
 		PublicIP:     "54.123.45.67",
-		Started:      time.Now().Add(-720 * time.Hour),
+		Started:      listedAt().Add(-720 * time.Hour),
 		InstanceType: "t3.medium",
 	}
 
@@ -77,7 +77,7 @@ func getSystemProcesses(w http.ResponseWriter, _ *http.Request) {
 			Name:     "api",
 			Ports:    []string{"5443:5443"},
 			Release:  "3.21.3",
-			Started:  time.Now().Add(-7 * 24 * time.Hour),
+			Started:  listedAt().Add(-7 * 24 * time.Hour),
 			Status:   "running",
 		},
 		{
@@ -92,7 +92,7 @@ func getSystemProcesses(w http.ResponseWriter, _ *http.Request) {
 			Name:     "resolver",
 			Ports:    []string{},
 			Release:  "3.21.3",
-			Started:  time.Now().Add(-7 * 24 * time.Hour),
+			Started:  listedAt().Add(-7 * 24 * time.Hour),
 			Status:   "running",
 		},
 		{
@@ -107,7 +107,7 @@ func getSystemProcesses(w http.ResponseWriter, _ *http.Request) {
 			Name:     "ingress-nginx",
 			Ports:    []string{"80:80", "443:443"},
 			Release:  "3.21.3",
-			Started:  time.Now().Add(-7 * 24 * time.Hour),
+			Started:  listedAt().Add(-7 * 24 * time.Hour),
 			Status:   "running",
 		},
 	}
