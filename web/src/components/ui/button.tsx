@@ -6,10 +6,12 @@ import { forwardRef } from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md whitespace-nowrap' +
-    'text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none' +
-    'focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed' +
+  [
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md whitespace-nowrap',
+    'text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none',
+    'focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed',
     '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  ],
   {
     variants: {
       variant: {
