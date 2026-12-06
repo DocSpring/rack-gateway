@@ -24,8 +24,8 @@ import (
 // @Failure 401 {object} ErrorResponse
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaEnrollTotpStart
 // @Router /auth/mfa/enroll/totp/start [post]
 func (h *AuthHandler) StartTOTPEnrollment(c *gin.Context) {
@@ -61,8 +61,8 @@ func (h *AuthHandler) StartTOTPEnrollment(c *gin.Context) {
 // @Failure 401 {object} ErrorResponse
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaEnrollTotpConfirm
 // @Router /auth/mfa/enroll/totp/confirm [post]
 func (h *AuthHandler) ConfirmTOTPEnrollment(c *gin.Context) {
@@ -120,8 +120,8 @@ func (h *AuthHandler) ConfirmTOTPEnrollment(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaEnrollYubiotpStart
 // @Router /auth/mfa/enroll/yubiotp/start [post]
 func (h *AuthHandler) StartYubiOTPEnrollment(c *gin.Context) {
@@ -167,8 +167,8 @@ func (h *AuthHandler) StartYubiOTPEnrollment(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaEnrollWebauthnStart
 // @Router /auth/mfa/enroll/webauthn/start [post]
 func (h *AuthHandler) StartWebAuthnEnrollment(c *gin.Context) {
@@ -221,8 +221,8 @@ func (h *AuthHandler) StartWebAuthnEnrollment(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaEnrollWebauthnConfirm
 // @Router /auth/mfa/enroll/webauthn/confirm [post]
 func (h *AuthHandler) ConfirmWebAuthnEnrollment(c *gin.Context) {

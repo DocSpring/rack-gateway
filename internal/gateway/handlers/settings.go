@@ -51,6 +51,7 @@ func isAllowedKey(allowed map[string]struct{}, key string) bool {
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getSettings
 // @Router /settings [get]
 func (h *SettingsHandler) GetAllGlobalSettings(c *gin.Context) {
@@ -73,6 +74,7 @@ func (h *SettingsHandler) GetAllGlobalSettings(c *gin.Context) {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getSettingsKey
 // @Router /settings/{key} [get]
 func (h *SettingsHandler) GetGlobalSetting(c *gin.Context) {
@@ -110,8 +112,8 @@ func (h *SettingsHandler) GetGlobalSetting(c *gin.Context) {
 // @Failure 409 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putSettings
 // @Router /settings [put]
 func (h *SettingsHandler) UpdateGlobalSettings(c *gin.Context) {
@@ -167,8 +169,8 @@ func (h *SettingsHandler) updateGlobalSettingsWithKeys(c *gin.Context, allowedKe
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteSettings
 // @Router /settings [delete]
 func (h *SettingsHandler) DeleteGlobalSettings(c *gin.Context) {
@@ -224,6 +226,7 @@ func (h *SettingsHandler) deleteGlobalSettingsWithKeys(c *gin.Context, allowedKe
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAppsAppSettings
 // @Router /apps/{app}/settings [get]
 func (h *SettingsHandler) GetAllAppSettings(c *gin.Context) {
@@ -255,8 +258,8 @@ func (h *SettingsHandler) GetAllAppSettings(c *gin.Context) {
 // @Failure 409 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettings
 // @Router /apps/{app}/settings [put]
 func (h *SettingsHandler) UpdateAppSettings(c *gin.Context) {
@@ -288,8 +291,8 @@ func (h *SettingsHandler) updateAppSettingsWithKeys(c *gin.Context, allowedKeys 
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettings
 // @Router /apps/{app}/settings [delete]
 func (h *SettingsHandler) DeleteAppSettings(c *gin.Context) {

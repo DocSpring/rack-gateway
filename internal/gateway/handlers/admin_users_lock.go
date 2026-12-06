@@ -34,8 +34,8 @@ type LockUserRequest struct {
 // @Failure 404 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postUsersEmailLock
 // @Router /users/{email}/lock [post]
 func (h *AdminHandler) LockUser(c *gin.Context) {
@@ -122,8 +122,8 @@ func (h *AdminHandler) LockUser(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postUsersEmailUnlock
 // @Router /users/{email}/unlock [post]
 func (h *AdminHandler) UnlockUser(c *gin.Context) {

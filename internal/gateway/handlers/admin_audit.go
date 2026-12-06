@@ -58,6 +58,7 @@ func auditFilterError(err error) (int, string) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAuditLogs
 // @Router /audit-logs [get]
 func (h *AdminHandler) ListAuditLogs(c *gin.Context) {

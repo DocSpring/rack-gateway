@@ -23,8 +23,8 @@ import (
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postUsersEmailMfaReset
 // @Router /users/{email}/mfa/reset [post]
 func (h *AdminHandler) ResetUserMFA(c *gin.Context) {

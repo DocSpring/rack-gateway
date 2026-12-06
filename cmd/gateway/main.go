@@ -37,7 +37,11 @@ import (
 // @securityDefinitions.apiKey CSRFToken
 // @in header
 // @name X-CSRF-Token
-// @description HMAC-derived CSRF token tied to the active session.
+// @description HMAC-derived CSRF token tied to the session, sent with the session cookie on writes.
+// @securityDefinitions.apiKey BearerToken
+// @in header
+// @name Authorization
+// @description "Bearer <token>": a CLI session token, or an API token (only the routes its role allows).
 func main() {
 	// A release build (without the testbypass tag) refuses to run at all while a test bypass is set.
 	if err := testbypass.Check(os.Getenv); err != nil {

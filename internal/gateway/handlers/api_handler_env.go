@@ -72,6 +72,7 @@ func (h *APIHandler) logEnvUpdateDiffs(
 // @Failure 502 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAppsAppEnv
 // @Router /apps/{app}/env [get]
 func (h *APIHandler) GetEnvValues(c *gin.Context) {
@@ -244,8 +245,8 @@ func (h *APIHandler) logEnvRead(
 // @Failure 409 {object} ErrorResponse
 // @Failure 502 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppEnv
 // @Router /apps/{app}/env [put]
 func (h *APIHandler) UpdateEnvValues(c *gin.Context) {

@@ -139,6 +139,25 @@ type MFAStatusResponse struct {
 	TrustedDeviceTTLDays int `json:"trusted_device_ttl_days" validate:"required"`
 }
 
+// CLILoginMFARequest is the MFA proof for a CLI login: a TOTP or backup code, or a WebAuthn assertion.
+type CLILoginMFARequest struct {
+	State             string `json:"state"`
+	Method            string `json:"method"`
+	Code              string `json:"code"`
+	SessionData       string `json:"session_data"`
+	AssertionResponse string `json:"assertion_response"`
+}
+
+// CLILoginMFAResponse is where to send the browser once the CLI login's MFA is verified.
+type CLILoginMFAResponse struct {
+	Redirect string `json:"redirect" validate:"required"`
+}
+
+// SuccessResponse is returned when a change was made.
+type SuccessResponse struct {
+	Success bool `json:"success" validate:"required"`
+}
+
 // StatusResponse is returned for simple acknowledgment payloads.
 type StatusResponse struct {
 	Status string `json:"status" validate:"required"`

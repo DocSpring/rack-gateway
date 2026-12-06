@@ -22,8 +22,8 @@ import (
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteUsersEmail
 // @Router /users/{email} [delete]
 func (h *AdminHandler) DeleteUser(c *gin.Context) {

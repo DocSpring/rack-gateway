@@ -25,8 +25,8 @@ import (
 // @Failure 401 {object} ErrorResponse
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaBackupCodesRegenerate
 // @Router /auth/mfa/backup-codes/regenerate [post]
 func (h *AuthHandler) RegenerateBackupCodes(c *gin.Context) {
@@ -59,6 +59,7 @@ func (h *AuthHandler) RegenerateBackupCodes(c *gin.Context) {
 // @Failure 401 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getAuthMfaStatus
 // @Router /auth/mfa/status [get]
 func (h *AuthHandler) GetMFAStatus(c *gin.Context) {
@@ -154,8 +155,8 @@ func calculateStepUpExpiration(session *db.UserSession, window time.Duration) *t
 // @Failure 401 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAuthMfaMethodsMethodID
 // @Router /auth/mfa/methods/{methodID} [delete]
 func (h *AuthHandler) DeleteMFAMethod(c *gin.Context) {
@@ -202,8 +203,8 @@ func (h *AuthHandler) DeleteMFAMethod(c *gin.Context) {
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAuthMfaMethodsMethodID
 // @Router /auth/mfa/methods/{methodID} [put]
 func (h *AuthHandler) UpdateMFAMethod(c *gin.Context) {
@@ -248,8 +249,8 @@ func (h *AuthHandler) UpdateMFAMethod(c *gin.Context) {
 // @Failure 401 {object} ErrorResponse
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postAuthMfaTrustedDevicesTrust
 // @Router /auth/mfa/trusted-devices/trust [post]
 func (h *AuthHandler) TrustCurrentDevice(c *gin.Context) {
@@ -316,8 +317,8 @@ func (h *AuthHandler) TrustCurrentDevice(c *gin.Context) {
 // @Failure 401 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAuthMfaTrustedDevicesDeviceID
 // @Router /auth/mfa/trusted-devices/{deviceID} [delete]
 func (h *AuthHandler) RevokeTrustedDevice(c *gin.Context) {
@@ -359,8 +360,8 @@ func (h *AuthHandler) RevokeTrustedDevice(c *gin.Context) {
 // @Success 200 {object} StatusResponse
 // @Failure 400 {object} ErrorResponse
 // @Failure 401 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAuthMfaPreferredMethod
 // @Router /auth/mfa/preferred-method [put]
 func (h *AuthHandler) UpdatePreferredMFAMethod(c *gin.Context) {

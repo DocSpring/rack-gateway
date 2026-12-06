@@ -22,6 +22,7 @@ import (
 // @Failure 403 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getUsers
 // @Router /users [get]
 func (h *AdminHandler) ListUsers(c *gin.Context) {
@@ -73,6 +74,7 @@ func directoryEntry(user *db.User) *db.User {
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
 // @Security SessionCookie
+// @Security BearerToken
 // @ID getUsersEmail
 // @Router /users/{email} [get]
 func (h *AdminHandler) GetUser(c *gin.Context) {

@@ -32,8 +32,8 @@ import (
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postUsers
 // @Router /users [post]
 func (h *AdminHandler) CreateUser(c *gin.Context) {

@@ -75,8 +75,8 @@ func (h *SettingsHandler) deleteAppSettingValue(c *gin.Context, key string) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsProtectedEnvVars
 // @Router /apps/{app}/settings/protected-env-vars [put]
 func (h *SettingsHandler) UpdateAppProtectedEnvVars(c *gin.Context) {
@@ -92,8 +92,8 @@ func (h *SettingsHandler) UpdateAppProtectedEnvVars(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsProtectedEnvVars
 // @Router /apps/{app}/settings/protected-env-vars [delete]
 func (h *SettingsHandler) DeleteAppProtectedEnvVars(c *gin.Context) {
@@ -112,8 +112,8 @@ func (h *SettingsHandler) DeleteAppProtectedEnvVars(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsSecretEnvVars
 // @Router /apps/{app}/settings/secret-env-vars [put]
 func (h *SettingsHandler) UpdateAppSecretEnvVars(c *gin.Context) {
@@ -129,8 +129,8 @@ func (h *SettingsHandler) UpdateAppSecretEnvVars(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsSecretEnvVars
 // @Router /apps/{app}/settings/secret-env-vars [delete]
 func (h *SettingsHandler) DeleteAppSecretEnvVars(c *gin.Context) {
@@ -150,8 +150,8 @@ func (h *SettingsHandler) DeleteAppSecretEnvVars(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsAuditVisibleEnvVars
 // @Router /apps/{app}/settings/audit-visible-env-vars [put]
 func (h *SettingsHandler) UpdateAppAuditVisibleEnvVars(c *gin.Context) {
@@ -167,8 +167,8 @@ func (h *SettingsHandler) UpdateAppAuditVisibleEnvVars(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsAuditVisibleEnvVars
 // @Router /apps/{app}/settings/audit-visible-env-vars [delete]
 func (h *SettingsHandler) DeleteAppAuditVisibleEnvVars(c *gin.Context) {
@@ -187,8 +187,8 @@ func (h *SettingsHandler) DeleteAppAuditVisibleEnvVars(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsApprovedDeployCommands
 // @Router /apps/{app}/settings/approved-deploy-commands [put]
 func (h *SettingsHandler) UpdateAppApprovedDeployCommands(c *gin.Context) {
@@ -204,8 +204,8 @@ func (h *SettingsHandler) UpdateAppApprovedDeployCommands(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsApprovedDeployCommands
 // @Router /apps/{app}/settings/approved-deploy-commands [delete]
 func (h *SettingsHandler) DeleteAppApprovedDeployCommands(c *gin.Context) {
@@ -224,8 +224,8 @@ func (h *SettingsHandler) DeleteAppApprovedDeployCommands(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsCommandEnvVars
 // @Router /apps/{app}/settings/command-env-vars [put]
 func (h *SettingsHandler) UpdateAppCommandEnvVars(c *gin.Context) {
@@ -241,8 +241,8 @@ func (h *SettingsHandler) UpdateAppCommandEnvVars(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsCommandEnvVars
 // @Router /apps/{app}/settings/command-env-vars [delete]
 func (h *SettingsHandler) DeleteAppCommandEnvVars(c *gin.Context) {
@@ -261,8 +261,8 @@ func (h *SettingsHandler) DeleteAppCommandEnvVars(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsCommandEnvReadOnly
 // @Router /apps/{app}/settings/command-env-read-only [put]
 func (h *SettingsHandler) UpdateAppCommandEnvReadOnly(c *gin.Context) {
@@ -278,8 +278,8 @@ func (h *SettingsHandler) UpdateAppCommandEnvReadOnly(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsCommandEnvReadOnly
 // @Router /apps/{app}/settings/command-env-read-only [delete]
 func (h *SettingsHandler) DeleteAppCommandEnvReadOnly(c *gin.Context) {
@@ -298,8 +298,8 @@ func (h *SettingsHandler) DeleteAppCommandEnvReadOnly(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsServiceImagePatterns
 // @Router /apps/{app}/settings/service-image-patterns [put]
 func (h *SettingsHandler) UpdateAppServiceImagePatterns(c *gin.Context) {
@@ -315,8 +315,8 @@ func (h *SettingsHandler) UpdateAppServiceImagePatterns(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsServiceImagePatterns
 // @Router /apps/{app}/settings/service-image-patterns [delete]
 func (h *SettingsHandler) DeleteAppServiceImagePatterns(c *gin.Context) {
@@ -335,8 +335,8 @@ func (h *SettingsHandler) DeleteAppServiceImagePatterns(c *gin.Context) {
 // @Failure 400 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putAppsAppSettingsRequireCommandJustification
 // @Router /apps/{app}/settings/require-command-justification [put]
 func (h *SettingsHandler) UpdateAppRequireCommandJustification(c *gin.Context) {
@@ -352,8 +352,8 @@ func (h *SettingsHandler) UpdateAppRequireCommandJustification(c *gin.Context) {
 // @Success 200 {object} map[string]settings.Setting
 // @Failure 400 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID deleteAppsAppSettingsRequireCommandJustification
 // @Router /apps/{app}/settings/require-command-justification [delete]
 func (h *SettingsHandler) DeleteAppRequireCommandJustification(c *gin.Context) {

@@ -18,11 +18,6 @@
     "paths": {
         "/api-tokens": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns the caller's own API tokens, or every token when the caller holds\ngateway:api_token:manage.",
                 "produces": [
                     "application/json"
@@ -60,17 +55,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "post": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "post": {
                 "description": "Generates a new API token for automation or CI/CD use. The token belongs to the caller\nunless user_email names someone else, which requires gateway:api_token:manage. Its\npermissions must be within the owner's current role.",
                 "consumes": [
                     "application/json"
@@ -125,16 +120,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/api-tokens/permissions": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns the permission catalog and metadata used to build API token forms.",
                 "produces": [
                     "application/json"
@@ -157,16 +156,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/api-tokens/{tokenID}": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns metadata for a specific API token.",
                 "produces": [
                     "application/json"
@@ -210,17 +212,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "Updates token metadata such as name and permissions.",
                 "consumes": [
                     "application/json"
@@ -282,17 +284,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Permanently removes an API token.",
                 "tags": [
                     "API Tokens"
@@ -333,16 +336,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/env": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns environment variables for a Convox app, masking secrets unless authorized.",
                 "produces": [
                     "application/json"
@@ -404,17 +411,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "Applies environment variable changes for a Convox app by creating a new release.\nSecrets and values with credentials in them remain masked unless the user has secrets permissions.\nAnswers 409 while another env change to the app is in progress, or while a build whose manifest\nthe gateway checked with the app's env may still read it.",
                 "consumes": [
                     "application/json"
@@ -482,16 +489,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns all settings for a specific app with their sources",
                 "produces": [
                     "application/json"
@@ -532,17 +543,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "Updates multiple app settings atomically and stores them in the database",
                 "consumes": [
                     "application/json"
@@ -608,17 +619,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Deletes app settings' database values; their environment variables or defaults apply",
                 "produces": [
                     "application/json"
@@ -676,19 +688,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/approved-deploy-commands": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces the approved deploy commands for the specified app",
                 "consumes": [
                     "application/json"
@@ -750,17 +763,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes approved deploy command overrides for the specified app",
                 "produces": [
                     "application/json"
@@ -801,19 +815,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/audit-visible-env-vars": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces the list of environment variables whose values audit log entries may show for the\nspecified app. Secret and protected keys are always redacted.",
                 "consumes": [
                     "application/json"
@@ -875,17 +890,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes the stored list of environment variables whose values audit log entries may show",
                 "produces": [
                     "application/json"
@@ -926,19 +942,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/command-env-read-only": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces the env vars commands in the specified app get from another one unless run with --write",
                 "consumes": [
                     "application/json"
@@ -1000,17 +1017,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes the stored substitutes, so commands in the specified app get every env var's own value",
                 "produces": [
                     "application/json"
@@ -1051,19 +1069,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/command-env-vars": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces the env vars every command run in the specified app (exec, run) gets. Empty: every env var",
                 "consumes": [
                     "application/json"
@@ -1125,17 +1144,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes the stored list, so every command run in the specified app gets every env var",
                 "produces": [
                     "application/json"
@@ -1176,19 +1196,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/protected-env-vars": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces the list of protected environment variables for the specified app",
                 "consumes": [
                     "application/json"
@@ -1250,17 +1271,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes protected environment variable overrides for the specified app",
                 "produces": [
                     "application/json"
@@ -1301,19 +1323,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/require-command-justification": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Sets whether every command run in the specified app (exec, run) must say why it's run",
                 "consumes": [
                     "application/json"
@@ -1372,17 +1395,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes the stored value; the environment variable or the default (not required) applies",
                 "produces": [
                     "application/json"
@@ -1423,19 +1447,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/secret-env-vars": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces the list of secret environment variables for the specified app",
                 "consumes": [
                     "application/json"
@@ -1497,17 +1522,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes secret environment variable overrides for the specified app",
                 "produces": [
                     "application/json"
@@ -1548,19 +1574,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/apps/{app}/settings/service-image-patterns": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Replaces service image constraints for the specified app",
                 "consumes": [
                     "application/json"
@@ -1622,17 +1649,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes service image pattern overrides for the specified app",
                 "produces": [
                     "application/json"
@@ -1673,16 +1701,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/audit-logs": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns paginated audit logs filtered by optional query parameters.",
                 "produces": [
                     "application/json"
@@ -1779,16 +1811,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/audit-logs/export": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Exports every audit log entry that matches the filters as CSV. The export is written in full before\nany of it is sent, so a failed export answers with an error, never with a partial file.",
                 "produces": [
                     "text/csv"
@@ -1861,16 +1896,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/audit-logs/verification": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns the outcome of the gateway's hourly check of the audit hash chain and its S3 anchors.",
                 "produces": [
                     "application/json"
@@ -1905,16 +1943,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/audit-logs/{id}": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns one audit event by its ID. The audit log page opens it from a link (Slack messages link to\nthe events they describe).",
                 "produces": [
                     "application/json"
@@ -1958,7 +1999,15 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/cli/callback": {
@@ -2200,6 +2249,63 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "description": "Called by the browser bound to the CLI login. Answers with where to send the browser next.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Verify MFA for a CLI login",
+                "operationId": "postAuthCliMfa",
+                "parameters": [
+                    {
+                        "description": "MFA proof",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CLILoginMFARequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CLILoginMFAResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many attempts",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                }
             }
         },
         "/auth/cli/return": {
@@ -2284,14 +2390,6 @@
         },
         "/auth/mfa/backup-codes/regenerate": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Generates a new set of MFA backup codes. All prior codes become invalid.",
                 "produces": [
                     "application/json"
@@ -2326,19 +2424,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/enroll/totp/confirm": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Confirms the TOTP secret using a verification code and optionally trusts the device.",
                 "consumes": [
                     "application/json"
@@ -2393,19 +2492,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/enroll/totp/start": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Generates a TOTP secret, provisioning URI, and backup codes for the authenticated user.",
                 "produces": [
                     "application/json"
@@ -2440,19 +2540,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/enroll/webauthn/confirm": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Completes WebAuthn credential registration with the client's credential response.",
                 "consumes": [
                     "application/json"
@@ -2501,19 +2602,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/enroll/webauthn/start": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Begins WebAuthn credential registration. Returns a challenge for the browser.",
                 "consumes": [
                     "application/json"
@@ -2551,19 +2653,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/enroll/yubiotp/start": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Enrolls a Yubikey using Yubico OTP. Touch your Yubikey to generate an OTP.",
                 "consumes": [
                     "application/json"
@@ -2612,19 +2715,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/methods/{methodID}": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Updates the label of an MFA method",
                 "consumes": [
                     "application/json"
@@ -2692,17 +2796,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes an existing MFA method for the current user.",
                 "tags": [
                     "Auth"
@@ -2749,19 +2854,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/preferred-method": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Sets the user's preferred MFA method for sign-in (totp or webauthn)",
                 "consumes": [
                     "application/json"
@@ -2804,16 +2910,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/status": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns enrollment state, configured methods, trusted devices, and backup code summary.",
                 "produces": [
                     "application/json"
@@ -2842,19 +2952,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            }
-        },
-        "/auth/mfa/trusted-devices/trust": {
-            "post": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            }
+        },
+        "/auth/mfa/trusted-devices/trust": {
+            "post": {
                 "description": "Marks the current browser session as trusted by minting a trusted device cookie.",
                 "produces": [
                     "application/json"
@@ -2889,19 +2999,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/trusted-devices/{deviceID}": {
             "delete": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Revokes a trusted device, requiring MFA on next login from that device.",
                 "tags": [
                     "Auth"
@@ -2948,19 +3059,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/verify": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Verifies a TOTP or backup code to satisfy the MFA step-up requirement.",
                 "consumes": [
                     "application/json"
@@ -3015,16 +3127,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/webauthn/assertion/start": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Begins a WebAuthn assertion ceremony for CLI login/step-up. Returns challenge and session data.",
                 "produces": [
                     "application/json"
@@ -3053,16 +3169,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mfa/webauthn/assertion/verify": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Completes the WebAuthn assertion ceremony by validating the signed response.",
                 "consumes": [
                     "application/json"
@@ -3111,7 +3230,15 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/auth/mobile/complete": {
@@ -3339,11 +3466,6 @@
         },
         "/created-by": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns creator information for the supplied resource identifiers.",
                 "produces": [
                     "application/json"
@@ -3395,16 +3517,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/deploy-approval-requests": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns a list of deploy approval requests with optional filtering",
                 "produces": [
                     "application/json"
@@ -3465,16 +3590,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/deploy-approval-requests/{id}/approve": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Approves a deploy approval request and optionally triggers CircleCI job approval",
                 "consumes": [
                     "application/json"
@@ -3535,16 +3663,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/deploy-approval-requests/{id}/audit-logs": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns audit logs for a specific deploy approval request",
                 "produces": [
                     "application/json"
@@ -3594,16 +3725,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/deploy-approval-requests/{id}/device-key-challenge": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns a statement of the deploy approval request for one of the current user's device keys to\nsign, to approve or reject it. Send the signature with the approve or reject request.",
                 "consumes": [
                     "application/json"
@@ -3671,16 +3805,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/deploy-approval-requests/{id}/extend": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Extends the expiry time for an approved deploy approval request",
                 "consumes": [
                     "application/json"
@@ -3741,16 +3878,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/deploy-approval-requests/{id}/reject": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Rejects a deploy approval request with optional notes",
                 "consumes": [
                     "application/json"
@@ -3805,16 +3945,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/device-keys": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Lists the current user's phone device keys.",
                 "produces": [
                     "application/json"
@@ -3846,14 +3989,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "post": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "post": {
                 "description": "Stores a phone's new device key. Needs a recent MFA step-up: the phone's sign-in verified MFA in the\nbrowser just before.",
                 "consumes": [
                     "application/json"
@@ -3908,16 +4054,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/device-keys/{id}": {
             "delete": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Removes one of the current user's device keys.",
                 "produces": [
                     "application/json"
@@ -3961,7 +4110,15 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/health": {
@@ -3993,11 +4150,6 @@
         },
         "/info": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns user, rack, and integrations status in a single request for app bootstrap",
                 "produces": [
                     "application/json"
@@ -4026,16 +4178,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/integrations/slack": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -4069,16 +4224,424 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            },
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "Disconnect Slack",
+                "operationId": "deleteIntegrationsSlack",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SuccessResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            }
+        },
+        "/integrations/slack/alerts": {
+            "put": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "Update the Slack deploy approval alerts",
+                "operationId": "putIntegrationsSlackAlerts",
+                "parameters": [
+                    {
+                        "description": "Alert settings",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.UpdateSlackAlertSettingsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            }
+        },
+        "/integrations/slack/channels": {
+            "put": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "Update the Slack channel mappings",
+                "operationId": "putIntegrationsSlackChannels",
+                "parameters": [
+                    {
+                        "description": "Channel mappings",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.UpdateSlackChannelsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "The mappings changed since they were loaded",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            }
+        },
+        "/integrations/slack/channels/list": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "List Slack channels",
+                "operationId": "getIntegrationsSlackChannelsList",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SlackChannelsResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            }
+        },
+        "/integrations/slack/oauth/authorize": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "Start connecting a Slack workspace",
+                "operationId": "postIntegrationsSlackOauthAuthorize",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SlackAuthorizeResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Slack integration not configured",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            }
+        },
+        "/integrations/slack/oauth/callback": {
+            "get": {
+                "description": "Slack sends the browser here. The state must be one this user's session started.",
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "Finish connecting a Slack workspace",
+                "operationId": "getIntegrationsSlackOauthCallback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authorization code",
+                        "name": "code",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "State from the authorize request",
+                        "name": "state",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Error from Slack",
+                        "name": "error",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to the integrations page",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
+            }
+        },
+        "/integrations/slack/test": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "summary": "Send a test Slack message",
+                "operationId": "postIntegrationsSlackTest",
+                "parameters": [
+                    {
+                        "description": "Channel",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.TestSlackNotificationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ErrorResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/jobs": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns a list of background jobs with optional filtering",
                 "produces": [
                     "application/json"
@@ -4133,16 +4696,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/jobs/{id}": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns details of a specific background job by ID",
                 "produces": [
                     "application/json"
@@ -4180,14 +4746,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Cancels a background job by ID",
                 "produces": [
                     "application/json"
@@ -4228,16 +4797,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/jobs/{id}/retry": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Immediately retries a background job by ID",
                 "produces": [
                     "application/json"
@@ -4281,16 +4853,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/rack": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Proxies the rack /system endpoint returning the rack's metadata.",
                 "produces": [
                     "application/json"
@@ -4332,16 +4907,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/roles": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns metadata and permissions for each gateway RBAC role.",
                 "produces": [
                     "application/json"
@@ -4367,16 +4945,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/settings": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns all global settings with their sources (db, env, or default)",
                 "produces": [
                     "application/json"
@@ -4408,17 +4989,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "Updates multiple global settings atomically and stores them in the database",
                 "consumes": [
                     "application/json"
@@ -4477,17 +5058,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Deletes global settings' database values; their environment variables or defaults apply",
                 "produces": [
                     "application/json"
@@ -4538,19 +5120,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/settings/rack_tls_cert/refresh": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Fetches and stores the latest TLS certificate for the configured Convox rack.",
                 "produces": [
                     "application/json"
@@ -4591,16 +5174,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/settings/{key}": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns a single global setting with its source",
                 "produces": [
                     "application/json"
@@ -4638,16 +5225,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns every user configured in the gateway along with role assignments.\nCallers without gateway:user:read get the team directory: lock reasons, who locked\nthe account, and MFA preferences are omitted.",
                 "produces": [
                     "application/json"
@@ -4685,17 +5275,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "post": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "post": {
                 "description": "Creates a new gateway user with the provided roles. An email already in use is a 409: this never\nchanges an existing user.",
                 "consumes": [
                     "application/json"
@@ -4744,16 +5334,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns details for a single gateway user.",
                 "produces": [
                     "application/json"
@@ -4797,17 +5391,17 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "Updates a user's email, name, and/or roles in a single request. Every field is checked before\nanything is written, and the changes are written together. A new email signs the user out\neverywhere and deletes their API tokens.",
                 "consumes": [
                     "application/json"
@@ -4869,17 +5463,18 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
+                        "CSRFToken": [],
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Removes a gateway user and revokes all sessions they own.",
                 "tags": [
                     "Users"
@@ -4920,16 +5515,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/audit-logs": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns paginated audit logs for actions performed by one user. Every user may read\ntheir own activity; reading another user's activity requires gateway:audit_log:read.",
                 "produces": [
                     "application/json"
@@ -5021,19 +5620,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            }
-        },
-        "/users/{email}/lock": {
-            "post": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            }
+        },
+        "/users/{email}/lock": {
+            "post": {
                 "description": "Locks a user account to prevent login. An admin can't lock their own account (400) or the last\nunlocked admin (409).",
                 "consumes": [
                     "application/json"
@@ -5095,19 +5694,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/mfa/reset": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Removes a user's MFA methods, backup codes and trusted devices and signs them out, so they can enroll\na new method at their next sign-in. Their API tokens are kept. An admin can't reset their own MFA.",
                 "produces": [
                     "application/json"
@@ -5151,19 +5751,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/name": {
             "put": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Updates only a user's display name.",
                 "consumes": [
                     "application/json"
@@ -5219,16 +5820,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/sessions": {
             "get": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    }
-                ],
                 "description": "Returns the active (non-revoked) web sessions for the specified user.",
                 "produces": [
                     "application/json"
@@ -5275,19 +5880,19 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
-            }
-        },
-        "/users/{email}/sessions/revoke_all": {
-            "post": {
+                },
                 "security": [
                     {
                         "SessionCookie": []
                     },
                     {
-                        "CSRFToken": []
+                        "BearerToken": []
                     }
-                ],
+                ]
+            }
+        },
+        "/users/{email}/sessions/revoke_all": {
+            "post": {
                 "description": "Revokes every active session belonging to the specified user.",
                 "produces": [
                     "application/json"
@@ -5331,19 +5936,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/sessions/{sessionID}/revoke": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Revokes a single session for the specified user.",
                 "produces": [
                     "application/json"
@@ -5394,19 +6000,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/sign-in/reset": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "A user is bound to the Google account that first signed in with their email, and another account\nwith that email is refused. This unbinds it, so the next account to sign in with the email is bound\nto the user (for example after their Google account was re-created), and signs the user out. Their\nMFA methods and API tokens are kept. An admin can't reset their own sign-in.",
                 "produces": [
                     "application/json"
@@ -5450,19 +6057,20 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         },
         "/users/{email}/unlock": {
             "post": {
-                "security": [
-                    {
-                        "SessionCookie": []
-                    },
-                    {
-                        "CSRFToken": []
-                    }
-                ],
                 "description": "Unlocks a previously locked user account",
                 "consumes": [
                     "application/json"
@@ -5509,7 +6117,16 @@
                             "$ref": "#/definitions/handlers.ErrorResponse"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "CSRFToken": [],
+                        "SessionCookie": []
+                    },
+                    {
+                        "BearerToken": []
+                    }
+                ]
             }
         }
     },
@@ -6055,6 +6672,37 @@
                     "type": "string"
                 },
                 "ip": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.CLILoginMFARequest": {
+            "type": "object",
+            "properties": {
+                "assertion_response": {
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "method": {
+                    "type": "string"
+                },
+                "session_data": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.CLILoginMFAResponse": {
+            "type": "object",
+            "required": [
+                "redirect"
+            ],
+            "properties": {
+                "redirect": {
                     "type": "string"
                 }
             }
@@ -6816,6 +7464,31 @@
                 }
             }
         },
+        "handlers.SlackAuthorizeResponse": {
+            "type": "object",
+            "required": [
+                "authorization_url"
+            ],
+            "properties": {
+                "authorization_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.SlackChannelsResponse": {
+            "type": "object",
+            "required": [
+                "channels"
+            ],
+            "properties": {
+                "channels": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/slack.Channel"
+                    }
+                }
+            }
+        },
         "handlers.StartTOTPEnrollmentResponse": {
             "type": "object",
             "required": [
@@ -6899,6 +7572,25 @@
             ],
             "properties": {
                 "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.SuccessResponse": {
+            "type": "object",
+            "required": [
+                "success"
+            ],
+            "properties": {
+                "success": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handlers.TestSlackNotificationRequest": {
+            "type": "object",
+            "properties": {
+                "channel_id": {
                     "type": "string"
                 }
             }
@@ -7061,6 +7753,38 @@
                 "preferred_method": {
                     "description": "\"totp\", \"webauthn\", or null to clear",
                     "type": "string"
+                }
+            }
+        },
+        "handlers.UpdateSlackAlertSettingsRequest": {
+            "type": "object",
+            "properties": {
+                "deploy_approvals_channel_id": {
+                    "type": "string"
+                },
+                "deploy_approvals_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handlers.UpdateSlackChannelsRequest": {
+            "type": "object",
+            "required": [
+                "channel_actions",
+                "integration_id",
+                "previous_channel_actions"
+            ],
+            "properties": {
+                "channel_actions": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "integration_id": {
+                    "type": "integer"
+                },
+                "previous_channel_actions": {
+                    "type": "object",
+                    "additionalProperties": true
                 }
             }
         },
@@ -7385,11 +8109,40 @@
                 "SourceDefault",
                 "SourceGlobalDefault"
             ]
+        },
+        "slack.Channel": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "is_channel": {
+                    "type": "boolean"
+                },
+                "is_group": {
+                    "type": "boolean"
+                },
+                "is_private": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
         }
     },
     "securityDefinitions": {
+        "BearerToken": {
+            "description": "\"Bearer \u003ctoken\u003e\": a CLI session token, or an API token (only the routes its role allows).",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        },
         "CSRFToken": {
-            "description": "HMAC-derived CSRF token tied to the active session.",
+            "description": "HMAC-derived CSRF token tied to the session, sent with the session cookie on writes.",
             "type": "apiKey",
             "name": "X-CSRF-Token",
             "in": "header"

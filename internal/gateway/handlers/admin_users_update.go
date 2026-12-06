@@ -27,8 +27,8 @@ import (
 // @Failure 404 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse "Email already in use, or the user's roles changed since they were read"
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putUsersEmail
 // @Router /users/{email} [put]
 func (h *AdminHandler) UpdateUser(c *gin.Context) {
@@ -144,8 +144,8 @@ func userSummary(user *db.User) UserSummary {
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID putUsersEmailName
 // @Router /users/{email}/name [put]
 func (h *AdminHandler) UpdateUserName(c *gin.Context) {

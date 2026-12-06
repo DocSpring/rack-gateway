@@ -25,8 +25,8 @@ import (
 // @Failure 400 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Failure 500 {object} ErrorResponse
-// @Security SessionCookie
-// @Security CSRFToken
+// @Security SessionCookie && CSRFToken
+// @Security BearerToken
 // @ID postUsersEmailSignInReset
 // @Router /users/{email}/sign-in/reset [post]
 func (h *AdminHandler) ResetUserSignIn(c *gin.Context) {

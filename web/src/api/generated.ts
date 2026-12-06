@@ -38,6 +38,7 @@ import type {
   GetCreatedByParams,
   GetDeployApprovalRequestsIdAuditLogsParams,
   GetDeployApprovalRequestsParams,
+  GetIntegrationsSlackOauthCallbackParams,
   GetJobsParams,
   GetRack200,
   GetRoles200,
@@ -49,6 +50,8 @@ import type {
   HandlersCLILoginCancelRequest,
   HandlersCLILoginCompleteRequest,
   HandlersCLILoginInitiatorResponse,
+  HandlersCLILoginMFARequest,
+  HandlersCLILoginMFAResponse,
   HandlersCLILoginRedirectResponse,
   HandlersCLILoginResponse,
   HandlersCLILoginStartRequest,
@@ -74,11 +77,15 @@ import type {
   HandlersRawAuditLogsResponse,
   HandlersRevokeAllSessionsResponse,
   HandlersRevokeSessionResponse,
+  HandlersSlackAuthorizeResponse,
+  HandlersSlackChannelsResponse,
   HandlersStartTOTPEnrollmentResponse,
   HandlersStartWebAuthnEnrollmentResponse,
   HandlersStartYubiOTPEnrollmentRequest,
   HandlersStartYubiOTPEnrollmentResponse,
   HandlersStatusResponse,
+  HandlersSuccessResponse,
+  HandlersTestSlackNotificationRequest,
   HandlersTokenPermissionMetadata,
   HandlersUpdateAPITokenRequest,
   HandlersUpdateDeployApprovalRequestStatusRequest,
@@ -86,6 +93,8 @@ import type {
   HandlersUpdateEnvValuesResponse,
   HandlersUpdateMFAMethodRequest,
   HandlersUpdatePreferredMFAMethodRequest,
+  HandlersUpdateSlackAlertSettingsRequest,
+  HandlersUpdateSlackChannelsRequest,
   HandlersUpdateUserNameRequest,
   HandlersUpdateUserRequest,
   HandlersUserSessionResponse,
@@ -799,6 +808,27 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
+   * Called by the browser bound to the CLI login. Answers with where to send the browser next.
+   * @summary Verify MFA for a CLI login
+   */
+  const postAuthCliMfa = (
+    handlersCLILoginMFARequest: HandlersCLILoginMFARequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersCLILoginMFAResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersCLILoginMFAResponse>(
+      {
+        url: `/auth/cli/mfa`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersCLILoginMFARequest,
+      },
+      options,
+    );
+  };
+
+  /**
    * Issues a single-use login code and redirects the bound browser to the CLI's loopback listener.
    * @summary Return the browser to the CLI
    */
@@ -1422,6 +1452,122 @@ export const getRackGatewayAPI = () => {
   };
 
   /**
+   * @summary Disconnect Slack
+   */
+  const deleteIntegrationsSlack = (
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersSuccessResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersSuccessResponse>(
+      { url: `/integrations/slack`, method: "DELETE" },
+      options,
+    );
+  };
+
+  /**
+   * @summary Update the Slack deploy approval alerts
+   */
+  const putIntegrationsSlackAlerts = (
+    handlersUpdateSlackAlertSettingsRequest: HandlersUpdateSlackAlertSettingsRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersSuccessResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersSuccessResponse>(
+      {
+        url: `/integrations/slack/alerts`,
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        data: handlersUpdateSlackAlertSettingsRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * @summary Update the Slack channel mappings
+   */
+  const putIntegrationsSlackChannels = (
+    handlersUpdateSlackChannelsRequest: HandlersUpdateSlackChannelsRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersSuccessResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersSuccessResponse>(
+      {
+        url: `/integrations/slack/channels`,
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        data: handlersUpdateSlackChannelsRequest,
+      },
+      options,
+    );
+  };
+
+  /**
+   * @summary List Slack channels
+   */
+  const getIntegrationsSlackChannelsList = (
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersSlackChannelsResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersSlackChannelsResponse>(
+      { url: `/integrations/slack/channels/list`, method: "GET" },
+      options,
+    );
+  };
+
+  /**
+   * @summary Start connecting a Slack workspace
+   */
+  const postIntegrationsSlackOauthAuthorize = (
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersSlackAuthorizeResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersSlackAuthorizeResponse>(
+      { url: `/integrations/slack/oauth/authorize`, method: "POST" },
+      options,
+    );
+  };
+
+  /**
+   * Slack sends the browser here. The state must be one this user's session started.
+   * @summary Finish connecting a Slack workspace
+   */
+  const getIntegrationsSlackOauthCallback = (
+    params: GetIntegrationsSlackOauthCallbackParams,
+    options?: SecondParameter<typeof createGatewayClient<unknown>>,
+  ) => {
+    return createGatewayClient<unknown>(
+      { url: `/integrations/slack/oauth/callback`, method: "GET", params },
+      options,
+    );
+  };
+
+  /**
+   * @summary Send a test Slack message
+   */
+  const postIntegrationsSlackTest = (
+    handlersTestSlackNotificationRequest: HandlersTestSlackNotificationRequest,
+    options?: SecondParameter<
+      typeof createGatewayClient<HandlersSuccessResponse>
+    >,
+  ) => {
+    return createGatewayClient<HandlersSuccessResponse>(
+      {
+        url: `/integrations/slack/test`,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        data: handlersTestSlackNotificationRequest,
+      },
+      options,
+    );
+  };
+
+  /**
    * Returns a list of background jobs with optional filtering
    * @summary List background jobs
    */
@@ -1863,6 +2009,7 @@ export const getRackGatewayAPI = () => {
     getAuthCliInitiator,
     postAuthCliLogout,
     getAuthCliMfa,
+    postAuthCliMfa,
     getAuthCliReturn,
     postAuthCliStart,
     postAuthMfaBackupCodesRegenerate,
@@ -1898,6 +2045,13 @@ export const getRackGatewayAPI = () => {
     getHealth,
     getInfo,
     getIntegrationsSlack,
+    deleteIntegrationsSlack,
+    putIntegrationsSlackAlerts,
+    putIntegrationsSlackChannels,
+    getIntegrationsSlackChannelsList,
+    postIntegrationsSlackOauthAuthorize,
+    getIntegrationsSlackOauthCallback,
+    postIntegrationsSlackTest,
     getJobs,
     getJobsId,
     deleteJobsId,
@@ -2149,6 +2303,9 @@ export type PostAuthCliLogoutResult = NonNullable<
 export type GetAuthCliMfaResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["getAuthCliMfa"]>>
 >;
+export type PostAuthCliMfaResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["postAuthCliMfa"]>>
+>;
 export type GetAuthCliReturnResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getRackGatewayAPI>["getAuthCliReturn"]>>
 >;
@@ -2346,6 +2503,55 @@ export type GetInfoResult = NonNullable<
 export type GetIntegrationsSlackResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getRackGatewayAPI>["getIntegrationsSlack"]>
+  >
+>;
+export type DeleteIntegrationsSlackResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getRackGatewayAPI>["deleteIntegrationsSlack"]>
+  >
+>;
+export type PutIntegrationsSlackAlertsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getRackGatewayAPI>["putIntegrationsSlackAlerts"]
+    >
+  >
+>;
+export type PutIntegrationsSlackChannelsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getRackGatewayAPI>["putIntegrationsSlackChannels"]
+    >
+  >
+>;
+export type GetIntegrationsSlackChannelsListResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getRackGatewayAPI>["getIntegrationsSlackChannelsList"]
+    >
+  >
+>;
+export type PostIntegrationsSlackOauthAuthorizeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getRackGatewayAPI
+      >["postIntegrationsSlackOauthAuthorize"]
+    >
+  >
+>;
+export type GetIntegrationsSlackOauthCallbackResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getRackGatewayAPI>["getIntegrationsSlackOauthCallback"]
+    >
+  >
+>;
+export type PostIntegrationsSlackTestResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getRackGatewayAPI>["postIntegrationsSlackTest"]
+    >
   >
 >;
 export type GetJobsResult = NonNullable<
