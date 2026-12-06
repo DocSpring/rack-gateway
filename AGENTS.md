@@ -807,6 +807,12 @@ run). CI on GitHub then runs everything `task ci` runs:
   those in the latest `v*` release unchanged. Squawk (pinned in `mise.toml`, rules in `.squawk.toml`) lints the new
   and changed ones. A statement that has to break a rule says why on the line before it:
   `-- squawk-ignore ban-drop-column -- no released version reads it`
+- Dependency licences (`task lint:licenses`, `scripts/check_licenses.sh`): OSV-Scanner (pinned in `mise.toml`)
+  reads the licences of the Go modules and the web and docs packages from deps.dev and fails on one outside the
+  script's allow list (permissive licences, MPL-2.0 and CC-BY-4.0). A package whose licence deps.dev gets wrong, or
+  one that's fine for a stated reason (a build tool that's never published), goes in `osv-scanner.toml` with that
+  reason. OSV-Scanner rather than Trivy: Trivy can't parse `web/bun.lock` (its GitHub-hosted package) and reports no
+  licences for bun packages
 
 **If CI doesn't pass completely, the task is NOT done.**
 

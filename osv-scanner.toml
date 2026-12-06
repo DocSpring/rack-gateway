@@ -1,0 +1,175 @@
+# Licence exceptions for scripts/check_licenses.sh (OSV-Scanner, licences from deps.dev). The allowed licences are in
+# the script. A package here either has its real licence stated, because deps.dev reports it wrongly, or is accepted
+# with the reason it doesn't put a licence obligation on what we ship.
+
+# Go: compiled into the gateway and the CLI.
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/bearsh/hid"
+license.override = ["BSD-3-Clause"]
+reason = """Reaches the CLI through the Convox CLI's U2F support. Its LGPL-2.1 part (libusb) builds only on Linux \
+with cgo; the Linux releases build with CGO_ENABLED=0, and macOS compiles only the BSD-3-Clause hidapi."""
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/alecthomas/chroma/v2"
+license.override = ["MIT"]
+reason = "Its COPYING file is MIT; deps.dev reports OFL-1.1."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/opencontainers/go-digest"
+license.override = ["Apache-2.0"]
+reason = "The code is Apache-2.0; CC-BY-SA-4.0 (LICENSE.docs) covers only its documentation."
+
+# Convox's own helper modules have no licence file. The Convox CLI (Apache-2.0), which the CLI embeds, depends on them.
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/changes"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/exec"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/inotify"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/logger"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/stdapi"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/stdcli"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/stdsdk"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+[[PackageOverrides]]
+ecosystem = "Go"
+name = "github.com/convox/version"
+license.ignore = true
+reason = "Convox helper module without a licence file, used by the Convox CLI (Apache-2.0)."
+
+# npm: docs/bun.lock (the documentation site).
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "khroma"
+license.override = ["MIT"]
+reason = "Its license file is MIT; its package.json names no licence."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "elkjs"
+license.ignore = true
+reason = """EPL-2.0, a weak copyleft like MPL-2.0: Mermaid's diagram layout, published unmodified in the docs \
+site's scripts."""
+
+# sharp's prebuilt libvips (LGPL-3.0-or-later), one package per platform. Astro uses sharp to resize the docs site's
+# images while it builds; libvips stays on the build machine and is never published.
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-darwin-arm64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-darwin-x64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linux-arm"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linux-arm64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linux-ppc64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linux-riscv64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linux-s390x"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linux-x64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linuxmusl-arm64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-libvips-linuxmusl-x64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-wasm32"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-win32-arm64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-win32-ia32"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
+
+[[PackageOverrides]]
+ecosystem = "npm"
+name = "@img/sharp-win32-x64"
+license.ignore = true
+reason = "sharp's libvips for the docs site's build; never published."
