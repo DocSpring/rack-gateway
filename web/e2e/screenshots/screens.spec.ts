@@ -62,12 +62,17 @@ const AUDIT_SEEDS: Partial<AggregatedAuditSeed>[] = [
   },
 ]
 
+const SEEDED_EVENT_IDS_FROM = 1_000_000_000
+
 async function seedAuditLogs() {
   await cleanupE2eArtifacts()
   await ensureAdminUser()
   const seededAt = Date.now()
   for (const [index, seed] of AUDIT_SEEDS.entries()) {
-    const eventId = (index + 1) * 10
+    // Far past the run's own events: the reset restarts their IDs at 1, and a request's result takes over the
+    // aggregated row whose last event is the request's attempt, so a seeded row with a low ID would turn into one of
+    // the screenshot run's own requests.
+    const eventId = SEEDED_EVENT_IDS_FROM + (index + 1) * 10
     const eventCount = seed.eventCount ?? 1
     await seedAggregatedAuditLog({
       ...AUDIT_USER,
