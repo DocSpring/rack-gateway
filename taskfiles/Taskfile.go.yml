@@ -294,11 +294,6 @@ tasks:
     cmds:
       - govulncheck ./...
 
-  sec:secrets:
-    desc: Scan for secrets with TruffleHog
-    cmds:
-      - trufflehog git file://. --results verified --fail --no-update
-
   mod:tidy:
     desc: Tidy go modules
     cmds:

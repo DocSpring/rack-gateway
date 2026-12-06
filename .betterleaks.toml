@@ -1,0 +1,54 @@
+# Betterleaks scans for secrets: the pre-commit hook scans what a commit adds, and CI (`task lint:secrets`) every
+# commit in the history. It uses its default rules with these exceptions, each a value that looks like a secret and
+# isn't. They match whole values, not paths, so a real key pasted into a test or a doc page is still caught. Never add
+# a real secret here: take it out of git and rotate it. Betterleaks doesn't load this file by itself: pass it with -c.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder passwords and tokens in connection strings, docs examples, local dev config and tests"
+regexTarget = "secret"
+regexes = [
+  '''^(postgres|pass|password|hunter2|development|minioadmin|guest|secret|secret123|token|token123)$''',
+  '''^(new-value|new_password|real_secret_password|hidden-password|hidden-db-password)$''',
+  '''^(your-secure-password|secure-password-here|AUTH|SESSION_TOKEN|JWT_TOKEN)$''',
+  '''^(YOUR_TOKEN|YOUR_SESSION_TOKEN|YOUR_API_TOKEN)$''',
+  '''^(admin|alice):s3cret$''',
+  '''^user:secret$''',
+  # Go string concatenation around a masked value (internal/gateway/proxy/env_posted_test.go)
+  '''^ \+ maskedSecret \+ $''',
+]
+
+[[allowlists]]
+description = "The mock Convox rack's token (cmd/mock-convox), used by the E2E tests and health checks"
+regexTarget = "secret"
+regexes = ['''^"?(convox:)?mock-rack-token-12345"?$''']
+
+[[allowlists]]
+description = "Made-up API tokens in the docs and tests, shortened with '...' or plainly fake"
+regexTarget = "secret"
+regexes = [
+  '''^(rgw|rgwt_cicd|rg_deployer)_[A-Za-z0-9]+\.\.\.$''',
+  '''^gat_abc123xyz456$''',
+  '''^sk_live_abc123secret$''',
+]
+
+[[allowlists]]
+description = "The private key line in the docs' table of what audit logs redact (security/compliance/audit-trail.mdx)"
+regexTarget = "secret"
+regexes = ['''^-----BEGIN PRIVATE KEY-----` \| `\[REDACTED_PRIVATE_KEY\]` \|''']
+
+[[allowlists]]
+description = """Test-only keys: the dev and release-smoke column encryption keys (base64 of 'rack-gateway-dev-only-column-key' \
+and 'release-smoke-test-column-key-32'), byte sequences and short strings in unit tests, the E2E user's TOTP seed \
+(web/e2e/db.ts) and WebAuthn authenticator data in a CLI test (internal/cli/sdk_tls_test.go)"""
+regexTarget = "secret"
+regexes = [
+  '''^cmFjay1nYXRld2F5LWRldi1vbmx5LWNvbHVtbi1rZXk=$''',
+  '''^cmVsZWFzZS1zbW9rZS10ZXN0LWNvbHVtbi1rZXktMzI=$''',
+  '''^AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=$''',
+  '''^c2hvcnQta2V5Cg==$''',
+  '''^dGVzdC1hdXRoLWRhdGE$''',
+  '''^K745D33R6A3NCWP5C3NYDQMBQF5ZFFHU$''',
+  '''^SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAAAQ$''',
+]

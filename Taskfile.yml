@@ -21,6 +21,7 @@ tasks:
       - task: duplication
       - task: file-length
       - task: shellcheck
+      - task: lint:secrets
       - task: lint:actions
       - task: lint:typos
       - task: lint:docker
@@ -45,6 +46,11 @@ tasks:
     desc: Check all shell scripts with shellcheck
     cmds:
       - git ls-files "*.sh" | xargs shellcheck
+
+  lint:secrets:
+    desc: Scan every commit for secrets (Betterleaks; exceptions in .betterleaks.toml)
+    cmds:
+      - betterleaks git --no-banner --redact -c .betterleaks.toml .
 
   lint:actions:
     desc: Check the GitHub Actions workflows (actionlint, and zizmor's security audits)
@@ -88,10 +94,10 @@ tasks:
     deps: [go:format, web:format, mock-oauth:format]
 
   lint:
-    desc: Run web + Go linters and typecheck, and the repository checks (workflows, spelling, Dockerfiles, migrations,
-      licences, OpenAPI)
-    deps: [web:lint, go:lint, mock-oauth:lint, lint:actions, lint:typos, lint:docker, lint:migrations, lint:licenses,
-      lint:openapi]
+    desc: Run web + Go linters and typecheck, and the repository checks (secrets, workflows, spelling, Dockerfiles,
+      migrations, licences, OpenAPI)
+    deps: [web:lint, go:lint, mock-oauth:lint, lint:secrets, lint:actions, lint:typos, lint:docker, lint:migrations,
+      lint:licenses, lint:openapi]
 
   lint:fix:
     desc: Run web + Go linters and typecheck

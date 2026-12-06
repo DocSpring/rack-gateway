@@ -169,43 +169,29 @@ jobs:
       - name: Check for vulnerabilities
         run: task go:sec:vuln
 
-      - name: Install TruffleHog
-        env:
-          TRUFFLEHOG_VERSION: "3.99.2"
-          TRUFFLEHOG_SHA256: 3c7b0d1dc4278294269bfdd7594bca8bb28c78da0a4a06ad202ded37b48deca4
-        run: |
-          set -euo pipefail
-          tmp="$(mktemp -d)"
-          curl -fsSL -o "${tmp}/trufflehog.tar.gz" \
-            "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz"
-          echo "${TRUFFLEHOG_SHA256}  ${tmp}/trufflehog.tar.gz" | sha256sum --check --strict
-          tar -xzf "${tmp}/trufflehog.tar.gz" -C "${tmp}" trufflehog
-          sudo install -m 0755 "${tmp}/trufflehog" /usr/local/bin/trufflehog
-          rm -rf "${tmp}"
-          trufflehog --version
-
-      - name: Scan for secrets
-        run: task go:sec:secrets
-
-  # Workflows (actionlint, zizmor), spelling (typos) and Dockerfiles (hadolint), at the versions in mise.toml.
+  # Secrets (Betterleaks), workflows (actionlint, zizmor), spelling (typos), Dockerfiles (hadolint), migrations, licences
+  # and the OpenAPI spec, at the versions in mise.toml.
   repo-checks:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The migrations and OpenAPI checks read the base commit, the latest release tag and the commit messages
-          # since the base.
+          # Betterleaks scans every commit; the migrations and OpenAPI checks read the base commit, the latest release tag
+          # and the commit messages since the base.
           fetch-depth: 0
 
       - name: Install the check tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           version: 2026.11.7
-          install_args: actionlint hadolint typos zizmor github:sbdchd/squawk osv-scanner node npm:@redocly/cli github:oasdiff/oasdiff
+          install_args: betterleaks actionlint hadolint typos zizmor github:sbdchd/squawk osv-scanner node npm:@redocly/cli github:oasdiff/oasdiff
 
       - name: Install Task
         uses: ./.github/actions/install-task
+
+      - name: Secrets
+        run: task lint:secrets
 
       - name: Workflows
         run: task lint:actions
