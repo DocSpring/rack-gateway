@@ -39,4 +39,26 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Close menu' }).click()
     await expect(users).toBeHidden()
   })
+
+  test('a table wider than the screen scrolls sideways, not the page', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await login(page)
+    await page.goto(WebRoute('processes'))
+
+    const container = page.locator('[data-slot="table-container"]').first()
+    await expect(container.locator('tbody tr').first()).toBeVisible()
+    const widths = await container.evaluate((element) => ({
+      table: element.scrollWidth,
+      container: element.clientWidth,
+      page: document.documentElement.scrollWidth,
+    }))
+    expect(widths.table).toBeGreaterThan(widths.container)
+    expect(widths.page).toBeLessThanOrEqual(390)
+
+    // Its last column is reachable by scrolling the table
+    await container.evaluate((element) => {
+      element.scrollLeft = element.scrollWidth
+    })
+    await expect(container.locator('thead th').last()).toBeInViewport()
+  })
 })
