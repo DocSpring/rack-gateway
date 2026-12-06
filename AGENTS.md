@@ -833,8 +833,10 @@ how to keep a screen the same from run to run, in `web/e2e/AGENTS.md`.
 
 **The docs site** (`docs/`, the Deploy Docs workflow builds it on every pull request that changes it): the build
 fails on a broken link, and on a page without its Markdown copy (`/<page>.md`, for AI assistants) or missing from
-`llms.txt` and `llms-full.txt` (`docs/scripts/check-llms.ts`). A new sidebar section in `docs/src/sidebar.mjs` becomes
-a section of `llms.txt`.
+`llms.txt` and `llms-full.txt` (`docs/scripts/check-llms.ts`), and on a page without a unique title, a description,
+its canonical URL, the social card or a place in the sitemap (`docs/scripts/check-seo.ts`). A new sidebar section in
+`docs/src/sidebar.mjs` becomes a section of `llms.txt`. The site lives under `/rack-gateway` on GitHub Pages: pages
+link from the site's root (`/getting-started/`), and `docs/src/plugins/remark-base-links.mjs` adds the base path.
 
 **Flaky tests have a budget.** Playwright retries a failed web E2E test twice in CI, and the E2E workflow saves the
 results (`playwright-results`). Every Sunday the Flake digest workflow (`scripts/flake_digest.sh`) lists the tests
