@@ -142,7 +142,7 @@ export async function ensureAdminUser(): Promise<void> {
   })
 }
 
-interface AggregatedAuditSeed {
+export interface AggregatedAuditSeed {
   firstEventId: number
   lastEventId: number
   eventCount: number
@@ -162,12 +162,13 @@ interface AggregatedAuditSeed {
   ipAddress: string
   userAgent: string
   details: string
+  // When the entry was seen (first and last): now unless given
+  seenAt: Date
 }
 
 export async function seedAggregatedAuditLog(
   overrides: Partial<AggregatedAuditSeed> = {}
 ): Promise<void> {
-  const now = new Date()
   const defaults: AggregatedAuditSeed = {
     firstEventId: 1,
     lastEventId: 3,
@@ -188,6 +189,7 @@ export async function seedAggregatedAuditLog(
     ipAddress: '172.217.167.113',
     userAgent: 'Playwright CLI',
     details: '{}',
+    seenAt: new Date(),
   }
 
   const seed: AggregatedAuditSeed = { ...defaults, ...overrides }
@@ -257,8 +259,8 @@ export async function seedAggregatedAuditLog(
       [
         seed.firstEventId,
         seed.lastEventId,
-        now,
-        now,
+        seed.seenAt,
+        seed.seenAt,
         firstHash,
         lastHash,
         seed.eventCount,

@@ -2,6 +2,12 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { WebRoute } from '@/lib/routes'
+import {
+  type AggregatedAuditSeed,
+  cleanupE2eArtifacts,
+  ensureAdminUser,
+  seedAggregatedAuditLog,
+} from '../db'
 import { expect, test } from '../fixtures'
 import { login } from '../helpers'
 
@@ -14,7 +20,9 @@ import { login } from '../helpers'
 //   when it started, so lists that merge several apps' answers come out in the same order;
 // - what still changes (relative times, response times) is drawn as a plain block (MASK_STYLE);
 // - animations are off and the caret hidden;
-// - requests to anything but the local test stack are refused, so nothing outside it draws on a screen.
+// - requests to anything but the local test stack are refused, so nothing outside it draws on a screen;
+// - the audit screens show a fixed set of entries (AUDIT_SEEDS), not the run's own requests, whose number, order
+//   and status depend on timing.
 
 const OUTPUT_DIR = path.join(process.cwd(), 'screenshots')
 const FROZEN_AT = new Date()
@@ -23,6 +31,55 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
 ] as const
+
+// The audit screens show the viewer's entries: a fixed set seeded before the run (AUDIT_SEEDS). The viewer never signs
+// in during the run, so none of the run's own requests are among them.
+const AUDIT_USER = { userEmail: 'viewer@example.com', userName: 'Viewer User' }
+const AUDIT_SEEDS: Partial<AggregatedAuditSeed>[] = [
+  { action: 'app.list', resource: 'all', resourceType: 'app', eventCount: 4 },
+  { action: 'process.list', resource: 'web', resourceType: 'process' },
+  { action: 'env.list', resource: 'web', resourceType: 'env' },
+  {
+    action: 'build.create',
+    resource: 'web',
+    resourceType: 'build',
+    status: 'failed',
+    httpStatus: 500,
+  },
+  {
+    action: 'app.delete',
+    resource: 'api',
+    resourceType: 'app',
+    status: 'denied',
+    rbacDecision: 'deny',
+    httpStatus: 403,
+  },
+  {
+    action: 'user.read',
+    actionType: 'gateway',
+    resource: 'viewer@example.com',
+    resourceType: 'user',
+  },
+]
+
+async function seedAuditLogs() {
+  await cleanupE2eArtifacts()
+  await ensureAdminUser()
+  const seededAt = Date.now()
+  for (const [index, seed] of AUDIT_SEEDS.entries()) {
+    const eventId = (index + 1) * 10
+    const eventCount = seed.eventCount ?? 1
+    await seedAggregatedAuditLog({
+      ...AUDIT_USER,
+      firstEventId: eventId,
+      lastEventId: eventId + eventCount - 1,
+      eventCount,
+      // A minute apart, the first one newest
+      seenAt: new Date(seededAt - (index + 1) * 60_000),
+      ...seed,
+    })
+  }
+}
 
 // The signed-in screens, by file name and path under the app. Background jobs isn't one: its rows are the gateway's
 // own periodic jobs, whose number, IDs and times depend on when the run starts.
@@ -40,10 +97,10 @@ const SCREENS: [name: string, route: string][] = [
   ['releases', 'releases'],
   ['processes', 'processes'],
   ['users', 'users'],
-  ['user', 'users/admin@example.com'],
+  ['user', `users/${AUDIT_USER.userEmail}`],
   ['api-tokens', 'api-tokens'],
   ['deploy-approval-requests', 'deploy-approval-requests'],
-  ['audit-logs', 'audit-logs'],
+  ['audit-logs', `audit-logs?user=${AUDIT_USER.userEmail}&range=30d`],
   ['settings', 'settings'],
   ['integrations', 'integrations'],
   ['account-security', 'account/security'],
@@ -111,8 +168,9 @@ test.use({
   ],
 })
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
   mkdirSync(OUTPUT_DIR, { recursive: true })
+  await seedAuditLogs()
 })
 
 for (const viewport of VIEWPORTS) {
