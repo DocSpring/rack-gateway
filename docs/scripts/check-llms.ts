@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Checks the built site's copies for AI assistants (src/pages/[...slug].md.ts, llms.txt, llms-full.txt):
  * - every HTML page has a Markdown copy next to it (/x/ and /x.md), which names the page it copies;
@@ -29,9 +28,9 @@ async function walk(dir: string): Promise<string[]> {
   return files.flat();
 }
 
-/** The dist file a site URL points at (a page's index.html, or the file itself), or undefined if it's off-site. */
-function distFile(url: string): string | undefined {
-  if (!url.startsWith(SITE)) return;
+/** The dist file a site URL points at (a page's index.html, or the file itself), or null if it's off-site. */
+function distFile(url: string): string | null {
+  if (!url.startsWith(SITE)) return null;
   const path = decodeURIComponent(new URL(url).pathname.slice(new URL(SITE).pathname.length));
   if (path === "" || path.endsWith("/")) return join(DIST_DIR, path, "index.html");
   return join(DIST_DIR, path);
@@ -92,8 +91,9 @@ for (const id of ids) {
 
 if (problems.length > 0) {
   console.error(`check-llms found ${problems.length} problem(s):\n${problems.join("\n")}`);
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  console.log(
+    `check-llms: ${ids.length} pages, each with its Markdown copy in llms.txt and llms-full.txt`,
+  );
 }
-console.log(
-  `check-llms: ${ids.length} pages, each with its Markdown copy in llms.txt and llms-full.txt`,
-);
