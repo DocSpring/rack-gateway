@@ -356,14 +356,10 @@ export function Layout() {
             </div>
           )}
           <div className="mb-5 text-muted-foreground text-xs">
-            <div className="inline-flex items-center">
-              <span>
-                Version:{' '}
-                <span data-screenshot-mask>
-                  v{__APP_VERSION__} ({__COMMIT_HASH__})
-                </span>
-              </span>
-            </div>
+            Version:{' '}
+            <span data-screenshot-mask>
+              v{__APP_VERSION__} ({__COMMIT_HASH__})
+            </span>
           </div>
           <Button className="w-full" onClick={logout} size="sm" variant="outline">
             <LogOut className="mr-2 h-4 w-4" />
