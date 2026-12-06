@@ -39,7 +39,7 @@ export function TablePane({
       )}
       <CardContent>
         {errorMessage ? (
-          <div className="mb-4 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-destructive text-sm">
+          <div className="border-destructive/50 bg-destructive/10 text-destructive mb-4 rounded-md border p-3 text-sm">
             {errorMessage}
           </div>
         ) : null}
@@ -47,12 +47,12 @@ export function TablePane({
           if (loading) {
             return (
               <div className="flex h-64 items-center justify-center">
-                <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
+                <RefreshCw className="text-muted-foreground h-8 w-8 animate-spin" />
               </div>
             )
           }
           if (empty) {
-            return <div className="py-8 text-center text-muted-foreground">{emptyMessage}</div>
+            return <div className="text-muted-foreground py-8 text-center">{emptyMessage}</div>
           }
           return children
         })()}

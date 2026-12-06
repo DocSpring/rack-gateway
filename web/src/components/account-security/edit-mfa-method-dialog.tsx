@@ -61,7 +61,7 @@ export function EditMfaMethodDialog({
               />
             </div>
             {methodType === 'webauthn' && (
-              <div className="rounded-md border border-border p-4">
+              <div className="border-border rounded-md border p-4">
                 <label className="flex items-start gap-3">
                   <input
                     checked={cliCapable}
@@ -71,7 +71,7 @@ export function EditMfaMethodDialog({
                     type="checkbox"
                   />
                   <div className="grid gap-1.5 leading-none">
-                    <span className="font-medium text-sm">CLI Compatible</span>
+                    <span className="text-sm font-medium">CLI Compatible</span>
                     <p className="text-muted-foreground text-sm">
                       Enable this for hardware security keys (YubiKey, etc). Disable for
                       browser-only authenticators like 1Password.

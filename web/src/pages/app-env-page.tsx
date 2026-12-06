@@ -11,7 +11,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { toast } from '@/components/ui/use-toast'
 import { useAuth } from '@/contexts/auth-context'
 import { useMutation } from '@/hooks/use-mutation'
-import { type EnvValuesMap, fetchAppEnv, fetchAppEnvValue, updateAppEnv } from '@/lib/api'
+import type { EnvValuesMap } from '@/lib/api'
+import { fetchAppEnv, fetchAppEnvValue, updateAppEnv } from '@/lib/api'
 import { QUERY_KEYS } from '@/lib/query-keys'
 
 const MASKED_SECRET = '********************'
@@ -422,19 +423,19 @@ export function AppEnvPage() {
           {(() => {
             if (isLoading) {
               return (
-                <div className="flex h-full items-center justify-center p-6 text-muted-foreground">
+                <div className="text-muted-foreground flex h-full items-center justify-center p-6">
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading environment…
                 </div>
               )
             }
 
             if (envError) {
-              return <div className="p-6 text-destructive">{envError.message}</div>
+              return <div className="text-destructive p-6">{envError.message}</div>
             }
 
             if (rows.length === 0) {
               return (
-                <div className="p-6 text-muted-foreground">No environment variables found.</div>
+                <div className="text-muted-foreground p-6">No environment variables found.</div>
               )
             }
 
@@ -457,7 +458,7 @@ export function AppEnvPage() {
             )
           })()}
         </CardContent>
-        <CardFooter className="sticky bottom-0 flex flex-col gap-2 border-t bg-card/95 p-4 backdrop-blur">
+        <CardFooter className="bg-card/95 sticky bottom-0 flex flex-col gap-2 border-t p-4 backdrop-blur">
           {lastReleaseId && (
             <div className="text-muted-foreground text-sm">
               Last update created release {lastReleaseId}. Releases are promoted on the next deploy.

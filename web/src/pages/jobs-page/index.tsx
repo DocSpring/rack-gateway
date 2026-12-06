@@ -114,13 +114,13 @@ function JobsPageInner() {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="font-bold text-3xl">Background Jobs</h1>
-        <p className="mt-2 text-muted-foreground">View and monitor background job processing</p>
+        <h1 className="text-3xl font-bold">Background Jobs</h1>
+        <p className="text-muted-foreground mt-2">View and monitor background job processing</p>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
         <select
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="border-input bg-background rounded-md border px-3 py-2 text-sm"
           onChange={(e) => {
             setStateFilter(e.target.value)
             setCursors([])
@@ -138,7 +138,7 @@ function JobsPageInner() {
         </select>
 
         <select
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="border-input bg-background rounded-md border px-3 py-2 text-sm"
           onChange={(e) => {
             setQueueFilter(e.target.value)
             setCursors([])
@@ -153,7 +153,7 @@ function JobsPageInner() {
         </select>
 
         <select
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="border-input bg-background rounded-md border px-3 py-2 text-sm"
           onChange={(e) => {
             setKindFilter(e.target.value)
             setCursors([])
@@ -230,7 +230,7 @@ function JobsPageInner() {
                 <TableCell className="text-sm">{formatDate(job.created_at)}</TableCell>
                 <TableCell className="text-sm">{formatDate(job.scheduled_at)}</TableCell>
                 <TableCell
-                  className="max-w-xs truncate text-muted-foreground text-sm"
+                  className="text-muted-foreground max-w-xs truncate text-sm"
                   title={job.last_error || ''}
                 >
                   {job.last_error || '-'}
@@ -382,7 +382,7 @@ function JobDetailDialog({ job, onClose }: JobDetailDialogProps) {
             {job.last_error && (
               <div>
                 <span className="text-muted-foreground">Last Error:</span>
-                <pre className="wrap-break-word mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-2 text-xs">
+                <pre className="bg-muted mt-2 max-h-64 overflow-auto rounded p-2 text-xs wrap-break-word whitespace-pre-wrap">
                   {job.last_error}
                 </pre>
               </div>
@@ -390,7 +390,7 @@ function JobDetailDialog({ job, onClose }: JobDetailDialogProps) {
             {job.errors && job.errors.length > 0 && (
               <div>
                 <span className="text-muted-foreground">Errors:</span>
-                <pre className="wrap-break-word mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-2 text-xs">
+                <pre className="bg-muted mt-2 max-h-64 overflow-auto rounded p-2 text-xs wrap-break-word whitespace-pre-wrap">
                   {JSON.stringify(job.errors, null, 2)}
                 </pre>
               </div>
@@ -398,7 +398,7 @@ function JobDetailDialog({ job, onClose }: JobDetailDialogProps) {
             {job.args && (
               <div>
                 <span className="text-muted-foreground">Arguments:</span>
-                <pre className="wrap-break-word mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-2 text-xs">
+                <pre className="bg-muted mt-2 max-h-64 overflow-auto rounded p-2 text-xs wrap-break-word whitespace-pre-wrap">
                   {typeof job.args === 'string' ? job.args : JSON.stringify(job.args, null, 2)}
                 </pre>
               </div>

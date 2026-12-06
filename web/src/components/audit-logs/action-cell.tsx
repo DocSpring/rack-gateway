@@ -22,7 +22,7 @@ export function renderActionCell(log: AuditLogRecord): ReactElement {
       <div className="flex flex-col">
         <div className="flex items-center gap-2">
           <Badge
-            className="w-fit border border-border bg-muted font-mono text-muted-foreground"
+            className="border-border bg-muted text-muted-foreground w-fit border font-mono"
             variant="outline"
           >
             {log.action}
@@ -31,7 +31,7 @@ export function renderActionCell(log: AuditLogRecord): ReactElement {
         </div>
         {command && (
           <code
-            className="mt-1 w-fit whitespace-nowrap rounded border border-border bg-secondary px-1 py-0.5 font-mono text-blue-600 shadow-sm dark:text-blue-300"
+            className="border-border bg-secondary mt-1 w-fit rounded border px-1 py-0.5 font-mono whitespace-nowrap text-blue-600 shadow-sm dark:text-blue-300"
             title={command}
           >
             {truncated}
@@ -44,7 +44,7 @@ export function renderActionCell(log: AuditLogRecord): ReactElement {
   return (
     <div className="flex items-center gap-2">
       <Badge
-        className="border border-border bg-muted font-mono text-muted-foreground"
+        className="border-border bg-muted text-muted-foreground border font-mono"
         variant="outline"
       >
         {log.action ?? '-'}

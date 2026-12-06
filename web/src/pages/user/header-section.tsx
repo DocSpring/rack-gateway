@@ -135,7 +135,7 @@ export function UserHeaderSection({
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div>
-        <h1 className="font-semibold text-3xl">
+        <h1 className="text-3xl font-semibold">
           {userLoading ? 'Loading…' : user?.name || decodedEmail}
         </h1>
         <p className="text-muted-foreground" data-testid="user-email">

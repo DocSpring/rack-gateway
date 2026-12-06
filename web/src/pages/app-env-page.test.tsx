@@ -64,7 +64,7 @@ describe('AppEnvPage', () => {
     await waitFor(() => expect(mockFetchAppEnv).toHaveBeenCalledWith('myapp'))
 
     const addButton = await screen.findByRole('button', {
-      name: /Add Variable/i,
+      name: /Add Variable/iu,
     })
     expect(addButton).toBeDisabled()
 
@@ -92,7 +92,7 @@ describe('AppEnvPage', () => {
     const valueInput = await screen.findByDisplayValue('bar')
     fireEvent.change(valueInput, { target: { value: 'baz' } })
 
-    const saveButton = screen.getByRole('button', { name: /Save Changes/i })
+    const saveButton = screen.getByRole('button', { name: /Save Changes/iu })
     fireEvent.click(saveButton)
 
     await waitFor(() => expect(mockUpdateAppEnv).toHaveBeenCalledWith('myapp', { FOO: 'baz' }, []))
@@ -109,7 +109,7 @@ describe('AppEnvPage', () => {
     const deleteButtons = await screen.findAllByLabelText('Delete env var')
     fireEvent.click(deleteButtons[0])
 
-    const saveButton = screen.getByRole('button', { name: /Save Changes/i })
+    const saveButton = screen.getByRole('button', { name: /Save Changes/iu })
     fireEvent.click(saveButton)
 
     await waitFor(() => expect(mockUpdateAppEnv).toHaveBeenCalledWith('myapp', {}, ['FOO']))
@@ -127,7 +127,7 @@ describe('AppEnvPage', () => {
     expect((initialValueInputs[1] as HTMLInputElement).type).toBe('password')
 
     const revealButtons = await screen.findAllByRole('button', {
-      name: /Reveal secret/i,
+      name: /Reveal secret/iu,
     })
     fireEvent.click(revealButtons[0])
 
@@ -141,14 +141,14 @@ describe('AppEnvPage', () => {
       expect((revealedInputs[1] as HTMLInputElement).type).toBe('text')
     })
 
-    const hideButton = screen.getByRole('button', { name: /Hide secret/i })
+    const hideButton = screen.getByRole('button', { name: /Hide secret/iu })
     fireEvent.click(hideButton)
 
     await waitFor(() => {
       const hiddenInputs = screen.getAllByLabelText('Environment value')
       expect((hiddenInputs[1] as HTMLInputElement).type).toBe('password')
     })
-    const showButton = screen.getByRole('button', { name: /Reveal secret/i })
+    const showButton = screen.getByRole('button', { name: /Reveal secret/iu })
     expect(showButton).toBeEnabled()
   })
 
@@ -163,7 +163,7 @@ describe('AppEnvPage', () => {
     await waitFor(() => expect(mockFetchAppEnv).toHaveBeenCalled())
 
     const addButton = await screen.findByRole('button', {
-      name: /Add Variable/i,
+      name: /Add Variable/iu,
     })
     fireEvent.click(addButton)
 
@@ -173,7 +173,7 @@ describe('AppEnvPage', () => {
     const valueInputs = screen.getAllByLabelText('Environment value')
     fireEvent.change(valueInputs[0], { target: { value: MASK } })
 
-    const saveButton = screen.getByRole('button', { name: /Save Changes/i })
+    const saveButton = screen.getByRole('button', { name: /Save Changes/iu })
     fireEvent.click(saveButton)
 
     await waitFor(() =>
@@ -192,7 +192,7 @@ describe('AppEnvPage', () => {
     const fooInput = await screen.findByDisplayValue('bar')
     fireEvent.change(fooInput, { target: { value: 'baz' } })
 
-    const cancelButton = screen.getByRole('button', { name: /Cancel/i })
+    const cancelButton = screen.getByRole('button', { name: /Cancel/iu })
     fireEvent.click(cancelButton)
 
     await waitFor(() => expect(mockFetchAppEnv).toHaveBeenCalledTimes(2))
@@ -214,7 +214,7 @@ describe('AppEnvPage', () => {
     const fooInput = await screen.findByDisplayValue('bar')
     fireEvent.change(fooInput, { target: { value: 'baz' } })
 
-    const saveButton = screen.getByRole('button', { name: /Save Changes/i })
+    const saveButton = screen.getByRole('button', { name: /Save Changes/iu })
     fireEvent.click(saveButton)
 
     await waitFor(() => expect(mockUpdateAppEnv).toHaveBeenCalled())
@@ -240,7 +240,7 @@ describe('AppEnvPage', () => {
 
     expect(screen.getByDisplayValue('edited')).toBeInTheDocument()
     expect(screen.queryByDisplayValue('SECRET_KEY')).toBeNull()
-    expect(screen.getByRole('button', { name: /Save Changes/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Save Changes/iu })).toBeEnabled()
   })
 
   it('saves a variable named __proto__', async () => {
@@ -250,12 +250,12 @@ describe('AppEnvPage', () => {
     renderWithClient(<AppEnvPage />)
     await screen.findByDisplayValue('bar')
 
-    fireEvent.click(screen.getByRole('button', { name: /Add Variable/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Add Variable/iu }))
     const newKey = screen.getAllByPlaceholderText('KEY').at(-1) as HTMLElement
     fireEvent.change(newKey, { target: { value: '__proto__' } })
     const newValue = screen.getAllByPlaceholderText('value').at(-1) as HTMLElement
     fireEvent.change(newValue, { target: { value: 'x' } })
-    fireEvent.click(screen.getByRole('button', { name: /Save Changes/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Save Changes/iu }))
 
     await waitFor(() => expect(mockUpdateAppEnv).toHaveBeenCalled())
     const [, set, remove] = mockUpdateAppEnv.mock.calls[0]

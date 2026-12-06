@@ -5,12 +5,13 @@ import { useAuth } from '../contexts/auth-context'
 import { redirectToMfaChallenge } from '../lib/mfa-challenge-redirect'
 import { cn } from '../lib/utils'
 import { CliSetupDialog } from './cli-setup-dialog'
-import { buildNavigationItems, type NavigationItem } from './navigation-items'
+import type { NavigationItem } from './navigation-items'
+import { buildNavigationItems } from './navigation-items'
 import { ThemeToggle } from './theme-toggle'
 import { Button } from './ui/button'
 import { Separator } from './ui/separator'
 
-const USER_AUDIT_RE = /\/users\/[^/]+\/audit-logs/
+const USER_AUDIT_RE = /\/users\/[^/]+\/audit-logs/u
 
 function isNavigationItemActive(item: NavigationItem, pathname: string): boolean {
   if (!item.href) {
@@ -146,20 +147,20 @@ function UserSection({
     <div className="mb-3 flex items-center justify-between gap-2">
       {currentUserHref ? (
         <Link
-          className="group block min-w-0 flex-1 rounded-md py-0.5 transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group hover:bg-accent/10 focus-visible:ring-ring focus-visible:ring-offset-background block min-w-0 flex-1 rounded-md py-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           to={currentUserHref}
         >
-          <p className="truncate font-medium text-sm group-hover:underline">
+          <p className="truncate text-sm font-medium group-hover:underline">
             {user?.name || 'User'}
           </p>
-          <p className="truncate text-muted-foreground text-xs group-hover:underline">
+          <p className="text-muted-foreground truncate text-xs group-hover:underline">
             {user?.email}
           </p>
         </Link>
       ) : (
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-sm">{user?.name || 'User'}</p>
-          <p className="truncate text-muted-foreground text-xs">{user?.email}</p>
+          <p className="truncate text-sm font-medium">{user?.name || 'User'}</p>
+          <p className="text-muted-foreground truncate text-xs">{user?.email}</p>
         </div>
       )}
       <ThemeToggle />
@@ -173,10 +174,10 @@ function RackLabel({ rack }: { rack: NonNullable<AuthUser>['rack'] }) {
     return null
   }
   return (
-    <div className="group relative mb-1 w-fit text-muted-foreground text-xs">
+    <div className="group text-muted-foreground relative mb-1 w-fit text-xs">
       Rack: {rack.alias || rack.name || 'Unknown'}
       <div
-        className="pointer-events-none absolute top-full left-0 z-50 mt-1 hidden w-max max-w-[260px] rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground shadow-md group-hover:block"
+        className="border-border bg-popover text-popover-foreground pointer-events-none absolute top-full left-0 z-50 mt-1 hidden w-max max-w-[260px] rounded-md border px-2 py-1 text-[11px] shadow-md group-hover:block"
         role="tooltip"
       >
         {rack.host || 'Unknown host'}
@@ -195,11 +196,11 @@ function SidebarFooter({
   user: AuthUser
 }) {
   return (
-    <div className="relative shrink-0 bg-card px-5 pt-3 pb-4">
-      <div className="pointer-events-none absolute -top-[43px] left-0 h-[42px] w-full bg-gradient-to-t from-card via-card/5 to-transparent" />
+    <div className="bg-card relative shrink-0 px-5 pt-3 pb-4">
+      <div className="from-card via-card/5 pointer-events-none absolute -top-[43px] left-0 h-[42px] w-full bg-gradient-to-t to-transparent" />
       <UserSection currentUserHref={currentUserHref} user={user} />
       <RackLabel rack={user?.rack} />
-      <div className="mb-5 text-muted-foreground text-xs">
+      <div className="text-muted-foreground mb-5 text-xs">
         Version:{' '}
         <span data-screenshot-mask>
           v{__APP_VERSION__} ({__COMMIT_HASH__})
@@ -225,7 +226,7 @@ function NavigationItemComponent({
   const Icon = item.icon
   const isActive = isNavigationItemActive(item, pathname)
   const itemClassName = cn(
-    'flex items-center rounded-md px-3 py-2 font-medium text-sm transition-colors',
+    'flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
     isActive
       ? 'bg-accent text-foreground'
       : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
@@ -339,7 +340,7 @@ export function Layout() {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="bg-background flex h-screen w-full overflow-hidden">
       {menuOpen ? (
         <button
           aria-label="Close menu"
@@ -352,7 +353,7 @@ export function Layout() {
       {/* Sidebar: always shown from md up; below that, a drawer (invisible while closed, so it's out of the tab order) */}
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-card transition-transform md:static md:translate-x-0',
+          'bg-card fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r transition-transform md:static md:translate-x-0',
           menuOpen ? 'translate-x-0' : '-translate-x-full max-md:invisible'
         )}
         id="app-sidebar"
@@ -367,7 +368,7 @@ export function Layout() {
             src="/app/logo.svg"
             width={32}
           />
-          <h1 className="font-semibold text-xl">Rack Gateway</h1>
+          <h1 className="text-xl font-semibold">Rack Gateway</h1>
         </div>
 
         <Separator className="shrink-0" />
@@ -391,7 +392,7 @@ export function Layout() {
 
       {/* Main content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-3 md:hidden">
+        <header className="bg-card flex h-14 shrink-0 items-center gap-3 border-b px-3 md:hidden">
           <Button
             aria-controls="app-sidebar"
             aria-expanded={menuOpen}
@@ -408,7 +409,7 @@ export function Layout() {
         <div className="flex-1 overflow-y-auto">
           {needsMfaEnrollment ? (
             <div className="bg-destructive text-destructive-foreground">
-              <div className="px-6 py-3 font-semibold text-sm">
+              <div className="px-6 py-3 text-sm font-semibold">
                 Multi-factor authentication is required before you can access the rest of the app.
                 Visit <span className="underline">Account Security</span> to finish setup.
               </div>

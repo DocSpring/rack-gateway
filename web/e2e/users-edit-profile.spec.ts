@@ -3,10 +3,10 @@ import { WebRoute } from '@/lib/routes'
 import { expect, test } from './fixtures'
 import { clearStepUpSessions, login, satisfyMFAStepUpModal } from './helpers'
 
-const headingLocator = { name: /Users/i }
+const headingLocator = { name: /Users/iu }
 
 const multiFactorDialog = (page: Page) =>
-  page.getByRole('dialog', { name: /Multi-Factor Authentication Required/i })
+  page.getByRole('dialog', { name: /Multi-Factor Authentication Required/iu })
 
 const usersRow = (page: Page, email: string) => page.locator('tr', { hasText: email })
 
@@ -16,11 +16,11 @@ async function gotoUsersPage(page: Page) {
 }
 
 async function createUser(page: Page, email: string, name: string) {
-  await page.getByRole('button', { name: /Add User/i }).click()
+  await page.getByRole('button', { name: /Add User/iu }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Email').fill(email)
   await dialog.getByLabel('Name').fill(name)
-  await dialog.getByRole('button', { name: /Add User/i }).click()
+  await dialog.getByRole('button', { name: /Add User/iu }).click()
 
   await satisfyMFAStepUpModal(page)
 
@@ -32,9 +32,9 @@ async function createUser(page: Page, email: string, name: string) {
 async function openEditDialog(page: Page, email: string) {
   const row = usersRow(page, email)
   await expect(row).toBeVisible()
-  await row.getByRole('button', { name: /Actions for/i }).click()
+  await row.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByRole('menuitem', { name: 'Edit User' }).click()
-  const dialog = page.getByRole('dialog').filter({ hasText: /Save Changes/i })
+  const dialog = page.getByRole('dialog').filter({ hasText: /Save Changes/iu })
   await expect(dialog).toBeVisible()
   return dialog
 }
@@ -42,7 +42,7 @@ async function openEditDialog(page: Page, email: string) {
 async function deleteUser(page: Page, email: string) {
   const row = usersRow(page, email)
   await expect(row).toBeVisible()
-  await row.getByRole('button', { name: /Actions for/i }).click()
+  await row.getByRole('button', { name: /Actions for/iu }).click()
   await page.getByRole('menuitem', { name: 'Delete User' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
@@ -61,7 +61,7 @@ async function deleteUser(page: Page, email: string) {
       response.status() === 200
   )
 
-  dialog.getByRole('button', { name: /Delete User/i }).click()
+  dialog.getByRole('button', { name: /Delete User/iu }).click()
   await satisfyMFAStepUpModal(page)
 
   await Promise.all([waitForDelete, waitForUsersReload])
@@ -95,7 +95,7 @@ test.describe('User editing MFA behavior', () => {
         response.url().includes(`/api/v1/users/${encodeURIComponent(email1)}`) &&
         response.status() === 200
     )
-    await dialog.getByRole('button', { name: /Save Changes/i }).click()
+    await dialog.getByRole('button', { name: /Save Changes/iu }).click()
 
     await satisfyMFAStepUpModal(page)
     await waitForUpdate
@@ -130,7 +130,7 @@ test.describe('User editing MFA behavior', () => {
         response.url().includes(`/api/v1/users/${encodeURIComponent(email)}/name`) &&
         response.status() === 200
     )
-    await dialog.getByRole('button', { name: /Save Changes/i }).click()
+    await dialog.getByRole('button', { name: /Save Changes/iu }).click()
     await satisfyMFAStepUpModal(page)
     await firstUpdate
 
@@ -146,7 +146,7 @@ test.describe('User editing MFA behavior', () => {
         response.url().includes(`/api/v1/users/${encodeURIComponent(email)}/name`) &&
         response.status() === 200
     )
-    await dialog.getByRole('button', { name: /Save Changes/i }).click()
+    await dialog.getByRole('button', { name: /Save Changes/iu }).click()
     await expect(multiFactorDialog(page)).toBeHidden({ timeout: 2000 })
     await secondUpdate
 
@@ -178,7 +178,7 @@ test.describe('User editing MFA behavior', () => {
         response.url().includes(`/api/v1/users/${encodeURIComponent(email)}`) &&
         response.status() === 200
     )
-    await dialog.getByRole('button', { name: /Save Changes/i }).click()
+    await dialog.getByRole('button', { name: /Save Changes/iu }).click()
     await satisfyMFAStepUpModal(page)
     await waitForUpdate
 

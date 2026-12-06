@@ -8,7 +8,7 @@ export function LabelBadge({ label }: { label: string }) {
   const shortText = needsTruncate ? `${label.slice(0, MAX_RESOURCE_LABEL_LENGTH - 3)}...` : label
   const content = (
     <Badge
-      className="border border-border bg-muted font-mono text-muted-foreground"
+      className="border-border bg-muted text-muted-foreground border font-mono"
       variant="outline"
     >
       {shortText || '-'}

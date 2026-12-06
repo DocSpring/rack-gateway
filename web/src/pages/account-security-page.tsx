@@ -71,7 +71,7 @@ export function AccountSecurityPage() {
   return (
     <div className="space-y-8 p-8">
       <div className="space-y-2">
-        <h1 className="font-bold text-3xl">Account Security</h1>
+        <h1 className="text-3xl font-bold">Account Security</h1>
         <p className="text-muted-foreground">
           Manage multi-factor authentication and trusted devices.
         </p>

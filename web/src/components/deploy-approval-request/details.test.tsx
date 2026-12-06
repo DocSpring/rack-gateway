@@ -23,13 +23,13 @@ function renderButtons(requestStatus: string, wasApproved: boolean) {
 describe('ActionButtons', () => {
   it('offers to extend a lapsed approval', () => {
     renderButtons('expired', true)
-    expect(screen.getByRole('button', { name: /extend/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /extend/iu })).toBeInTheDocument()
   })
 
   // A request that expired while pending was never approved, and the API refuses to extend it.
   it('does not offer to extend a request that expired while pending', () => {
     renderButtons('expired', false)
-    expect(screen.queryByRole('button', { name: /extend/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /extend/iu })).not.toBeInTheDocument()
   })
 })
 

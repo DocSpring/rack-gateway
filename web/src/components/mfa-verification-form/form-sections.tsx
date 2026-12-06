@@ -7,8 +7,8 @@ import { isValidBackupCode, normalizeBackupCode } from './backup-code'
 import { CodeEntryForm } from './code-entry-form'
 import { isValidYubiKeyOTP, normalizeYubiKeyOTP } from './yubikey-otp'
 
-const DIGITS_ONLY_REGEX = /^\d+$/
-const SIX_DIGITS_REGEX = /^\d{6}$/
+const DIGITS_ONLY_REGEX = /^\d+$/u
+const SIX_DIGITS_REGEX = /^\d{6}$/u
 
 export type FormView = 'loading' | 'totp' | 'webauthn' | 'backup' | 'yubikey'
 
@@ -126,7 +126,7 @@ function renderLoadingState(props: Pick<RenderProps, 'showTrustDevice'>) {
       </div>
       {props.showTrustDevice && (
         <div className="flex justify-center">
-          <label className="invisible flex items-center gap-2 text-muted-foreground text-sm">
+          <label className="text-muted-foreground invisible flex items-center gap-2 text-sm">
             <input disabled type="checkbox" />
             {trustLabel('device')}
           </label>

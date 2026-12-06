@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import {
   Blocks,
   Boxes,
@@ -8,7 +9,6 @@ import {
   ListChecks,
   Lock,
   Logs,
-  type LucideIcon,
   Puzzle,
   Server,
   ServerCog,

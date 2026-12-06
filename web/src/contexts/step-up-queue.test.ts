@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  createCancelledError,
-  retryQueuedRequests,
-  StepUpQueue,
-  type StepUpRequest,
-} from './step-up-queue'
+import type { StepUpRequest } from './step-up-queue'
+import { createCancelledError, retryQueuedRequests, StepUpQueue } from './step-up-queue'
 
 const MFA_ERROR = new Error('mfa required')
 const isMFAError = (error: unknown) => error === MFA_ERROR

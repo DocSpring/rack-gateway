@@ -2,7 +2,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 
 import type { AuditLogRecord } from '@/components/audit-logs-pane'
-import { type AuditLogsResponse, api } from '@/lib/api'
+import type { AuditLogsResponse } from '@/lib/api'
+import { api } from '@/lib/api'
 import { apiPath } from '@/lib/api-path'
 import { DEFAULT_PER_PAGE } from '@/lib/constants'
 

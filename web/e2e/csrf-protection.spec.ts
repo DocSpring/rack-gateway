@@ -54,10 +54,10 @@ test.describe('CSRF Protection for Proxy Routes', () => {
 
     // Navigate to API tokens page
     await page.goto(WebRoute('api-tokens'))
-    await expect(page.getByRole('heading', { name: /API Tokens/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /API Tokens/iu })).toBeVisible()
 
     const tokenName = `Playwright CLI Token ${Date.now()}`
-    await page.getByRole('button', { name: /Create Token/i }).click()
+    await page.getByRole('button', { name: /Create Token/iu }).click()
     const createDialog = page
       .getByRole('dialog', { name: 'Create API Token' })
       .filter({ has: page.getByRole('heading', { name: 'Create API Token' }) })
@@ -68,27 +68,29 @@ test.describe('CSRF Protection for Proxy Routes', () => {
     await createDialog.getByRole('button', { name: 'CI/CD' }).click()
 
     // Submit the form
-    const stepUpDialog = page.getByRole('dialog', { name: /Multi-Factor Authentication Required/i })
+    const stepUpDialog = page.getByRole('dialog', {
+      name: /Multi-Factor Authentication Required/iu,
+    })
     const stepUpAlreadyVisible = await stepUpDialog.isVisible({ timeout: 1000 }).catch(() => false)
     if (!stepUpAlreadyVisible) {
-      await createDialog.getByRole('button', { name: /^Create Token$/ }).click()
+      await createDialog.getByRole('button', { name: /^Create Token$/u }).click()
     }
 
     // Step-up modal WILL appear because this is a sensitive operation
     await satisfyMFAStepUpModal(page, { require: true })
 
     // Token should be created successfully
-    await expect(page.getByText(/API token created successfully/i)).toBeVisible()
+    await expect(page.getByText(/API token created successfully/iu)).toBeVisible()
 
     // Extract the token from the success dialog - it's in a font-mono div
-    const tokenDisplay = createDialog.locator('.font-mono').filter({ hasText: /^rgw_/ }).first()
+    const tokenDisplay = createDialog.locator('.font-mono').filter({ hasText: /^rgw_/u }).first()
     await expect(tokenDisplay).toBeVisible()
     const apiToken = await tokenDisplay.textContent()
     expect(apiToken).toBeTruthy()
-    expect(apiToken).toMatch(/^rgw_/)
+    expect(apiToken).toMatch(/^rgw_/u)
 
     // Close the success dialog
-    await createDialog.getByRole('button', { name: /Done/i }).click()
+    await createDialog.getByRole('button', { name: /Done/iu }).click()
 
     // Now test that the CLI can use this token to access proxy routes
     const cliContext = await request.newContext({
@@ -121,11 +123,11 @@ test.describe('CSRF Protection for Proxy Routes', () => {
     // Clean up the token
     const row = page.locator('tr', { hasText: tokenName })
     await expect(row).toBeVisible()
-    await row.getByRole('button', { name: /Actions for/i }).click()
+    await row.getByRole('button', { name: /Actions for/iu }).click()
     await page.getByText('Delete Token').click()
     const confirmDialog = page.getByRole('dialog')
     await confirmDialog.getByLabel('Confirmation').fill('DELETE')
-    await confirmDialog.getByRole('button', { name: /Delete Token/i }).click()
+    await confirmDialog.getByRole('button', { name: /Delete Token/iu }).click()
     await satisfyMFAStepUpModal(page)
     await expect(row).toHaveCount(0)
   })

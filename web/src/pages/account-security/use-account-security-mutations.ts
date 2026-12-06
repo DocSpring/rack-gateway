@@ -1,13 +1,9 @@
-import {
-  DEFAULT_WEBAUTHN_LABEL,
-  type EnrollmentState,
-  getDefaultLabelForType,
-  type MFAMethodType,
-} from '@/components/account-security/types'
+import type { EnrollmentState, MFAMethodType } from '@/components/account-security/types'
+import { DEFAULT_WEBAUTHN_LABEL, getDefaultLabelForType } from '@/components/account-security/types'
 import { toast } from '@/components/ui/use-toast'
 import { useMutation } from '@/hooks/use-mutation'
+import type { BackupCodesResponse } from '@/lib/api'
 import {
-  type BackupCodesResponse,
   confirmTOTPEnrollment,
   confirmWebAuthnEnrollment,
   deleteMFAMethod,

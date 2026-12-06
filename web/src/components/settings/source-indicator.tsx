@@ -24,7 +24,7 @@ export function SourceIndicator({ setting }: { setting: SettingsSetting | undefi
     if (setting.env_var) {
       navigator.clipboard.writeText(setting.env_var)
       // Replace underscores with zero-width space + underscore to allow wrapping
-      const wrappableEnvVar = setting.env_var.replace(/_/g, '\u200B_')
+      const wrappableEnvVar = setting.env_var.replace(/_/gu, '\u200B_')
       toast.success(`Copied ${wrappableEnvVar} to clipboard`)
     }
   }
@@ -55,7 +55,7 @@ export function SourceIndicator({ setting }: { setting: SettingsSetting | undefi
         <Tooltip>
           <TooltipTrigger asChild>
             <button
-              className="inline-flex items-center gap-1 text-muted-foreground text-xs hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
               onClick={handleCopyEnvVar}
               type="button"
             >

@@ -9,14 +9,11 @@ import {
 } from '@/lib/webauthn-utils'
 import { describeMFAView } from './mfa-verification-form/description'
 import { determineInitialMFAMethod } from './mfa-verification-form/determine-initial-method'
-import {
-  type FormView,
-  type RenderProps,
-  renderFormContent,
-} from './mfa-verification-form/form-sections'
+import type { FormView, RenderProps } from './mfa-verification-form/form-sections'
+import { renderFormContent } from './mfa-verification-form/form-sections'
 import type { MFAMethod, MFAVerificationFormProps } from './mfa-verification-form/types'
 
-const DIGITS_ONLY_REGEX = /^\d+$/
+const DIGITS_ONLY_REGEX = /^\d+$/u
 
 function resolveFormView(
   isLoading: boolean,
@@ -309,12 +306,12 @@ export function MFAVerificationForm({
   return (
     <div className="space-y-6">
       <p
-        className={`text-center text-muted-foreground text-sm ${isMFAStatusLoading ? 'invisible' : ''}`}
+        className={`text-muted-foreground text-center text-sm ${isMFAStatusLoading ? 'invisible' : ''}`}
       >
         {describeMFAView(view, mode)}
       </p>
       {showError && error && (
-        <p className="text-center text-destructive text-sm" role="alert">
+        <p className="text-destructive text-center text-sm" role="alert">
           {error}
         </p>
       )}

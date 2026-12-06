@@ -28,7 +28,7 @@ const parseLevel = (raw: string | undefined, fallback: Level): Level => {
   }
 };
 
-const TOPIC_SPLIT_REGEX = /[;,]/;
+const TOPIC_SPLIT_REGEX = /[;,]/u;
 
 const parseTopics = (
   raw: string | undefined

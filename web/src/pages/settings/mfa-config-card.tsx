@@ -153,7 +153,7 @@ export function MfaConfigCard({ settings, disabled }: MfaConfigCardProps) {
             onChange={(event) => setRequireMfa(event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">Require MFA for all users</span>
+          <span className="text-sm font-medium">Require MFA for all users</span>
           <SourceIndicator setting={settings?.mfa_require_all_users} />
         </label>
 
@@ -179,7 +179,7 @@ export function MfaConfigCard({ settings, disabled }: MfaConfigCardProps) {
               />
               <SourceIndicator setting={settings?.mfa_trusted_device_ttl_days} />
             </div>
-            <p className="mt-1 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-1 text-xs">
               How long a trusted device remains valid before requiring MFA again
             </p>
           </div>
@@ -205,7 +205,7 @@ export function MfaConfigCard({ settings, disabled }: MfaConfigCardProps) {
               />
               <SourceIndicator setting={settings?.mfa_step_up_window_minutes} />
             </div>
-            <p className="mt-1 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-1 text-xs">
               Duration of MFA step-up authentication window for sensitive operations
             </p>
           </div>

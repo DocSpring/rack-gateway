@@ -89,15 +89,15 @@ describe('SettingsPage', () => {
       renderSettingsPage()
 
       await waitFor(() => {
-        expect(screen.getByLabelText(/require mfa for all users/i)).not.toBeChecked()
+        expect(screen.getByLabelText(/require mfa for all users/iu)).not.toBeChecked()
       })
 
-      expect(screen.getByLabelText(/trusted device ttl/i)).toHaveValue(60)
-      expect(screen.getByLabelText(/step-up window/i)).toHaveValue(15)
-      expect(screen.getByLabelText(/allow destructive actions/i)).toBeChecked()
+      expect(screen.getByLabelText(/trusted device ttl/iu)).toHaveValue(60)
+      expect(screen.getByLabelText(/step-up window/iu)).toHaveValue(15)
+      expect(screen.getByLabelText(/allow destructive actions/iu)).toBeChecked()
 
       // Should show Clear buttons since all settings are from DB
-      const clearButtons = screen.getAllByRole('button', { name: /clear/i })
+      const clearButtons = screen.getAllByRole('button', { name: /clear/iu })
       expect(clearButtons.length).toBeGreaterThan(0)
     })
 
@@ -129,11 +129,11 @@ describe('SettingsPage', () => {
       renderSettingsPage()
 
       await waitFor(() => {
-        expect(screen.getByText(/from env/i)).toBeInTheDocument()
+        expect(screen.getByText(/from env/iu)).toBeInTheDocument()
       })
 
       // Should show "default" for default values
-      const defaults = screen.getAllByText(/\(default\)/i)
+      const defaults = screen.getAllByText(/\(default\)/iu)
       expect(defaults).toHaveLength(3) // trusted device TTL, step-up window, and allow destructive
     })
 
@@ -164,15 +164,15 @@ describe('SettingsPage', () => {
       renderSettingsPage()
 
       await waitFor(() => {
-        expect(screen.getByLabelText(/require mfa for all users/i)).toBeChecked() // default is true
+        expect(screen.getByLabelText(/require mfa for all users/iu)).toBeChecked() // default is true
       })
 
-      expect(screen.getByLabelText(/trusted device ttl/i)).toHaveValue(30) // default
-      expect(screen.getByLabelText(/step-up window/i)).toHaveValue(10) // default
-      expect(screen.getByLabelText(/allow destructive actions/i)).not.toBeChecked() // default is false
+      expect(screen.getByLabelText(/trusted device ttl/iu)).toHaveValue(30) // default
+      expect(screen.getByLabelText(/step-up window/iu)).toHaveValue(10) // default
+      expect(screen.getByLabelText(/allow destructive actions/iu)).not.toBeChecked() // default is false
 
       // Should NOT show Clear buttons since nothing is in DB
-      const clearButtons = screen.queryAllByRole('button', { name: /clear/i })
+      const clearButtons = screen.queryAllByRole('button', { name: /clear/iu })
       expect(clearButtons).toHaveLength(0)
     })
   })
@@ -208,21 +208,21 @@ describe('SettingsPage', () => {
 
       // Wait for data to load by checking the value is set correctly
       await waitFor(() => {
-        expect(screen.getByLabelText(/allow destructive actions/i)).not.toBeChecked()
+        expect(screen.getByLabelText(/allow destructive actions/iu)).not.toBeChecked()
       })
 
       // Initially no Save/Cancel buttons
-      expect(screen.queryByRole('button', { name: /save/i })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /save/iu })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /cancel/iu })).not.toBeInTheDocument()
 
       // Check the checkbox - use fireEvent to bypass disabled state in tests
-      const checkbox = screen.getByLabelText(/allow destructive actions/i)
+      const checkbox = screen.getByLabelText(/allow destructive actions/iu)
       fireEvent.click(checkbox)
 
       // Save and Cancel buttons should appear
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /save/iu })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /cancel/iu })).toBeInTheDocument()
       })
     })
 
@@ -260,14 +260,14 @@ describe('SettingsPage', () => {
 
       // Wait for data to load by checking value
       await waitFor(() => {
-        expect(screen.getByLabelText(/allow destructive actions/i)).not.toBeChecked()
+        expect(screen.getByLabelText(/allow destructive actions/iu)).not.toBeChecked()
       })
 
-      const checkbox = screen.getByLabelText(/allow destructive actions/i)
+      const checkbox = screen.getByLabelText(/allow destructive actions/iu)
       fireEvent.click(checkbox)
 
       // Click Save button
-      const saveButton = await screen.findByRole('button', { name: /save/i })
+      const saveButton = await screen.findByRole('button', { name: /save/iu })
       fireEvent.click(saveButton)
 
       await waitFor(() => {
@@ -290,10 +290,10 @@ describe('SettingsPage', () => {
 
       renderSettingsPage()
 
-      const checkbox = await screen.findByLabelText(/require a different approver/i)
+      const checkbox = await screen.findByLabelText(/require a different approver/iu)
       await waitFor(() => expect(checkbox).not.toBeChecked())
       fireEvent.click(checkbox)
-      fireEvent.click(await screen.findByRole('button', { name: /save/i }))
+      fireEvent.click(await screen.findByRole('button', { name: /save/iu }))
 
       await waitFor(() => {
         expect(api.put).toHaveBeenCalledWith('/api/v1/settings/deploy-approvals', {
@@ -315,10 +315,10 @@ describe('SettingsPage', () => {
 
       const { unmount } = renderSettingsPage()
 
-      const checkbox = await screen.findByLabelText(/approve requests automatically/i)
+      const checkbox = await screen.findByLabelText(/approve requests automatically/iu)
       await waitFor(() => expect(checkbox).not.toBeChecked())
       fireEvent.click(checkbox)
-      fireEvent.click(await screen.findByRole('button', { name: /save/i }))
+      fireEvent.click(await screen.findByRole('button', { name: /save/iu }))
 
       await waitFor(() => {
         expect(api.put).toHaveBeenCalledWith('/api/v1/settings/deploy-approvals', {
@@ -336,7 +336,7 @@ describe('SettingsPage', () => {
         } as SettingsSetting,
       })
       renderSettingsPage()
-      const locked = await screen.findByLabelText(/approve requests automatically/i)
+      const locked = await screen.findByLabelText(/approve requests automatically/iu)
       await waitFor(() => expect(locked).toBeChecked())
       expect(locked).toBeDisabled()
     })
@@ -357,17 +357,17 @@ describe('SettingsPage', () => {
 
       renderSettingsPage()
 
-      const checkbox = await screen.findByLabelText(/require a justification for every command/i)
+      const checkbox = await screen.findByLabelText(/require a justification for every command/iu)
       await waitFor(() => expect(checkbox).not.toBeChecked())
       fireEvent.click(checkbox)
-      fireEvent.click(await screen.findByRole('button', { name: /save/i }))
+      fireEvent.click(await screen.findByRole('button', { name: /save/iu }))
       await waitFor(() => {
         expect(api.put).toHaveBeenCalledWith('/api/v1/settings/require-command-justification', {
           require_command_justification: true,
         })
       })
 
-      fireEvent.click(screen.getByRole('button', { name: /clear/i }))
+      fireEvent.click(screen.getByRole('button', { name: /clear/iu }))
       await waitFor(() => {
         expect(api.delete).toHaveBeenCalledWith(
           '/api/v1/settings/require-command-justification?key=require_command_justification'
@@ -403,10 +403,10 @@ describe('SettingsPage', () => {
 
       // Wait for data to load by checking value
       await waitFor(() => {
-        expect(screen.getByLabelText(/allow destructive actions/i)).not.toBeChecked()
+        expect(screen.getByLabelText(/allow destructive actions/iu)).not.toBeChecked()
       })
 
-      const checkbox = screen.getByLabelText(/allow destructive actions/i)
+      const checkbox = screen.getByLabelText(/allow destructive actions/iu)
 
       // Check the checkbox
       fireEvent.click(checkbox)
@@ -414,7 +414,7 @@ describe('SettingsPage', () => {
 
       // Click Cancel button
       const cancelButton = await screen.findByRole('button', {
-        name: /cancel/i,
+        name: /cancel/iu,
       })
       fireEvent.click(cancelButton)
 
@@ -424,8 +424,8 @@ describe('SettingsPage', () => {
       })
 
       // Save/Cancel buttons should disappear
-      expect(screen.queryByRole('button', { name: /save/i })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /save/iu })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /cancel/iu })).not.toBeInTheDocument()
     })
 
     it('updates multiple MFA settings at once', async () => {
@@ -458,19 +458,19 @@ describe('SettingsPage', () => {
 
       // Wait for data to load by checking values
       await waitFor(() => {
-        expect(screen.getByLabelText(/trusted device ttl/i)).toHaveValue(30)
+        expect(screen.getByLabelText(/trusted device ttl/iu)).toHaveValue(30)
       })
 
-      const ttlInput = screen.getByLabelText(/trusted device ttl/i) as HTMLInputElement
+      const ttlInput = screen.getByLabelText(/trusted device ttl/iu) as HTMLInputElement
       fireEvent.change(ttlInput, { target: { value: '60' } })
 
-      const windowInput = screen.getByLabelText(/step-up window/i) as HTMLInputElement
+      const windowInput = screen.getByLabelText(/step-up window/iu) as HTMLInputElement
       fireEvent.change(windowInput, { target: { value: '15' } })
 
       // Wait for Save button to appear after changes
       // The Save button should appear in the document after we make changes
       const saveButtons = await screen.findAllByRole('button', {
-        name: /save/i,
+        name: /save/iu,
       })
       // Should be Save button in MFA card (only one since we didn't change Destructive Actions)
       expect(saveButtons.length).toBe(1)
@@ -514,13 +514,13 @@ describe('SettingsPage', () => {
 
       // Wait for data to load by checking value
       await waitFor(() => {
-        expect(screen.getByLabelText(/allow destructive actions/i)).not.toBeChecked()
+        expect(screen.getByLabelText(/allow destructive actions/iu)).not.toBeChecked()
       })
 
-      const checkbox = screen.getByLabelText(/allow destructive actions/i)
+      const checkbox = screen.getByLabelText(/allow destructive actions/iu)
       fireEvent.click(checkbox)
 
-      const saveButton = await screen.findByRole('button', { name: /save/i })
+      const saveButton = await screen.findByRole('button', { name: /save/iu })
       fireEvent.click(saveButton)
 
       // Should show error toast (we don't test toast here, just verify API was called)
@@ -561,7 +561,7 @@ describe('SettingsPage', () => {
 
       // Wait for data to load and Clear buttons to appear
       const clearButtons = await screen.findAllByRole('button', {
-        name: /clear/i,
+        name: /clear/iu,
       })
       expect(clearButtons.length).toBe(2) // MFA card + Destructive card
 

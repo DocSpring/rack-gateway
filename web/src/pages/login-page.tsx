@@ -37,7 +37,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="bg-background flex min-h-screen items-center justify-center">
       <div className="absolute top-4 right-4">
         <ModeToggle />
       </div>
@@ -52,7 +52,7 @@ export function LoginPage() {
               src="/app/logo.svg"
               width={52}
             />
-            <h1 className="font-bold text-4xl text-foreground tracking-tight">Rack Gateway</h1>
+            <h1 className="text-foreground text-4xl font-bold tracking-tight">Rack Gateway</h1>
           </div>
 
           <p className="text-muted-foreground text-sm">

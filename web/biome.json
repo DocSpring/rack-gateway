@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
     "includes": [
       "**/*.{js,ts,jsx,tsx}",
@@ -10,7 +10,9 @@
       "!src/api/openapi.json",
       "!index.html",
       "!test-results",
-      "!playwright-report"
+      "!playwright-report",
+      "!!**/*.md",
+      "!!**/*.{yml,yaml}"
     ]
   },
   "assist": {
@@ -55,7 +57,11 @@
         "noEmptyBlockStatements": "error",
         "noUnknownAtRules": "off",
         "noAlert": "error",
-        "noUnnecessaryConditions": "off"
+        "noUnnecessaryConditions": "off",
+        "useBaseline": {
+          "level": "error",
+          "options": { "allowSelectors": ["selection"] }
+        }
       },
       "a11y": {
         "noAutofocus": "error",

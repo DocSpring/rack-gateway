@@ -34,7 +34,7 @@ export function AuthResultCard({
   const styles = STATUS_STYLES[status]
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
+    <div className="bg-background flex min-h-screen items-center justify-center px-6 py-12">
       <Card className="w-full max-w-lg text-center">
         <CardHeader className="items-center justify-items-center gap-4">
           <div
@@ -50,7 +50,7 @@ export function AuthResultCard({
             {title}
           </CardTitle>
           {description ? (
-            <p className="max-w-md text-muted-foreground text-sm">{description}</p>
+            <p className="text-muted-foreground max-w-md text-sm">{description}</p>
           ) : null}
         </CardHeader>
         {children ? (

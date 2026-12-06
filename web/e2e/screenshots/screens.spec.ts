@@ -2,12 +2,8 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { WebRoute } from '@/lib/routes'
-import {
-  type AggregatedAuditSeed,
-  cleanupE2eArtifacts,
-  ensureAdminUser,
-  seedAggregatedAuditLog,
-} from '../db'
+import type { AggregatedAuditSeed } from '../db'
+import { cleanupE2eArtifacts, ensureAdminUser, seedAggregatedAuditLog } from '../db'
 import { expect, test } from '../fixtures'
 import { login } from '../helpers'
 
@@ -167,7 +163,7 @@ test.describe.configure({ mode: 'serial' })
 test.use({
   expectedErrors: [
     {
-      pattern: /Failed to load resource: the server responded with a status of 404 \(Not Found\)/i,
+      pattern: /Failed to load resource: the server responded with a status of 404 \(Not Found\)/iu,
       description: 'No Slack integration on the integrations page',
     },
   ],

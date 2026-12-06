@@ -73,7 +73,7 @@ export function UserPage() {
   if (userError) {
     return (
       <div className="space-y-4">
-        <h1 className="font-semibold text-2xl">User</h1>
+        <h1 className="text-2xl font-semibold">User</h1>
         <p className="text-destructive text-sm">Unable to load user: {userError.message}</p>
       </div>
     )

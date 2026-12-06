@@ -13,15 +13,15 @@ test('full OAuth login flow succeeds and /info returns user', async ({ page }) =
   })
 
   // Navigate to Users and ensure it renders without crashing
-  await page.getByRole('link', { name: /Users/i }).click()
+  await page.getByRole('link', { name: /Users/iu }).click()
 
   // The protected Users page should render for an authenticated admin
-  await expect(page.getByRole('heading', { name: /Users/i })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Add User/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Users/iu })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Add User/iu })).toBeVisible()
 
   // Navigate to API Tokens and ensure it renders without crashing
-  await page.getByRole('link', { name: /API Tokens/i }).click()
-  await expect(page.getByRole('heading', { name: /API Tokens/i })).toBeVisible()
+  await page.getByRole('link', { name: /API Tokens/iu }).click()
+  await expect(page.getByRole('heading', { name: /API Tokens/iu })).toBeVisible()
 
   // Either empty state or a table is present
   const empty = page.getByText('No API tokens created yet')

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
 import type { SettingsSetting } from '@/api/schemas'
 import {
   getSettingValue,
@@ -110,7 +111,7 @@ export function GlobalToggleCard({
             onChange={(event) => setPending(event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">{label}</span>
+          <span className="text-sm font-medium">{label}</span>
           <SourceIndicator setting={setting} />
         </label>
 

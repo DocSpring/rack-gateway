@@ -34,7 +34,7 @@ test.describe('Audit aggregation', () => {
     await page.goto(`${WebRoute('audit-logs')}?action_type=convox&resource_type=app`)
     const auditLogsResponse = await auditLogsResponsePromise
     expect(auditLogsResponse.ok()).toBeTruthy()
-    await expect(page.getByRole('heading', { name: /Audit Logs/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Audit Logs/iu })).toBeVisible()
 
     const table = page.getByRole('table')
     await expect(table).toBeVisible({ timeout: 15_000 })
@@ -43,11 +43,11 @@ test.describe('Audit aggregation', () => {
     await table.scrollIntoViewIfNeeded()
 
     const targetRow = table
-      .getByRole('row', { name: /(app\.list|convox:app:list)/i })
-      .filter({ hasText: /×\d+/i })
+      .getByRole('row', { name: /(?:app\.list|convox:app:list)/iu })
+      .filter({ hasText: /×\d+/iu })
     await expect(targetRow).toHaveCount(1, { timeout: 15_000 })
 
-    const countBadge = targetRow.getByText(/×\d+/)
+    const countBadge = targetRow.getByText(/×\d+/u)
     const badgeText = (await countBadge.textContent())?.trim() ?? ''
     const count = Number.parseInt(badgeText.replace('×', ''), 10)
     expect(Number.isFinite(count) && count >= 3).toBeTruthy()

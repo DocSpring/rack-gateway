@@ -33,7 +33,7 @@ export function VcsProviderFields({
         <Label htmlFor="vcs-provider">VCS Provider</Label>
         <div className="flex items-center gap-2">
           <select
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
             disabled={disabled || isSetByEnv(settings?.vcs_provider)}
             id="vcs-provider"
             onChange={(event) => onChangeVcsProvider(event.target.value || null)}
@@ -57,7 +57,7 @@ export function VcsProviderFields({
           />
           <SourceIndicator setting={settings?.vcs_repo} />
         </div>
-        <p className="mt-1 text-muted-foreground text-xs">
+        <p className="text-muted-foreground mt-1 text-xs">
           GitHub repository in <code>org/repo</code> format
         </p>
       </div>
@@ -66,7 +66,7 @@ export function VcsProviderFields({
         <Label htmlFor="ci-provider">CI Provider</Label>
         <div className="flex items-center gap-2">
           <select
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
             disabled={disabled || isSetByEnv(settings?.ci_provider)}
             id="ci-provider"
             onChange={(event) => onChangeCiProvider(event.target.value || null)}

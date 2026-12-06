@@ -57,7 +57,7 @@ function resolveConnectionString() {
     .map((value) => value?.trim())
     .filter((value): value is string => Boolean(value && value.length > 0 && value !== 'undefined'))
 
-  const defaultPlaceholder = /postgres:\/\/[^@]*@?localhost:5432\/postgres(?:\?|$)/i
+  const defaultPlaceholder = /postgres:\/\/[^@]*@?localhost:5432\/postgres(?:\?|$)/iu
 
   if (candidates.length === 0) {
     return getFallbackDatabaseUrl()

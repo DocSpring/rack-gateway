@@ -26,7 +26,7 @@ export function GitHubCard({ enabled }: GitHubCardProps) {
             {enabled ? (
               <CheckCircle2 className="size-5 text-green-600" />
             ) : (
-              <Circle className="size-5 text-muted-foreground" />
+              <Circle className="text-muted-foreground size-5" />
             )}
           </div>
         </div>
@@ -43,7 +43,7 @@ export function GitHubCard({ enabled }: GitHubCardProps) {
             </Alert>
             <p className="text-muted-foreground text-sm">
               API token set via{' '}
-              <code className="ml-1 rounded bg-muted px-1 py-0.5">GITHUB_TOKEN</code> env var.
+              <code className="bg-muted ml-1 rounded px-1 py-0.5">GITHUB_TOKEN</code> env var.
             </p>
             <p className="text-muted-foreground text-sm">
               Per-app repositories are configured in app settings.
@@ -54,7 +54,7 @@ export function GitHubCard({ enabled }: GitHubCardProps) {
             <p className="text-muted-foreground text-sm">
               Set the GitHub API token environment variable to enable:
             </p>
-            <div className="w-full space-y-2 rounded border bg-muted p-4 font-mono text-sm">
+            <div className="bg-muted w-full space-y-2 rounded border p-4 font-mono text-sm">
               <div>GITHUB_TOKEN=your-personal-access-token</div>
             </div>
             <p className="text-muted-foreground text-xs">

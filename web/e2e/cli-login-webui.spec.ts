@@ -17,7 +17,8 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 import { generateSync } from 'otplib'
 import { APIRoute, WebRoute } from '@/lib/routes'
-import { type CliLoopbackLogin, startCliLoopbackLogin } from './cli-loopback'
+import type { CliLoopbackLogin } from './cli-loopback'
+import { startCliLoopbackLogin } from './cli-loopback'
 import {
   clearMfaAttempts,
   createPendingDeployApprovalRequest,
@@ -30,7 +31,7 @@ import { expect, test } from './fixtures'
 import { ensureMfaEnrollment, isOnMfaChallengeUrl, resetMfaFor, typeOtpCode } from './helpers'
 
 const ADMIN_EMAIL = 'admin@example.com'
-const CLI_SUCCESS_URL = /\/app\/cli\/auth\/success$/
+const CLI_SUCCESS_URL = /\/app\/cli\/auth\/success$/u
 
 /** Waits for the CLI to redeem the login and for the browser to land on the CLI login success page. */
 async function expectCliLoginApproved(page: Page, cli: CliLoopbackLogin) {
@@ -50,7 +51,7 @@ async function approveCliLoginWithEnrollment(page: Page, cli: CliLoopbackLogin):
   await userCard.click()
 
   // The user has no MFA factor yet, so the browser goes to enrollment with the CLI login preserved
-  await page.waitForURL(/\/app\/account\/security.*enrollment=required/, { timeout: 10_000 })
+  await page.waitForURL(/\/app\/account\/security.*enrollment=required/u, { timeout: 10_000 })
   expect(page.url()).toContain('channel=cli')
 
   // After enrolling, the browser is handed back to the CLI's loopback listener
@@ -107,7 +108,7 @@ test.describe('CLI login to WebUI flow', () => {
 
       // The browser that approved the CLI login also holds a web session
       await page.goto(WebRoute('rack'))
-      await page.waitForURL(/\/app\/rack/, { timeout: 10_000 })
+      await page.waitForURL(/\/app\/rack/u, { timeout: 10_000 })
       const csrfToken = await readCsrfToken(page)
 
       const infoResponse = await fetchJson(page, APIRoute('info'))
@@ -135,7 +136,7 @@ test.describe('CLI login to WebUI flow', () => {
       expect(cookies.find((c) => c.name === 'session_token')).toBeTruthy()
 
       await page.goto(WebRoute('rack'))
-      await page.waitForURL(/\/app\/rack/, { timeout: 10_000 })
+      await page.waitForURL(/\/app\/rack/u, { timeout: 10_000 })
       const csrfToken = await readCsrfToken(page)
 
       for (const endpoint of ['info', 'auth/mfa/status', 'deploy-approval-requests']) {
@@ -170,8 +171,8 @@ test.describe('CLI login to WebUI flow', () => {
       await expectCliLoginApproved(page, cli)
 
       await page.goto(WebRoute('rack'))
-      await page.waitForURL(/\/app\/rack/, { timeout: 10_000 })
-      await expect(page.getByRole('dialog', { name: /Multi-Factor Authentication/i })).toHaveCount(
+      await page.waitForURL(/\/app\/rack/u, { timeout: 10_000 })
+      await expect(page.getByRole('dialog', { name: /Multi-Factor Authentication/iu })).toHaveCount(
         0
       )
       const info = await fetchJson(page, APIRoute('info'))
@@ -224,7 +225,7 @@ async function approveDeployRequestWithInlineMfa(page: Page, secret: string, csr
     ).toBeTruthy()
 
     await page.goto(WebRoute('deploy-approval-requests'))
-    await expect(page.getByRole('heading', { name: /Deploy Approvals/i })).toBeVisible({
+    await expect(page.getByRole('heading', { name: /Deploy Approvals/iu })).toBeVisible({
       timeout: 10_000,
     })
     await expect(page.locator('table td:has-text("approved")').first()).toBeVisible({

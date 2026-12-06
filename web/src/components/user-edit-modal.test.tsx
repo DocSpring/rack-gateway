@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { UserEditModal } from './user-edit-modal'
 
 // Move regex to top level as per ultracite rules
-const VIEWER_REGEX = /viewer/i
-const ADMIN_REGEX = /admin/i
+const VIEWER_REGEX = /viewer/iu
+const ADMIN_REGEX = /admin/iu
 
 describe('UserEditModal', () => {
   const mockOnSave = vi.fn()
