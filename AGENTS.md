@@ -90,6 +90,7 @@ imported here when it exists: @AGENTS.local.md
 - File length check (`task file-length`)
 - Zero biome-ignore comments (`task web:check-ignores`)
 - Go lint suppressions limited to `//nolint:lll` and `#nosec Gxxx -- reason` (`scripts/check_go_nolint.sh`)
+- No secrets in what the commit adds (Betterleaks, when it's installed: `mise install`)
 
 **There is no pre-push hook, and no hook runs the Go, web or E2E test suites.** The full suite (lint, Go unit and integration tests, web
 tests, web and CLI E2E, builds) is too slow to run locally on every push. CI runs it on GitHub for every push, and
@@ -102,11 +103,14 @@ tests, web and CLI E2E, builds) is too slow to run locally on every push. CI run
 - `govulncheck` - Check for known Go vulnerabilities
 - `shellcheck` - Validate all shell scripts
 - `task sec:js` - `bun audit` of the web, docs and mock OAuth packages; fails on any high or critical advisory
+- `task lint:secrets` - Betterleaks scans every commit in the history for secrets (the pre-commit hook scans what a
+  commit adds). An exception goes in `.betterleaks.toml` as the exact value, with what it is: a placeholder or a
+  test-only key, never a real secret. A real secret that reaches a commit gets rotated, then taken out of git
 - `task lint:actions` - actionlint and zizmor's security audits of the GitHub Actions workflows. Every checkout sets
   `persist-credentials: false` (no job pushes). An exception names its audit and gives the reason, inline
   (`# zizmor: ignore[<audit>]`) or in `.github/zizmor.yml`
 
-CI runs all four on every push. The nightly Security Scan workflow (`.github/workflows/security-scan.yml`) runs
+CI runs all five on every push. The nightly Security Scan workflow (`.github/workflows/security-scan.yml`) runs
 `govulncheck` and the JavaScript audit again, and scans the published Docker image with Trivy, so new advisories
 show up when nobody pushes. Fix a failing scan by upgrading the package (refresh its `bun.lock` entry if it's a
 transitive dependency).
@@ -802,8 +806,8 @@ run). CI on GitHub then runs everything `task ci` runs:
 - The iPhone app's Swift tests, when `mobile/` changes (`.github/workflows/mobile.yml`)
 - Web and CLI E2E tests (Playwright + scripts)
 - Full builds of all components
-- Workflows, spelling and Dockerfiles (`task lint:actions`, `task lint:typos`, `task lint:docker`), with the
-  actionlint, zizmor, typos and hadolint versions pinned in `mise.toml`. A word typos should accept goes in
+- Secrets, workflows, spelling and Dockerfiles (`task lint:secrets`, `task lint:actions`, `task lint:typos`,
+  `task lint:docker`), with the Betterleaks, actionlint, zizmor, typos and hadolint versions pinned in `mise.toml`. A word typos should accept goes in
   `_typos.toml`; test data misspelled on purpose ends its line with `// spellchecker:disable-line`
 - Migrations (`task lint:migrations`, `scripts/check_migrations.sh`), against the base commit (locally
   `origin/main`): each file named `<YYYYMMDDHHMMSS>_snake_case.sql` with its own timestamp, a new one timestamped

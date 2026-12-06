@@ -74,3 +74,10 @@ pre-commit:
     shellcheck:
       glob: "{*.sh,**/*.sh}"
       run: shellcheck {staged_files}
+
+    # Secrets in what the commit adds (Betterleaks at mise.toml's version; exceptions in .betterleaks.toml). CI's
+    # repo-checks job scans every commit, so a machine without it installed skips this rather than fail the commit.
+    secrets:
+      skip:
+        - run: "! command -v betterleaks >/dev/null 2>&1"
+      run: betterleaks git --pre-commit --staged --no-banner --redact -c .betterleaks.toml .
