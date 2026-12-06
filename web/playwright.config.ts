@@ -23,7 +23,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   workers: inferredWorkers,
-  reporter: 'list',
+  // CI also writes the results as JSON, which the E2E workflow saves for the weekly flake digest
+  // (scripts/flake_digest.sh): a test that passed only on a retry is "flaky" there.
+  reporter: process.env.CI
+    ? [['list'], ['json', { outputFile: 'playwright-report/results.json' }]]
+    : 'list',
   globalSetup: './e2e/e2e-global-setup.ts',
   globalTeardown: './e2e/e2e-global-teardown.ts',
   use: {
