@@ -13,6 +13,8 @@ import { dirname, join, relative, resolve } from "node:path";
 
 const DIST_DIR = "./dist";
 const BASE_PATH = "/rack-gateway";
+const URL_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
+const HTTP_SCHEME = /^https?:/iu;
 
 // URLs that are expected to not exist or should be skipped
 const ALLOWLIST: string[] = [
@@ -70,14 +72,8 @@ function isAllowlisted(url: string): boolean {
 function isLocalLink(url: string): boolean {
   if (!url) return false;
 
-  // Skip data URLs, anchors, javascript, mailto, tel
-  if (
-    url.startsWith("data:") ||
-    url.startsWith("#") ||
-    url.startsWith("javascript:") ||
-    url.startsWith("mailto:") ||
-    url.startsWith("tel:")
-  ) {
+  // Skip anchors, and URLs with a scheme other than http(s): data, mailto, tel and the rest
+  if (url.startsWith("#") || (URL_SCHEME.test(url) && !HTTP_SCHEME.test(url))) {
     return false;
   }
 
