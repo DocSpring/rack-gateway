@@ -7,8 +7,6 @@
  */
 
 export type DeleteSettingsParams = {
-  /**
-   * Setting keys to delete
-   */
+  /** Setting keys to delete */
   key: string[];
 };

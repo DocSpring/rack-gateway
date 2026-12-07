@@ -7,8 +7,6 @@
  */
 
 export type GetAuthCliMfaParams = {
-  /**
-   * State
-   */
+  /** State */
   state: string;
 };

@@ -7,12 +7,8 @@
  */
 
 export type GetDeployApprovalRequestsIdAuditLogsParams = {
-  /**
-   * Page number (default: 1)
-   */
+  /** Page number (default: 1) */
   page?: number;
-  /**
-   * Page size (default: 100, at most 200)
-   */
+  /** Page size (default: 100, at most 200) */
   limit?: number;
 };

@@ -7,20 +7,12 @@
  */
 
 export type GetJobsParams = {
-  /**
-   * Filter by queue name
-   */
+  /** Filter by queue name */
   queue?: string;
-  /**
-   * Filter by job state
-   */
+  /** Filter by job state */
   state?: string;
-  /**
-   * Filter by job kind
-   */
+  /** Filter by job kind */
   kind?: string;
-  /**
-   * Maximum number of results (default: 100, max: 1000)
-   */
+  /** Maximum number of results (default: 100, max: 1000) */
   limit?: number;
 };

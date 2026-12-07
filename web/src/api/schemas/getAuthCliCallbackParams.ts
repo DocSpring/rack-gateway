@@ -7,16 +7,10 @@
  */
 
 export type GetAuthCliCallbackParams = {
-  /**
-   * Authorization code
-   */
+  /** Authorization code */
   code?: string;
-  /**
-   * State
-   */
+  /** State */
   state: string;
-  /**
-   * Identity provider error
-   */
+  /** Identity provider error */
   error?: string;
 };

@@ -7,12 +7,8 @@
  */
 
 export type GetAuthWebCallbackParams = {
-  /**
-   * Authorization code
-   */
+  /** Authorization code */
   code: string;
-  /**
-   * State
-   */
+  /** State */
   state: string;
 };

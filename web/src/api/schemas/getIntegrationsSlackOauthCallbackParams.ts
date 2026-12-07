@@ -7,16 +7,10 @@
  */
 
 export type GetIntegrationsSlackOauthCallbackParams = {
-  /**
-   * Authorization code
-   */
+  /** Authorization code */
   code: string;
-  /**
-   * State from the authorize request
-   */
+  /** State from the authorize request */
   state: string;
-  /**
-   * Error from Slack
-   */
+  /** Error from Slack */
   error?: string;
 };
