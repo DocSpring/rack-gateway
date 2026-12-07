@@ -111,7 +111,7 @@ export function AllReleasesPage() {
                   </Link>
                 </TableCell>
                 <TableCell className="font-mono text-xs">{r.id}</TableCell>
-                <TableCell className="max-w-[420px] whitespace-normal break-words">
+                <TableCell className="max-w-[420px] break-words whitespace-normal">
                   {r.description || '—'}
                 </TableCell>
                 <TableCell>{r.version ?? '—'}</TableCell>

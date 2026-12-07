@@ -55,7 +55,7 @@ async function clearStepUpSessionsAndReload(page: Page) {
   }
   const loadingIndicator = page.getByText('Loading latest security information…', { exact: true })
   await expect(loadingIndicator).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /^Disable MFA$/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /^Disable MFA$/u })).toBeEnabled()
 }
 
 async function performLoginWithMfa(page: Page, secret: string, trustDevice: boolean) {
@@ -76,7 +76,7 @@ async function performLoginWithMfa(page: Page, secret: string, trustDevice: bool
     .toBeTruthy()
 
   // A trusted device skips the challenge and goes straight to the app.
-  await page.waitForURL(/app(?:\/|$)/, { timeout: 30_000 })
+  await page.waitForURL(/app(?:\/|$)/u, { timeout: 30_000 })
   if (isOnMfaChallenge(page)) {
     await completeMfaChallenge(page, secret, { trustDevice })
   }
@@ -100,8 +100,8 @@ test.describe('Account security', () => {
     await expect(mfaCard).toBeVisible()
     await expect(mfaCard.getByText('Enabled', { exact: true })).toHaveCount(0)
     await expect(mfaCard.getByText('Disabled', { exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Enable MFA$/ })).toBeEnabled()
-    await expect(page.getByRole('button', { name: /^Disable MFA$/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Enable MFA$/u })).toBeEnabled()
+    await expect(page.getByRole('button', { name: /^Disable MFA$/u })).toHaveCount(0)
     await expect(cardByTitle(page, 'Registered MFA Methods')).toHaveCount(0)
     await expect(cardByTitle(page, 'Backup Codes')).toHaveCount(0)
 
@@ -122,7 +122,7 @@ test.describe('Account security', () => {
       } else {
         await expect(labelInput).toHaveValue('Authenticator App')
       }
-      await initialLabelDialog.getByRole('button', { name: /^Save$/ }).click()
+      await initialLabelDialog.getByRole('button', { name: /^Save$/u }).click()
       await expect(initialLabelDialog).toBeHidden()
     }
     await expect(mfaCard.getByText('Enabled', { exact: true })).toBeVisible()
@@ -139,7 +139,7 @@ test.describe('Account security', () => {
 
     const trustedDevicesCard = cardByTitle(page, 'Trusted Devices').first()
     const trustDeviceButton = trustedDevicesCard.getByRole('button', {
-      name: /^Trust This Device$/,
+      name: /^Trust This Device$/u,
     })
     const trustButtonCount = await trustDeviceButton.count()
     if (trustButtonCount > 0) {
@@ -156,10 +156,10 @@ test.describe('Account security', () => {
         response.url().includes('/auth/mfa/backup-codes/regenerate') &&
         response.request().method() === 'POST'
     )
-    await page.getByRole('button', { name: /^Regenerate backup codes$/ }).click()
+    await page.getByRole('button', { name: /^Regenerate backup codes$/u }).click()
     await satisfyMFAStepUpModal(page, { secret, require: true })
     await regenResponsePromise
-    await expect(backupCard.getByRole('button', { name: /Download latest codes/i })).toBeVisible()
+    await expect(backupCard.getByRole('button', { name: /Download latest codes/iu })).toBeVisible()
     await waitForToastsToDisappear(page)
 
     await clearStepUpSessionsAndReload(page)
@@ -168,7 +168,7 @@ test.describe('Account security', () => {
         response.url().includes('/auth/mfa/trusted-devices/') &&
         response.request().method() === 'DELETE'
     )
-    const revokeButton = trustedDevicesCard.getByRole('button', { name: /^Revoke$/ }).first()
+    const revokeButton = trustedDevicesCard.getByRole('button', { name: /^Revoke$/u }).first()
     await revokeButton.click()
     await satisfyMFAStepUpModal(page, { secret, require: true })
     await revokeResponsePromise
@@ -180,7 +180,7 @@ test.describe('Account security', () => {
       (response) =>
         response.url().includes('/auth/mfa/methods/') && response.request().method() === 'DELETE'
     )
-    await page.getByRole('button', { name: /^Disable MFA$/ }).click({ force: true })
+    await page.getByRole('button', { name: /^Disable MFA$/u }).click({ force: true })
     const disableDialog = page.getByRole('dialog', { name: 'Disable MFA' })
     await expect(disableDialog).toBeVisible()
     await disableDialog.getByLabel('Confirmation').fill('DISABLE')
@@ -195,13 +195,13 @@ test.describe('Account security', () => {
     await expect(cardByTitle(page, 'Registered MFA Methods')).toHaveCount(0, { timeout: 15_000 })
     await expect(cardByTitle(page, 'Backup Codes')).toHaveCount(0, { timeout: 15_000 })
 
-    await expect(page.getByRole('button', { name: /^Enable MFA$/ })).toBeEnabled({
+    await expect(page.getByRole('button', { name: /^Enable MFA$/u })).toBeEnabled({
       timeout: 15_000,
     })
-    await expect(page.getByRole('button', { name: /^Disable MFA$/ })).toHaveCount(0, {
+    await expect(page.getByRole('button', { name: /^Disable MFA$/u })).toHaveCount(0, {
       timeout: 15_000,
     })
-    await expect(page.getByRole('button', { name: /^Enrollment In Progress$/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Enrollment In Progress$/u })).toHaveCount(0)
     await waitForToastsToDisappear(page)
 
     // Enroll again with a new TOTP method
@@ -244,7 +244,7 @@ test.describe('Account security', () => {
     const methodsTable = methodsCard.locator('table').first()
     await expect(methodsTable.locator('tbody tr')).toHaveCount(1)
 
-    let editDialog = page.getByRole('dialog', { name: /Edit MFA Method Label/i })
+    let editDialog = page.getByRole('dialog', { name: /Edit MFA Method Label/iu })
     const dialogAutoVisible = await editDialog.isVisible().catch(() => false)
 
     if (!dialogAutoVisible) {
@@ -252,7 +252,7 @@ test.describe('Account security', () => {
       await dropdownButton.click()
       const editMenuItem = page.getByText('Edit')
       await editMenuItem.click()
-      editDialog = page.getByRole('dialog', { name: /Edit MFA Method Label/i })
+      editDialog = page.getByRole('dialog', { name: /Edit MFA Method Label/iu })
     }
 
     await expect(editDialog).toBeVisible()
@@ -266,7 +266,7 @@ test.describe('Account security', () => {
       (response) =>
         response.url().includes('/auth/mfa/methods/') && response.request().method() === 'PUT'
     )
-    await editDialog.getByRole('button', { name: /^Save$/ }).click()
+    await editDialog.getByRole('button', { name: /^Save$/u }).click()
     await updateResponsePromise
 
     // Verify dialog closes
@@ -293,12 +293,12 @@ test.describe('Account security', () => {
 
     await enforceMfaFor(ADMIN_EMAIL)
 
-    await page.getByRole('button', { name: /^Logout$/ }).click()
-    await page.waitForURL(/app\/login/)
+    await page.getByRole('button', { name: /^Logout$/u }).click()
+    await page.waitForURL(/app\/login/u)
     await performLoginWithMfa(page, secret, true)
 
     // Ensure we are fully loaded before navigating
-    await page.waitForURL(/app(?:\/|$)/, { timeout: 15_000 })
+    await page.waitForURL(/app(?:\/|$)/u, { timeout: 15_000 })
 
     await page.goto(WebRoute('account/security'))
     await expect(page.getByRole('heading', { name: 'Account Security' })).toBeVisible()
@@ -306,7 +306,7 @@ test.describe('Account security', () => {
     const trustedDevicesCard = cardByTitle(page, 'Trusted Devices').first()
     await expect(trustedDevicesCard).toBeVisible()
     const trustCurrentDeviceButton = trustedDevicesCard.getByRole('button', {
-      name: /^Trust This Device$/,
+      name: /^Trust This Device$/u,
     })
     if ((await trustCurrentDeviceButton.count()) > 0) {
       await trustCurrentDeviceButton.click()
@@ -323,7 +323,7 @@ test.describe('Account security', () => {
     )
 
     await trustedDevicesCard
-      .getByRole('button', { name: /^Revoke$/ })
+      .getByRole('button', { name: /^Revoke$/u })
       .first()
       .click()
 
@@ -336,15 +336,15 @@ test.describe('Account security', () => {
 
     await enforceMfaFor(ADMIN_EMAIL)
 
-    await page.getByRole('button', { name: /^Logout$/ }).click()
-    await page.waitForURL(/app\/login/)
+    await page.getByRole('button', { name: /^Logout$/u }).click()
+    await page.waitForURL(/app\/login/u)
 
     const btn = page
       .getByTestId('login-cta')
-      .or(page.getByRole('button', { name: /Continue with/i }))
-      .or(page.getByRole('link', { name: /Continue with/i }))
+      .or(page.getByRole('button', { name: /Continue with/iu }))
+      .or(page.getByRole('link', { name: /Continue with/iu }))
     await expect(btn).toBeVisible({ timeout: 5000 })
-    const navPromise = page.waitForURL(/oauth2\/v2\/auth|dev\/select-user/i)
+    const navPromise = page.waitForURL(/oauth2\/v2\/auth|dev\/select-user/iu)
     await btn.click()
     await navPromise
 
@@ -402,8 +402,8 @@ test.describe('Account security', () => {
     const preferredMethodSection = page.getByText('Preferred sign-in method')
     await expect(preferredMethodSection).toBeVisible()
 
-    const totpRadio = page.getByRole('radio', { name: /TOTP Authenticator/i })
-    const webauthnRadio = page.getByRole('radio', { name: /WebAuthn.*Security Key/i })
+    const totpRadio = page.getByRole('radio', { name: /TOTP Authenticator/iu })
+    const webauthnRadio = page.getByRole('radio', { name: /WebAuthn.*Security Key/iu })
 
     // Check which method is currently selected
     const isTotpChecked = await totpRadio.isChecked()
@@ -507,8 +507,8 @@ test.describe('Account security', () => {
 
     // Enforce MFA and logout
     await enforceMfaFor(ADMIN_EMAIL)
-    await page.getByRole('button', { name: /^Logout$/ }).click()
-    await page.waitForURL(/app\/login/)
+    await page.getByRole('button', { name: /^Logout$/u }).click()
+    await page.waitForURL(/app\/login/u)
 
     // Login and verify WebAuthn method is shown (not TOTP input)
     await clickLoginButton(page)
@@ -520,7 +520,7 @@ test.describe('Account security', () => {
     // WebAuthn starts automatically and succeeds (mocked in E2E); a TOTP prompt would stop here.
     // Logging out goes to the login page without returnTo, unless a request still in flight fails
     // with 401 first and adds it, so the login lands on the Rack page or back on Account Security.
-    await page.waitForURL(/\/app\/(rack|account\/security)(\?|$)/, { timeout: 10_000 })
+    await page.waitForURL(/\/app\/(?:rack|account\/security)(?:\?|$)/u, { timeout: 10_000 })
   })
 
   test('invalid MFA code shows inline error and keeps dialog open for retry', async ({ page }) => {
@@ -587,7 +587,7 @@ test.describe('Account security', () => {
     await page.waitForTimeout(1000)
 
     // Check that NO error toasts appear
-    const errorToasts = page.locator('[role="status"]', { hasText: /Invalid|MFA|code|failed/i })
+    const errorToasts = page.locator('[role="status"]', { hasText: /Invalid|MFA|code|failed/iu })
     await expect(errorToasts).toHaveCount(0)
 
     // Check that the dialog is still visible for retry
@@ -659,7 +659,7 @@ test.describe('Account security', () => {
     await page.waitForTimeout(1000)
 
     await expect(stepUpDialog).toBeVisible()
-    const errorToasts1 = page.locator('[role="status"]', { hasText: /Invalid|MFA|code|failed/i })
+    const errorToasts1 = page.locator('[role="status"]', { hasText: /Invalid|MFA|code|failed/iu })
     await expect(errorToasts1).toHaveCount(0)
 
     await typeOtpCode(page, stepUpDialog, invalidCode2)
@@ -667,7 +667,7 @@ test.describe('Account security', () => {
     await page.waitForTimeout(1000)
 
     await expect(stepUpDialog).toBeVisible()
-    const errorToasts2 = page.locator('[role="status"]', { hasText: /Invalid|MFA|code|failed/i })
+    const errorToasts2 = page.locator('[role="status"]', { hasText: /Invalid|MFA|code|failed/iu })
     await expect(errorToasts2).toHaveCount(0)
 
     const validCode = generateSync({ secret })

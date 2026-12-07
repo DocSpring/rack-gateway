@@ -150,22 +150,15 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Global text selection colors across themes */
+  /* Global text selection colors across themes. Cosmetic, so biome.json lets useBaseline accept ::selection:
+     a browser without it shows its default colors. */
   ::selection {
-    color: #fff;
-    background-color: var(--primary);
-  }
-  ::-moz-selection {
     color: #fff;
     background-color: var(--primary);
   }
 
   /* Toast text selection - dark semi-transparent background for visibility on colored toasts */
   [data-rht-toaster] ::selection {
-    color: #fff !important;
-    background-color: rgba(0, 0, 0, 0.3) !important;
-  }
-  [data-rht-toaster] ::-moz-selection {
     color: #fff !important;
     background-color: rgba(0, 0, 0, 0.3) !important;
   }

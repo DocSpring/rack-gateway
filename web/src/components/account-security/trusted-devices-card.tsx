@@ -31,7 +31,7 @@ export function TrustedDevicesCard({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[320px] text-left text-sm">
-              <thead className="border-b text-muted-foreground text-xs uppercase">
+              <thead className="text-muted-foreground border-b text-xs uppercase">
                 <tr>
                   <th className="py-2">Device</th>
                   <th className="py-2">Last used</th>
@@ -47,7 +47,7 @@ export function TrustedDevicesCard({
                     key={device.id ?? device.expires_at ?? 'device'}
                   >
                     <td className="py-2">
-                      <div className="max-w-[220px] break-words text-xs md:text-sm">
+                      <div className="max-w-[220px] text-xs break-words md:text-sm">
                         {device.label}
                       </div>
                     </td>

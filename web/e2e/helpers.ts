@@ -55,11 +55,11 @@ const CARD_TEXT_TO_EMAIL: Record<string, string> = {
 export async function clickLoginButton(page: Page) {
   const btn = page
     .getByTestId('login-cta')
-    .or(page.getByRole('button', { name: /Continue with/i }))
-    .or(page.getByRole('link', { name: /Continue with/i }))
+    .or(page.getByRole('button', { name: /Continue with/iu }))
+    .or(page.getByRole('link', { name: /Continue with/iu }))
   await expect(btn).toBeVisible({ timeout: 5000 })
 
-  const navPromise = page.waitForURL(/oauth2\/v2\/auth|dev\/select-user/i)
+  const navPromise = page.waitForURL(/oauth2\/v2\/auth|dev\/select-user/iu)
   await btn.click()
   await navPromise
 }
@@ -102,7 +102,7 @@ export async function login(page: Page, options: LoginOptions = {}) {
     })
     .toBeTruthy()
 
-  await page.waitForURL(/app(?:\/|$)/, { timeout: 15_000 })
+  await page.waitForURL(/app(?:\/|$)/u, { timeout: 15_000 })
 
   if (isOnMfaChallenge(page)) {
     await passLoginMfaChallenge(page, email)
@@ -148,7 +148,7 @@ export async function completeMfaChallenge(
   await clearMfaAttempts()
 
   const codeInput = page.getByLabel('Verification code')
-  const useTotpButton = page.getByRole('button', { name: /Use authenticator app instead/i })
+  const useTotpButton = page.getByRole('button', { name: /Use authenticator app instead/iu })
   await expect(codeInput.or(useTotpButton).first()).toBeVisible({ timeout: 10_000 })
   if (await useTotpButton.isVisible().catch(() => false)) {
     await useTotpButton.click()
@@ -156,7 +156,7 @@ export async function completeMfaChallenge(
   await expect(codeInput).toBeVisible({ timeout: 5000 })
 
   if (options.trustDevice) {
-    const trustCheckbox = page.getByLabel(/Trust this/i)
+    const trustCheckbox = page.getByLabel(/Trust this/iu)
     if (
       (await trustCheckbox.isVisible().catch(() => false)) &&
       !(await trustCheckbox.isChecked().catch(() => false))
@@ -300,7 +300,7 @@ export async function satisfyMFAStepUpModal(
     await clearMfaAttempts()
   }
 
-  const dialog = page.getByRole('dialog', { name: /Multi-Factor Authentication Required/i })
+  const dialog = page.getByRole('dialog', { name: /Multi-Factor Authentication Required/iu })
   await dialog.waitFor({ state: 'visible', timeout: requireDialog ? 5000 : 2000 })
 
   const secret = secretOverride ?? (await getUserMfaSecret(email))
@@ -310,22 +310,22 @@ export async function satisfyMFAStepUpModal(
 
   // Check if the modal is in WebAuthn mode (showing "Authenticate with Security Key" button)
   // If so, switch to TOTP mode by clicking "Use authenticator app instead"
-  const webAuthnButton = dialog.getByRole('button', { name: /Authenticate with Security Key/i })
+  const webAuthnButton = dialog.getByRole('button', { name: /Authenticate with Security Key/iu })
   const isWebAuthnMode = await webAuthnButton.isVisible().catch(() => false)
 
   if (isWebAuthnMode) {
     const switchToTotpButton = dialog.getByRole('button', {
-      name: /Use authenticator app instead/i,
+      name: /Use authenticator app instead/iu,
     })
     await switchToTotpButton.click()
-    await expect(dialog.getByLabel(/Verification code/i)).toBeVisible({ timeout: 2000 })
+    await expect(dialog.getByLabel(/Verification code/iu)).toBeVisible({ timeout: 2000 })
   }
 
   // Wait for the input field to be ready (after switching if needed)
-  const input = dialog.getByLabel(/Verification code/i)
+  const input = dialog.getByLabel(/Verification code/iu)
   await expect(input).toBeVisible({ timeout: 2000 })
 
-  const trustCheckbox = dialog.getByLabel(/Trust this/i)
+  const trustCheckbox = dialog.getByLabel(/Trust this/iu)
   const checkboxExists = await trustCheckbox.isVisible().catch(() => false)
   if (checkboxExists) {
     const checked = await trustCheckbox.isChecked().catch(() => false)
@@ -339,7 +339,7 @@ export async function satisfyMFAStepUpModal(
   const code = generateSync({ secret })
   await typeOtpCode(page, dialog, code)
 
-  const confirmButton = dialog.getByRole('button', { name: /Confirm|Verify|Continue/i })
+  const confirmButton = dialog.getByRole('button', { name: /Confirm|Verify|Continue/iu })
   const hasConfirmButton = await confirmButton.isVisible({ timeout: 1000 }).catch(() => false)
   if (hasConfirmButton) {
     await confirmButton.click()
@@ -373,8 +373,8 @@ export async function startTotpEnrollmentViaUi(
     globalWindow.__e2e_clipboardStubbed = true
   })
 
-  const enableButton = page.getByRole('button', { name: /^Enable MFA$/ })
-  const addMethodButton = page.getByRole('button', { name: /^Add Method$/ })
+  const enableButton = page.getByRole('button', { name: /^Enable MFA$/u })
+  const addMethodButton = page.getByRole('button', { name: /^Add Method$/u })
 
   const enableVisible = await enableButton.isVisible({ timeout: 1500 }).catch(() => false)
   const addVisible = enableVisible
@@ -455,7 +455,7 @@ export async function startTotpEnrollmentViaUi(
   await typeOtpCode(page, enrollmentDialog, code)
 
   // Click the Confirm button (enrollment doesn't have auto-submit)
-  await enrollmentDialog.getByRole('button', { name: /^Confirm$/ }).click()
+  await enrollmentDialog.getByRole('button', { name: /^Confirm$/u }).click()
 
   await expect(enrollmentDialog).toBeHidden()
 
@@ -465,7 +465,7 @@ export async function startTotpEnrollmentViaUi(
   const labelDialogVisible = await editLabelDialog.isVisible({ timeout: 1000 }).catch(() => false)
   if (labelDialogVisible && dismissLabelDialog) {
     await editLabelDialog
-      .getByRole('button', { name: /^Save$/ })
+      .getByRole('button', { name: /^Save$/u })
       .click()
       .catch(() => {
         // Ignore click errors - button might be disabled or dialog closed

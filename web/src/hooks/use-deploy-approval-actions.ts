@@ -4,11 +4,11 @@ import { useCallback } from 'react'
 import { toast } from '@/components/ui/use-toast'
 import type { useStepUp } from '@/contexts/step-up-context'
 import { useMutation } from '@/hooks/use-mutation'
+import type { UpdateDeployApprovalRequestStatusRequest } from '@/lib/api'
 import {
   approveDeployApprovalRequest,
   extendDeployApprovalRequest,
   rejectDeployApprovalRequest,
-  type UpdateDeployApprovalRequestStatusRequest,
 } from '@/lib/api'
 import { withAPIErrorMessage } from '@/lib/error-utils'
 import { QUERY_KEYS } from '@/lib/query-keys'

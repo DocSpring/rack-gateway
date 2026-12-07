@@ -1,7 +1,5 @@
-import {
-  type UseMutationOptions,
-  useMutation as useReactQueryMutation,
-} from '@tanstack/react-query'
+import type { UseMutationOptions } from '@tanstack/react-query'
+import { useMutation as useReactQueryMutation } from '@tanstack/react-query'
 
 import { toast } from '@/components/ui/use-toast'
 import { isMFAError } from '@/contexts/step-up-helpers'

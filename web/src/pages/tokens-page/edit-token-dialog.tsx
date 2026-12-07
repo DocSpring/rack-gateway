@@ -1,14 +1,3 @@
-// Minimal field API type for permissions field
-interface PermissionsFieldApi {
-  state: { value: string[]; meta: { errors: unknown[] } }
-  setValue: (next: string[]) => void
-  [key: string]: unknown
-}
-
-function asPermissionsFieldApi(f: unknown): PermissionsFieldApi {
-  return f as PermissionsFieldApi
-}
-
 import { useForm } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -31,6 +20,17 @@ import { TokenPermissionsEditor } from './permission-components'
 import { findMatchingRole, normalizePermissions } from './permission-utils'
 import type { APIToken, TokenRoleInfo } from './types'
 import { useTokenMutations } from './use-token-mutations'
+
+// Minimal field API type for permissions field
+interface PermissionsFieldApi {
+  state: { value: string[]; meta: { errors: unknown[] } }
+  setValue: (next: string[]) => void
+  [key: string]: unknown
+}
+
+function asPermissionsFieldApi(f: unknown): PermissionsFieldApi {
+  return f as PermissionsFieldApi
+}
 
 export function EditTokenDialog({
   tokenId,

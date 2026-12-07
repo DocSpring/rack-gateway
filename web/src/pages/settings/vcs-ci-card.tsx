@@ -136,7 +136,7 @@ export function VcsCiCard({ settings, disabled }: VcsCiCardProps) {
             <Label htmlFor="vcs-provider">VCS Provider</Label>
             <div className="flex items-center gap-2">
               <select
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
                 disabled={disabled || isSetByEnv(settings?.default_vcs_provider)}
                 id="vcs-provider"
                 onChange={(event) => setVcsProvider(event.target.value || null)}
@@ -152,7 +152,7 @@ export function VcsCiCard({ settings, disabled }: VcsCiCardProps) {
             <Label htmlFor="ci-provider">CI Provider</Label>
             <div className="flex items-center gap-2">
               <select
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
                 disabled={disabled || isSetByEnv(settings?.default_ci_provider)}
                 id="ci-provider"
                 onChange={(event) => setCiProvider(event.target.value || null)}

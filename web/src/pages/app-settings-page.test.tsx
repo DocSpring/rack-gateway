@@ -46,7 +46,7 @@ describe('AppSettingsPage', () => {
     )
     expect(await screen.findByText('Environment Variables Shown in Audit Logs')).toBeInTheDocument()
     expect(screen.getByText('RAILS_ENV')).toBeInTheDocument()
-    expect(screen.getByText(/Secret and protected values are always redacted/)).toBeInTheDocument()
+    expect(screen.getByText(/Secret and protected values are always redacted/u)).toBeInTheDocument()
   })
 
   // The app name comes from the page's URL, so it's encoded as one path segment: a crafted link
@@ -76,19 +76,19 @@ describe('AppSettingsPage', () => {
       </QueryClientProvider>
     )
     const view = render(renderPage())
-    expect(await screen.findByLabelText(/Auto-approve CircleCI job on approval/)).not.toBeChecked()
+    expect(await screen.findByLabelText(/Auto-approve CircleCI job on approval/u)).not.toBeChecked()
 
     params.app = 'api'
     view.rerender(renderPage())
     await waitFor(() => expect(mockGet).toHaveBeenCalledWith('/api/v1/apps/api/settings'))
-    const autoApprove = await screen.findByLabelText(/Auto-approve CircleCI job on approval/)
+    const autoApprove = await screen.findByLabelText(/Auto-approve CircleCI job on approval/u)
     fireEvent.click(autoApprove) // an unsaved edit on api
     expect(autoApprove).toBeChecked()
 
     params.app = 'web' // cached, so the page doesn't show its loading state in between
     view.rerender(renderPage())
     await waitFor(() =>
-      expect(screen.getByLabelText(/Auto-approve CircleCI job on approval/)).not.toBeChecked()
+      expect(screen.getByLabelText(/Auto-approve CircleCI job on approval/u)).not.toBeChecked()
     )
   })
 })

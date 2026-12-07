@@ -39,7 +39,7 @@ export function StringArrayInput({
     <div className="space-y-2">
       {value.map((item, index) => (
         <div className="flex items-center gap-2" key={item}>
-          <code className="flex-1 rounded bg-muted px-3 py-2 font-mono text-sm">{item}</code>
+          <code className="bg-muted flex-1 rounded px-3 py-2 font-mono text-sm">{item}</code>
           <Button
             aria-label={`Remove ${item}`}
             disabled={disabled}

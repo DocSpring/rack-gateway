@@ -123,7 +123,7 @@ function ScriptListing({ details }: { details: CommandAuditDetails }) {
           &lt;U+XXXX&gt;.
         </div>
       )}
-      <pre className="mt-2 max-h-96 overflow-auto rounded bg-muted p-2 text-xs">{listing}</pre>
+      <pre className="bg-muted mt-2 max-h-96 overflow-auto rounded p-2 text-xs">{listing}</pre>
     </div>
   )
 }
@@ -145,7 +145,7 @@ export function CommandDetails({ details }: { details: string | null | undefined
       )}
       <div className="break-all" data-testid="audit-command">
         <span className="text-muted-foreground">Command:</span>{' '}
-        <code className="rounded border bg-secondary px-1 py-0.5">{command.command}</code>
+        <code className="bg-secondary rounded border px-1 py-0.5">{command.command}</code>
       </div>
       {command.env && (
         <div className="break-words" data-testid="audit-command-env">
@@ -158,7 +158,7 @@ export function CommandDetails({ details }: { details: string | null | undefined
         </div>
       )}
       {command.write && (
-        <div className="font-medium text-destructive" data-testid="audit-command-write">
+        <div className="text-destructive font-medium" data-testid="audit-command-write">
           Can change data: run with --write, so it got the real values of the read-only env vars.
         </div>
       )}

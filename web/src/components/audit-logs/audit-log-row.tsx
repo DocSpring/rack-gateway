@@ -51,7 +51,7 @@ export function AuditLogRow({ log, index, onClick }: AuditLogRowProps) {
   )
 
   return (
-    <TableRow className="cursor-pointer hover:bg-accent/50" key={rowKey} onClick={handleRowClick}>
+    <TableRow className="hover:bg-accent/50 cursor-pointer" key={rowKey} onClick={handleRowClick}>
       <TableCell>
         <ActorCell log={log} />
       </TableCell>
@@ -92,7 +92,7 @@ function ActorCell({ log }: { log: AuditLogRecord }) {
   if (tokenInfo.hasToken) {
     return (
       <div>
-        <div className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wide">
+        <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
           API Token
         </div>
         <div className="font-medium">{tokenInfo.displayName || 'API Token'}</div>

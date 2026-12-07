@@ -7,7 +7,7 @@ test('app services page can scale a service and stop a process', async ({ page }
   await login(page)
 
   await page.goto(WebRoute('apps/rack-gateway/services'))
-  const servicesTitle = page.locator('[data-slot="card-title"]', { hasText: /^Services$/ })
+  const servicesTitle = page.locator('[data-slot="card-title"]', { hasText: /^Services$/u })
   await expect(servicesTitle).toBeVisible()
 
   const workerRow = page.getByTestId('service-row-worker-gj')

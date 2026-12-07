@@ -104,7 +104,7 @@ export function SlackCard({
 
             <div className="space-y-6">
               <div>
-                <h3 className="font-semibold text-lg">Channel Configuration</h3>
+                <h3 className="text-lg font-semibold">Channel Configuration</h3>
                 <p className="text-muted-foreground text-sm">
                   Configure which channels receive audit log notifications
                 </p>
@@ -136,7 +136,7 @@ export function SlackCard({
 
             <div className="space-y-4 border-t pt-6">
               <div>
-                <h3 className="font-semibold text-lg">Alert Configuration</h3>
+                <h3 className="text-lg font-semibold">Alert Configuration</h3>
                 <p className="text-muted-foreground text-sm">
                   Configure dedicated alerts for specific events
                 </p>
@@ -153,7 +153,7 @@ export function SlackCard({
           </div>
         ) : (
           <div className="flex flex-col gap-4 pb-4">
-            <p className="mb-4 text-muted-foreground text-sm">
+            <p className="text-muted-foreground mb-4 text-sm">
               Connect your Slack workspace to receive notifications for security events and deploy
               approvals.
             </p>

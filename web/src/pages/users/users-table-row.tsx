@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { UserMetaCell } from '@/components/user-meta-cell'
 import { UserActions } from '@/pages/users/user-actions'
-import { AVAILABLE_ROLES, isUserLocked, type User } from '@/pages/users/user-utils'
+import type { User } from '@/pages/users/user-utils'
+import { AVAILABLE_ROLES, isUserLocked } from '@/pages/users/user-utils'
 
 interface UsersTableRowProps {
   user: User

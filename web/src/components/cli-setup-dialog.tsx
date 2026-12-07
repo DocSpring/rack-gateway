@@ -36,7 +36,7 @@ export function CliSetupDialog({
               'git clone git@github.com:DocSpring/rack-gateway.git\ncd rack-gateway\n./scripts/install.sh'
             }
           >
-            <div className="rounded-md border bg-muted p-3 font-mono text-xs">
+            <div className="bg-muted rounded-md border p-3 font-mono text-xs">
               <div>git clone git@github.com:DocSpring/rack-gateway.git</div>
               <div className="mt-1">cd rack-gateway</div>
               <div className="mt-1">./scripts/install.sh</div>
@@ -45,7 +45,7 @@ export function CliSetupDialog({
 
           <p className="pt-1">Authenticate the CLI against this gateway:</p>
           <CodeBlockCopy code={`rack-gateway login ${rackAlias.toLowerCase()} ${gatewayOrigin}`}>
-            <div className="rounded-md border bg-muted p-3 font-mono text-xs">
+            <div className="bg-muted rounded-md border p-3 font-mono text-xs">
               <div>
                 rack-gateway login {rackAlias.toLowerCase()} {gatewayOrigin}
               </div>

@@ -91,7 +91,7 @@ export function CommandJustificationCard({
             onChange={(event) => updateMutation.mutate(event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">Require a justification for every command</span>
+          <span className="text-sm font-medium">Require a justification for every command</span>
           <SourceIndicator setting={setting} />
         </label>
         {hasStoredValue(setting) && (

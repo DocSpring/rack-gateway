@@ -231,7 +231,7 @@ export const test = base.extend<{ expectedErrors: ExpectedError[] }>({
         } catch {
           // Ignore parse errors - body might not be text
         }
-        const snippet = body ? body.slice(0, 200).replace(/\s+/g, ' ').trim() : ''
+        const snippet = body ? body.slice(0, 200).replace(/\s+/gu, ' ').trim() : ''
 
         if (status === 403 && snippet.includes('mfa_enrollment_required')) {
           return
@@ -251,11 +251,11 @@ export const test = base.extend<{ expectedErrors: ExpectedError[] }>({
       const text = msg.text()
       // Suppress generic 401 console noise entirely (expected before login)
       const isGeneric401 =
-        /the server responded with a status of 401 \(Unauthorized\)\s*$/i.test(text) ||
-        /\b401\b/i.test(text)
+        /the server responded with a status of 401 \(Unauthorized\)\s*$/iu.test(text) ||
+        /\b401\b/iu.test(text)
       if (isGeneric401) return
       // Suppress generic 403 console noise (expected MFA/auth checks)
-      const isGeneric403 = /status of 403 \(Forbidden\)/i.test(text)
+      const isGeneric403 = /status of 403 \(Forbidden\)/iu.test(text)
       if (isGeneric403) return
       if (msg.type() === 'debug' && text.includes('[vite] connect')) return
       if (
@@ -265,7 +265,7 @@ export const test = base.extend<{ expectedErrors: ExpectedError[] }>({
         return
 
       // For CSP violations, print full error with stack trace
-      if (msg.type() === 'error' && /Content Security Policy|CSP/i.test(text)) {
+      if (msg.type() === 'error' && /Content Security Policy|CSP/iu.test(text)) {
         console.log('console:', msg.type(), text)
         const loc = msg.location()
         console.log(`  at ${loc.url}:${loc.lineNumber}:${loc.columnNumber}`)
@@ -282,14 +282,14 @@ export const test = base.extend<{ expectedErrors: ExpectedError[] }>({
         }
 
         // Ignore all 401/Unauthorized console errors (expected before login)
-        const is401 = /\b401\b/i.test(text) || /Unauthorized/i.test(text)
+        const is401 = /\b401\b/iu.test(text) || /Unauthorized/iu.test(text)
         if (is401) return
-        if (/mfa_enrollment_required/i.test(text)) return
+        if (/mfa_enrollment_required/iu.test(text)) return
         // Ignore generic 400 errors (likely from WebAuthn when no method enrolled in E2E mode)
-        const isGeneric400 = /status of 400 \(Bad Request\)/i.test(text)
+        const isGeneric400 = /status of 400 \(Bad Request\)/iu.test(text)
         if (isGeneric400) return
         const isDevModule502 =
-          /status of 502 \(Bad Gateway\)/i.test(text) && text.includes(WebRoute('/'))
+          /status of 502 \(Bad Gateway\)/iu.test(text) && text.includes(WebRoute('/'))
         if (isDevModule502) return
         errors.push(`console.${msg.type()}: ${text}`)
       }

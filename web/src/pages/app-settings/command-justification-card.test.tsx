@@ -24,10 +24,10 @@ function renderCard(settings: AppSettingsResponse, gatewayWide?: SettingsSetting
   )
 }
 
-const gatewayWideNote = /The gateway-wide setting requires a justification/
+const gatewayWideNote = /The gateway-wide setting requires a justification/u
 
 const checkbox = () =>
-  screen.getByRole('checkbox', { name: /Require a justification for every command/ })
+  screen.getByRole('checkbox', { name: /Require a justification for every command/u })
 
 describe('CommandJustificationCard', () => {
   beforeEach(() => {

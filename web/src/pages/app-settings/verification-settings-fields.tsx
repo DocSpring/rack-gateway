@@ -58,7 +58,7 @@ export function VerificationSettingsFields({
     <div className="space-y-4">
       {displayGithubVerification && missing && (
         <p
-          className="rounded-md border border-destructive/50 p-3 text-destructive text-sm"
+          className="border-destructive/50 text-destructive rounded-md border p-3 text-sm"
           role="alert"
         >
           Deploy approval requests for this app are refused: GitHub verification is on, but{' '}
@@ -75,7 +75,7 @@ export function VerificationSettingsFields({
             onChange={(event) => onToggleGithubVerification(event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">Enable GitHub verification</span>
+          <span className="text-sm font-medium">Enable GitHub verification</span>
           <SourceIndicator setting={settings?.github_verification} />
         </label>
         <p className="text-muted-foreground text-xs">
@@ -91,7 +91,7 @@ export function VerificationSettingsFields({
             onChange={(event) => onToggleAllowDeployFromDefaultBranch(event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">Allow deploy from default branch</span>
+          <span className="text-sm font-medium">Allow deploy from default branch</span>
           <SourceIndicator setting={settings?.allow_deploy_from_default_branch} />
         </label>
         <p className="text-muted-foreground text-xs">
@@ -107,7 +107,7 @@ export function VerificationSettingsFields({
             onChange={(event) => onToggleRequirePRForBranch(event.target.checked)}
             type="checkbox"
           />
-          <span className="font-medium text-sm">Require PR for branch</span>
+          <span className="text-sm font-medium">Require PR for branch</span>
           <SourceIndicator setting={settings?.require_pr_for_branch} />
         </label>
         <p className="text-muted-foreground text-xs">
@@ -128,7 +128,7 @@ export function VerificationSettingsFields({
           />
           <SourceIndicator setting={settings?.default_branch} />
         </div>
-        <p className="mt-1 text-muted-foreground text-xs">
+        <p className="text-muted-foreground mt-1 text-xs">
           The default branch name for the app&apos;s repository
         </p>
       </div>
@@ -137,7 +137,7 @@ export function VerificationSettingsFields({
         <Label htmlFor="verify-git-commit-mode">Git Commit Verification Mode</Label>
         <div className="flex items-center gap-2">
           <select
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
             disabled={sectionDisabled || isSetByEnv(settings?.verify_git_commit_mode)}
             id="verify-git-commit-mode"
             onChange={(event) => onChangeVerifyGitCommitMode(event.target.value)}
@@ -148,7 +148,7 @@ export function VerificationSettingsFields({
           </select>
           <SourceIndicator setting={settings?.verify_git_commit_mode} />
         </div>
-        <p className="mt-1 text-muted-foreground text-xs">
+        <p className="text-muted-foreground mt-1 text-xs">
           How strictly to verify git commits when deploying
         </p>
       </div>

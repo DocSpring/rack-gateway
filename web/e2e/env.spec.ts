@@ -9,13 +9,13 @@ test('app environment management: reveal secret and save change', async ({ page 
   await login(page)
 
   await page.goto(WebRoute('apps/rack-gateway/env'))
-  const envTitle = page.locator('[data-slot="card-title"]', { hasText: /^Environment$/ })
+  const envTitle = page.locator('[data-slot="card-title"]', { hasText: /^Environment$/u })
   await expect(envTitle).toBeVisible()
-  await expect(page.getByText(/Loading environment…/i)).toBeHidden()
+  await expect(page.getByText(/Loading environment…/iu)).toBeHidden()
 
   // Secret key initially masked
   const secretRow = page.locator('[data-env-key="SECRET_KEY"]').first()
-  const secretReveal = secretRow.getByRole('button', { name: /Reveal secret/i })
+  const secretReveal = secretRow.getByRole('button', { name: /Reveal secret/iu })
   await expect(secretReveal).toBeVisible()
   await secretReveal.click()
 
@@ -36,9 +36,9 @@ test('app environment management: reveal secret and save change', async ({ page 
       response.status() === 200
   )
   await clearStepUpSessions()
-  await page.getByRole('button', { name: /Save Changes/i }).click()
+  await page.getByRole('button', { name: /Save Changes/iu }).click()
   await satisfyMFAStepUpModal(page, { email: 'admin@example.com', secret, require: true })
   await waitForSave
 
-  await expect(page.getByText(/Environment updated/i).first()).toBeVisible()
+  await expect(page.getByText(/Environment updated/iu).first()).toBeVisible()
 })

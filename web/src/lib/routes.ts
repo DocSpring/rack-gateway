@@ -17,7 +17,7 @@ const join = (prefix: string, path = ''): string => {
 export const APIRoute = (path = ''): string => join(API_PREFIX, path)
 export const WebRoute = (path = ''): string => join(WEB_PREFIX, path)
 
-const SUFFIX_SEPARATOR = /[?#]/
+const SUFFIX_SEPARATOR = /[?#]/u
 
 const splitPathAndSuffix = (value: string): [string, string] => {
   const index = value.search(SUFFIX_SEPARATOR)

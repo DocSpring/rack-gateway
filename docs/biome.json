@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -20,7 +20,7 @@
     "lineWidth": 100
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/node_modules", "!**/.astro"]
+    "includes": ["**", "!**/dist", "!**/node_modules", "!**/.astro", "!**/*.md", "!**/*.{yml,yaml}"]
   },
   "overrides": [
     {

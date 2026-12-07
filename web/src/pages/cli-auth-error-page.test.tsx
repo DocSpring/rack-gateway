@@ -27,7 +27,7 @@ describe('CLIAuthErrorPage', () => {
   it('shows the generic message for an unknown code without echoing it', () => {
     renderWithSearch('?error=Call+555-0100+to+restore+access')
     expect(screen.getByRole('heading', { name: 'CLI login failed' })).toBeInTheDocument()
-    expect(screen.queryByText(/555-0100/)).toBeNull()
+    expect(screen.queryByText(/555-0100/u)).toBeNull()
   })
 
   it('does not treat object prototype keys as known codes', () => {

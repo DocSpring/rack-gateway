@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
-
-import { type AuditLogRecord, AuditLogsPane } from '@/components/audit-logs-pane'
+import type { AuditLogRecord } from '@/components/audit-logs-pane'
+import { AuditLogsPane } from '@/components/audit-logs-pane'
 import { useCan } from '@/hooks/use-can'
 import { api } from '@/lib/api'
 import { apiPath } from '@/lib/api-path'
@@ -218,8 +218,8 @@ export function AuditPage({ userId, userEmail, showVerification = false }: Audit
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="font-bold text-3xl">{title}</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1 className="text-3xl font-bold">{title}</h1>
+        <p className="text-muted-foreground mt-2">
           Monitor all gateway activity and access patterns
         </p>
       </div>

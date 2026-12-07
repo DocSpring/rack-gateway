@@ -1,7 +1,8 @@
-import { type ComponentPropsWithoutRef, forwardRef, useEffect, useMemo, useRef } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
+import { forwardRef, useEffect, useMemo, useRef } from 'react'
 import { cn } from '@/lib/utils'
 
-const DIGIT_REGEX = /^\d+$/
+const DIGIT_REGEX = /^\d+$/u
 
 type OTPInputProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'onChange'> & {
   value: string
@@ -55,7 +56,7 @@ export const OTPInput = forwardRef<HTMLFieldSetElement, OTPInputProps>(
 
     const handleInputChange = (index: number, inputValue: string) => {
       // Only allow digits
-      const digit = inputValue.replace(/\D/g, '').slice(-1)
+      const digit = inputValue.replace(/\D/gu, '').slice(-1)
 
       // Build new value
       const newValue = paddedValue.split('')
@@ -109,7 +110,7 @@ export const OTPInput = forwardRef<HTMLFieldSetElement, OTPInputProps>(
 
     const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
       event.preventDefault()
-      const pastedText = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, length)
+      const pastedText = event.clipboardData.getData('text').replace(/\D/gu, '').slice(0, length)
 
       if (pastedText) {
         onChange(pastedText)
@@ -141,8 +142,8 @@ export const OTPInput = forwardRef<HTMLFieldSetElement, OTPInputProps>(
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             autoCorrect="off"
             className={cn(
-              'h-14 w-12 rounded-lg border-2 border-input bg-background text-center font-mono text-2xl transition-all',
-              'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20',
+              'border-input bg-background h-14 w-12 rounded-lg border-2 text-center font-mono text-2xl transition-all',
+              'focus:border-primary focus:ring-primary/20 focus:ring-2 focus:outline-none',
               'disabled:cursor-not-allowed disabled:opacity-50',
               paddedValue[index] && 'border-primary'
             )}

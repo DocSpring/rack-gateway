@@ -20,7 +20,7 @@ test.describe('Redirect after login', () => {
     await page.goto(targetPath)
 
     // Should redirect to login page with returnTo parameter
-    await expect(page).toHaveURL(/\/app\/login\?returnTo=/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/login\?returnTo=/u, { timeout: 10_000 })
 
     const url = new URL(page.url())
     const returnTo = url.searchParams.get('returnTo')
@@ -35,7 +35,7 @@ test.describe('Redirect after login', () => {
     await page.goto(targetPath)
 
     // Should redirect to login page with returnTo parameter
-    await expect(page).toHaveURL(/\/app\/login\?returnTo=/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/login\?returnTo=/u, { timeout: 10_000 })
 
     // Complete the OAuth login flow (click button and select user)
     await clickLoginButton(page)
@@ -75,7 +75,7 @@ test.describe('Redirect after login', () => {
     await expect(page).toHaveURL(targetPath, { timeout: 10_000 })
 
     // Verify we're actually on the deploy approvals page
-    await expect(page.getByRole('heading', { name: /Deploy Approvals/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Deploy Approvals/iu })).toBeVisible()
   })
 
   test('invalid returnTo (external URL) is ignored and redirects to default page', async ({
@@ -155,7 +155,7 @@ test.describe('Redirect after login', () => {
     await page.goto(targetPath)
 
     // Should redirect to login with returnTo
-    await expect(page).toHaveURL(/\/app\/login\?returnTo=/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/login\?returnTo=/u, { timeout: 10_000 })
     expect(new URL(page.url()).searchParams.get('returnTo')).toBe(targetPath)
 
     // Complete OAuth flow
@@ -192,7 +192,7 @@ test.describe('Redirect after login', () => {
 
     // Should redirect to the original target path, not the default
     await expect(page).toHaveURL(targetPath, { timeout: 10_000 })
-    await expect(page.getByRole('heading', { name: /Users/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Users/iu })).toBeVisible()
   })
 
   test('returnTo works for already-logged-in user navigating to new protected page', async ({
@@ -214,7 +214,7 @@ test.describe('Redirect after login', () => {
     await page.goto(targetPath)
 
     // Should redirect to login with returnTo
-    await expect(page).toHaveURL(/\/app\/login\?returnTo=/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/login\?returnTo=/u, { timeout: 10_000 })
     expect(new URL(page.url()).searchParams.get('returnTo')).toBe(targetPath)
 
     // Complete OAuth flow (MFA already enrolled in database)
@@ -233,7 +233,7 @@ test.describe('Redirect after login', () => {
       .toBeTruthy()
 
     // Should be redirected to MFA challenge page (user is enrolled but new session needs verification)
-    await expect(page).toHaveURL(/\/app\/auth\/mfa\/challenge/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/auth\/mfa\/challenge/u, { timeout: 10_000 })
 
     // Complete MFA challenge on the challenge page (not a modal)
     const { getUserMfaSecret } = await import('./db')
@@ -247,7 +247,7 @@ test.describe('Redirect after login', () => {
 
     // Auto-submits when all 6 digits are entered, wait for redirect to target page
     await expect(page).toHaveURL(targetPath, { timeout: 10_000 })
-    await expect(page.getByRole('heading', { name: /API Tokens/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /API Tokens/iu })).toBeVisible()
   })
 
   // A Slack message links to its audit entry (?entry=<id>). Someone whose session has expired signs in and comes
@@ -262,7 +262,7 @@ test.describe('Redirect after login', () => {
     await page.context().clearCookies()
     await page.goto(`${auditLogs}?entry=${entryId}`)
 
-    await expect(page).toHaveURL(/\/app\/login\?returnTo=/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/login\?returnTo=/u, { timeout: 10_000 })
     const returnTo = new URL(new URL(page.url()).searchParams.get('returnTo') ?? '', page.url())
     expect(returnTo.pathname).toBe(auditLogs)
     expect(returnTo.searchParams.get('entry')).toBe(entryId)
@@ -272,7 +272,7 @@ test.describe('Redirect after login', () => {
     await expect(userCard).toBeVisible()
     await userCard.click()
 
-    await expect(page).toHaveURL(/\/app\/auth\/mfa\/challenge/, { timeout: 10_000 })
+    await expect(page).toHaveURL(/\/app\/auth\/mfa\/challenge/u, { timeout: 10_000 })
     const secret = await getUserMfaSecret(ADMIN_EMAIL)
     if (!secret) throw new Error('No MFA secret found for admin@example.com')
     const { generateSync } = await import('otplib')

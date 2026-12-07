@@ -8,7 +8,7 @@ test.describe('Configure CLI dialog', () => {
     await ensureMfaEnrollment(page)
     await page.goto(WebRoute('rack'))
 
-    await page.getByRole('button', { name: /Configure CLI/i }).click()
+    await page.getByRole('button', { name: /Configure CLI/iu }).click()
 
     const dialog = page.getByRole('dialog', { name: 'Configure CLI' })
     await expect(dialog).toBeVisible()

@@ -1,14 +1,3 @@
-// Minimal field API type for permissions field (avoids importing heavy generics)
-interface PermissionsFieldApi {
-  state: { value: string[]; meta: { errors: unknown[] } }
-  setValue: (next: string[]) => void
-  [key: string]: unknown
-}
-
-function asPermissionsFieldApi(f: unknown): PermissionsFieldApi {
-  return f as PermissionsFieldApi
-}
-
 import { useForm } from '@tanstack/react-form'
 import { Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -23,7 +12,7 @@ import {
   DialogTitle,
 } from '../../components/ui/dialog'
 import { Input } from '../../components/ui/input'
-import { Label } from '../../components/ui/label'
+import { GroupLabel, Label } from '../../components/ui/label'
 import { TooltipProvider } from '../../components/ui/tooltip'
 import { useStepUp } from '../../contexts/step-up-context'
 import { tokenFormSchema } from '../../lib/validation'
@@ -31,6 +20,17 @@ import { TokenPermissionsEditor } from './permission-components'
 import { findMatchingRole, normalizePermissions } from './permission-utils'
 import type { TokenPermissionMetadata, TokenRoleInfo } from './types'
 import { useTokenMutations } from './use-token-mutations'
+
+// Minimal field API type for permissions field (avoids importing heavy generics)
+interface PermissionsFieldApi {
+  state: { value: string[]; meta: { errors: unknown[] } }
+  setValue: (next: string[]) => void
+  [key: string]: unknown
+}
+
+function asPermissionsFieldApi(f: unknown): PermissionsFieldApi {
+  return f as PermissionsFieldApi
+}
 
 export function CreateTokenDialog({
   isOpen,
@@ -175,9 +175,9 @@ export function CreateTokenDialog({
           {createdToken ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Token UUID</Label>
+                <GroupLabel>Token UUID</GroupLabel>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 break-all rounded-md bg-muted p-3 font-mono text-sm">
+                  <div className="bg-muted flex-1 rounded-md p-3 font-mono text-sm break-all">
                     {createdTokenUuid}
                   </div>
                   <Button
@@ -192,9 +192,9 @@ export function CreateTokenDialog({
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Token Secret</Label>
+                <GroupLabel>Token Secret</GroupLabel>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 break-all rounded-md bg-muted p-3 font-mono text-sm">
+                  <div className="bg-muted flex-1 rounded-md p-3 font-mono text-sm break-all">
                     {createdToken}
                   </div>
                   <Button

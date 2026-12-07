@@ -17,8 +17,8 @@ function AppRoot() {
 
 function ErrorFallback() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-muted-foreground text-sm">
-      <p className="font-semibold text-base text-foreground">Something went wrong</p>
+    <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-sm">
+      <p className="text-foreground text-base font-semibold">Something went wrong</p>
       <p>
         Please refresh the page. If the issue continues, contact an administrator so we can take a
         look.
@@ -35,7 +35,7 @@ const rootContent = sentryActive ? (
   <AppRoot />
 )
 
-const rootElement = document.getElementById('root')
+const rootElement = document.querySelector('#root')
 if (!rootElement) {
   throw new Error('Root element not found')
 }

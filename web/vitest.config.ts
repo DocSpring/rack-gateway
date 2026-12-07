@@ -1,5 +1,6 @@
 import path from 'node:path'
-import { defineConfig, type ViteUserConfigExport } from 'vitest/config'
+import type { ViteUserConfigExport } from 'vitest/config'
+import { defineConfig } from 'vitest/config'
 
 const config: ViteUserConfigExport = {
   resolve: {

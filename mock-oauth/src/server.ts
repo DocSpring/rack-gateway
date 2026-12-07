@@ -2,7 +2,8 @@ import { createServer } from "node:http";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import cors from "cors";
-import express, { type Express, type Request, type Response } from "express";
+import type { Express, Request, Response } from "express";
+import express from "express";
 
 import { DEFAULT_PORT, TOPICS } from "./constants.js";
 import { logger } from "./logger.js";

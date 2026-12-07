@@ -34,7 +34,7 @@ export function DateTimePickerField({
   const timeMin = minValue && minParts.datePart === datePart ? minParts.timePart : undefined
   const timeMax = maxValue && maxParts.datePart === datePart ? maxParts.timePart : undefined
 
-  const safeLabel = label.toLowerCase().replace(/\s+/g, '-')
+  const safeLabel = label.toLowerCase().replace(/\s+/gu, '-')
   const dateInputId = `${safeLabel}-date`
   const timeInputId = `${safeLabel}-time`
 
@@ -66,7 +66,7 @@ export function DateTimePickerField({
         <Popover onOpenChange={setOpen} open={open}>
           <PopoverTrigger asChild>
             <Button
-              className="absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 p-0 text-muted-foreground hover:bg-transparent focus-visible:ring-1 dark:text-muted-foreground"
+              className="text-muted-foreground dark:text-muted-foreground absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 p-0 hover:bg-transparent focus-visible:ring-1"
               variant="ghost"
             >
               <CalendarIcon className="h-4 w-4" />
@@ -103,7 +103,7 @@ export function DateTimePickerField({
           {label} time
         </Label>
         <Input
-          className="bg-background font-mono text-sm sm:w-[120px] dark:bg-background [&::-webkit-calendar-picker-indicator]:hidden dark:[&::-webkit-calendar-picker-indicator]:invert"
+          className="bg-background dark:bg-background font-mono text-sm sm:w-[120px] [&::-webkit-calendar-picker-indicator]:hidden dark:[&::-webkit-calendar-picker-indicator]:invert"
           id={timeInputId}
           max={timeMax || undefined}
           min={timeMin || undefined}

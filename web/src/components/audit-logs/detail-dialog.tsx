@@ -104,13 +104,13 @@ export function AuditLogDetailDialog({ entry, onClose }: AuditLogDetailDialogPro
             {entry.command && (
               <div className="break-all">
                 <span className="text-muted-foreground">Command:</span>{' '}
-                <code className="rounded border bg-secondary px-1 py-0.5">{entry.command}</code>
+                <code className="bg-secondary rounded border px-1 py-0.5">{entry.command}</code>
               </div>
             )}
             <CommandDetails details={entry.details} />
             <div className="break-all">
               <span className="text-muted-foreground">Details:</span>
-              <pre className="mt-2 max-h-64 overflow-auto rounded bg-muted p-2 text-xs">
+              <pre className="bg-muted mt-2 max-h-64 overflow-auto rounded p-2 text-xs">
                 {formatDetails(entry.details)}
               </pre>
             </div>

@@ -1,4 +1,5 @@
-import { exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
+import type { JWK } from "jose";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { v4 as uuidv4 } from "uuid";
 
 import { DEFAULT_PORT, TOPICS } from "./constants.js";

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-
-import { api, type DeployApprovalRequest } from '@/lib/api'
+import type { DeployApprovalRequest } from '@/lib/api'
+import { api } from '@/lib/api'
 import { apiPath } from '@/lib/api-path'
 import { buildCircleCIPipelineUrl, extractCircleCIMetadata } from '@/lib/ci-utils'
 

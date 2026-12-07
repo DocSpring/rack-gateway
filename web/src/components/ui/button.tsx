@@ -1,25 +1,28 @@
 import { Slot } from '@radix-ui/react-slot'
-import { cva, type VariantProps } from 'class-variance-authority'
+import type { VariantProps } from 'class-variance-authority'
+import { cva } from 'class-variance-authority'
 import { forwardRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md' +
-    'font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-1' +
-    'focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed' +
+  [
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md whitespace-nowrap',
+    'text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none',
+    'focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed',
     '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  ],
   {
     variants: {
       variant: {
-        default: 'bg-primary text-white shadow hover:bg-primary/90 disabled:text-white/50',
+        default: 'bg-primary hover:bg-primary/90 text-white shadow disabled:text-white/50',
         destructive:
-          'bg-destructive text-white shadow-sm hover:bg-destructive/90 disabled:text-white/50',
+          'bg-destructive hover:bg-destructive/90 text-white shadow-sm disabled:text-white/50',
         success: 'bg-green-600 text-white shadow-sm hover:bg-green-700 disabled:text-white/50',
         outline:
-          'border border-gray-500 bg-transparent shadow-sm hover:bg-accent hover:text-accent-foreground disabled:opacity-50',
+          'hover:bg-accent hover:text-accent-foreground border border-gray-500 bg-transparent shadow-sm disabled:opacity-50',
         secondary:
-          'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 disabled:opacity-50',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm disabled:opacity-50',
         ghost: 'hover:bg-accent hover:text-accent-foreground disabled:opacity-50',
         link: 'text-link underline-offset-4 hover:underline disabled:opacity-50',
       },

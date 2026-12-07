@@ -11,8 +11,8 @@ import { useHttpClient } from './http-client-context'
 type InterceptorError = AxiosError & { suppressToast?: boolean }
 
 // Pre-compiled regex for performance (used in handleUnauthorized)
-const TRAILING_SLASH_REGEX = /\/$/
-const MULTIPLE_SLASHES_REGEX = /\/+/g
+const TRAILING_SLASH_REGEX = /\/$/u
+const MULTIPLE_SLASHES_REGEX = /\/+/gu
 
 const shouldSuppressError = (error: InterceptorError): boolean => {
   const suppressGlobal = (error?.config as { __suppressGlobalError?: boolean } | undefined)

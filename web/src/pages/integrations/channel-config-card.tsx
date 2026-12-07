@@ -1,10 +1,11 @@
 import { Loader2, X } from 'lucide-react'
-import { type ChangeEvent, useCallback } from 'react'
+import type { ChangeEvent } from 'react'
+import { useCallback, useId } from 'react'
 
 import { StringArrayInput } from '@/components/settings/string-array-input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
+import { GroupLabel, Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 
 import type { ChannelConfig, SlackChannel } from '@/pages/integrations/slack-types'
@@ -34,6 +35,7 @@ export function ChannelConfigCard({
   isUpdating,
   isTesting,
 }: ChannelConfigCardProps) {
+  const actionsLabelId = useId()
   const handleActionsChange = useCallback(
     (newActions: string[]) => {
       if (newActions.length > config.actions.length) {
@@ -121,8 +123,8 @@ export function ChannelConfigCard({
           </div>
         </div>
 
-        <div className="space-y-2">
-          <Label>Action Patterns</Label>
+        <fieldset aria-labelledby={actionsLabelId} className="min-w-0 space-y-2">
+          <GroupLabel id={actionsLabelId}>Action Patterns</GroupLabel>
           <StringArrayInput
             disabled={isUpdating}
             onChange={handleActionsChange}
@@ -133,7 +135,7 @@ export function ChannelConfigCard({
             Use glob patterns like <code>mfa.*</code> to match actions. View audit logs to see
             available actions.
           </p>
-        </div>
+        </fieldset>
       </CardContent>
     </Card>
   )

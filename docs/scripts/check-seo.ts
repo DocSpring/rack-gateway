@@ -51,7 +51,7 @@ async function checkImage(name: string, image: string | undefined) {
     problem(name, `og:image ${image} doesn't exist (public/og.png)`);
   } else {
     const size = pngSize(await readFile(file));
-    if (!size || size[0] !== 1200 || size[1] !== 630) {
+    if (size?.[0] !== 1200 || size[1] !== 630) {
       problem(name, `og:image ${image} isn't a 1200×630 PNG`);
     }
   }

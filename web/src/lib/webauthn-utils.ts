@@ -2,16 +2,16 @@
  * WebAuthn encoding/decoding utilities for browser API compatibility
  */
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __e2e_test_mode__: boolean | undefined
+// Set by the gateway's injected script when it runs in E2E test mode.
+function isE2eTestMode(): boolean {
+  return (globalThis as { __e2e_test_mode__?: boolean }).__e2e_test_mode__ === true
 }
 
 /**
  * Convert base64url string to ArrayBuffer for WebAuthn API
  */
 function base64urlToArrayBuffer(base64url: string): ArrayBuffer {
-  const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/')
+  const base64 = base64url.replace(/-/gu, '+').replace(/_/gu, '/')
   const binaryString = atob(base64)
   const bytes = new Uint8Array(binaryString.length)
   for (let i = 0; i < binaryString.length; i++) {
@@ -29,7 +29,7 @@ function arrayBufferToBase64url(buffer: ArrayBuffer): string {
   for (const byte of bytes) {
     binary += String.fromCharCode(byte)
   }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/[=]/g, '')
+  return btoa(binary).replace(/\+/gu, '-').replace(/\//gu, '_').replace(/[=]/gu, '')
 }
 
 /**
@@ -150,7 +150,7 @@ function createBaseMockCredential() {
  * In E2E mode, returns a mock credential to prevent triggering real hardware
  */
 export function getCredential(options: CredentialRequestOptions): Promise<Credential | null> {
-  if (globalThis.__e2e_test_mode__) {
+  if (isE2eTestMode()) {
     // Return a mock PublicKeyCredential that will pass serialization
     const mockCredential = {
       ...createBaseMockCredential(),
@@ -171,7 +171,7 @@ export function getCredential(options: CredentialRequestOptions): Promise<Creden
  * In E2E mode, returns a mock credential to prevent triggering real hardware
  */
 export function createCredential(options: CredentialCreationOptions): Promise<Credential | null> {
-  if (globalThis.__e2e_test_mode__) {
+  if (isE2eTestMode()) {
     // Return a mock PublicKeyCredential that will pass serialization
     const mockCredential = {
       ...createBaseMockCredential(),

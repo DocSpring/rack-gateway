@@ -90,7 +90,7 @@ export function AppBuildsPage() {
           {rows.map((b) => (
             <TableRow key={b.id}>
               <TableCell className="font-mono text-xs">{b.id}</TableCell>
-              <TableCell className="max-w-[420px] whitespace-normal break-words">
+              <TableCell className="max-w-[420px] break-words whitespace-normal">
                 {b.description}
               </TableCell>
               <TableCell>{b.status}</TableCell>

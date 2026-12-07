@@ -1,5 +1,7 @@
-import axios, { type AxiosInstance } from 'axios'
-import { createContext, type PropsWithChildren, useContext, useEffect, useMemo } from 'react'
+import type { AxiosInstance } from 'axios'
+import axios from 'axios'
+import type { PropsWithChildren } from 'react'
+import { createContext, useContext, useEffect, useMemo } from 'react'
 
 import { getCsrfToken } from '@/lib/csrf'
 import { APIRoute } from '@/lib/routes'

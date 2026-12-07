@@ -1,10 +1,5 @@
-import {
-  type AxiosError,
-  AxiosHeaders,
-  type AxiosInstance,
-  type AxiosResponse,
-  type InternalAxiosRequestConfig,
-} from 'axios'
+import type { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import { AxiosHeaders } from 'axios'
 import type { ReactNode } from 'react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -12,21 +7,16 @@ import { useAuth } from '@/contexts/auth-context'
 import { useHttpClient } from '@/contexts/http-client-context'
 import { debugLog } from '@/contexts/step-up-debug'
 import { StepUpDialog } from '@/contexts/step-up-dialog'
+import type { StepUpVerification } from '@/contexts/step-up-helpers'
 import {
   clearMFAHeaders,
   getMFAHeaders,
   isMFAError,
-  type StepUpVerification,
   setMFAHeaders,
   verifyStepUp,
 } from '@/contexts/step-up-helpers'
-import {
-  createCancelledError,
-  retryQueuedRequests,
-  type StepUpAction,
-  StepUpQueue,
-  type StepUpRequest,
-} from '@/contexts/step-up-queue'
+import type { StepUpAction, StepUpRequest } from '@/contexts/step-up-queue'
+import { createCancelledError, retryQueuedRequests, StepUpQueue } from '@/contexts/step-up-queue'
 import { getMFAStatus } from '@/lib/api'
 import type { MFALevel } from '@/lib/generated/mfa-requirements'
 import { getMfaRequirementForRequest } from '@/lib/mfa-preflight'

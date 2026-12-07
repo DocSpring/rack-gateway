@@ -33,12 +33,12 @@ export default defineConfig(() => {
   const gzipCompression = viteCompression({
     algorithm: 'gzip',
     ext: '.gz',
-    filter: (file) => /\.(js|css|html|svg|json)$/i.test(file),
+    filter: (file) => /\.(?:js|css|html|svg|json)$/iu.test(file),
   }) as PluginOption
   const brotliCompression = viteCompression({
     algorithm: 'brotliCompress',
     ext: '.br',
-    filter: (file) => /\.(js|css|html|svg|json)$/i.test(file),
+    filter: (file) => /\.(?:js|css|html|svg|json)$/iu.test(file),
   }) as PluginOption
 
   // Dev-only: redirect root page to gateway for proper token injection

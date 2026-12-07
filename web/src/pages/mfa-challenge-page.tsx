@@ -7,8 +7,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { useMutation } from '@/hooks/use-mutation'
+import type { CLILoginInitiator } from '@/lib/api'
 import {
-  type CLILoginInitiator,
   cancelCliLogin,
   getCliLoginInitiator,
   verifyCliMfa,
@@ -180,7 +180,7 @@ function CLIInitiator({ initiator }: { initiator: CLILoginInitiator | undefined 
   }
   const parts = [device, ipAddress ? `IP ${ipAddress}` : null].filter(Boolean).join(', ')
   return (
-    <p className="text-center text-muted-foreground text-sm" data-testid="cli-login-initiator">
+    <p className="text-muted-foreground text-center text-sm" data-testid="cli-login-initiator">
       Login started from {parts}.{' '}
       {initiator?.client === 'mobile' ? (
         'If you did not just sign in on the Rack Gateway app, cancel this login.'
@@ -279,7 +279,7 @@ export function MFAChallengePage() {
   const title = challengeTitle(mode, initiator)
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-10">
+    <div className="bg-background flex min-h-screen items-center justify-center px-6 py-10">
       <Card className="w-full max-w-xl">
         <CardHeader className="space-y-3 text-center">
           <CardTitle className="text-center">{title}</CardTitle>

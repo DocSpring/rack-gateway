@@ -65,7 +65,7 @@ export function ThemeToggle() {
 
   return (
     <button
-      className="cursor-pointer p-2 text-foreground transition-colors hover:text-muted-foreground"
+      className="text-foreground hover:text-muted-foreground cursor-pointer p-2 transition-colors"
       onClick={toggleTheme}
       title={getTitle()}
       type="button"

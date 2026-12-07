@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/use-toast'
 import { useMutation } from '@/hooks/use-mutation'
-import { type DeviceKey, deleteDeviceKey, listDeviceKeys } from '@/lib/device-keys-api'
+import type { DeviceKey } from '@/lib/device-keys-api'
+import { deleteDeviceKey, listDeviceKeys } from '@/lib/device-keys-api'
 import { QUERY_KEYS } from '@/lib/query-keys'
 
 const PLATFORM_LABELS: Record<string, string> = { ios: 'iPhone', android: 'Android' }
@@ -48,7 +49,7 @@ export function PhonesCard() {
         <ul className="divide-y">
           {keys.map((key) => (
             <li className="flex flex-wrap items-center gap-3 py-3" key={key.id}>
-              <Smartphone className="size-4 text-muted-foreground" />
+              <Smartphone className="text-muted-foreground size-4" />
               <div className="min-w-[160px] flex-1">
                 <div className="font-medium">{key.label}</div>
                 <div className="text-muted-foreground text-xs">

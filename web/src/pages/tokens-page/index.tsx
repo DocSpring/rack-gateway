@@ -119,8 +119,8 @@ function TokensPageInner() {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="font-bold text-3xl">API Tokens</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1 className="text-3xl font-bold">API Tokens</h1>
+        <p className="text-muted-foreground mt-2">
           {can(PERMISSIONS.apiTokenManage)
             ? 'Manage API tokens for programmatic access to the gateway'
             : 'Your API tokens for programmatic access to the gateway. A token can never do more than your role allows.'}

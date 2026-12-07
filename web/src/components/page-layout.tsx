@@ -12,8 +12,8 @@ export function PageLayout({
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="font-bold text-3xl">{title}</h1>
-        {description ? <p className="mt-2 text-muted-foreground">{description}</p> : null}
+        <h1 className="text-3xl font-bold">{title}</h1>
+        {description ? <p className="text-muted-foreground mt-2">{description}</p> : null}
       </div>
       {children}
     </div>

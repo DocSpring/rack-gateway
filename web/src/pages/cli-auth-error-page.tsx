@@ -94,7 +94,7 @@ export function CLIAuthErrorPage() {
     <AuthResultCard description={info.description} status="error" title={info.title}>
       <p className="text-muted-foreground text-sm">
         Return to your terminal and run
-        <code className="mx-1 rounded bg-muted px-1 py-0.5">rack-gateway login</code>
+        <code className="bg-muted mx-1 rounded px-1 py-0.5">rack-gateway login</code>
         to try again.
       </p>
     </AuthResultCard>

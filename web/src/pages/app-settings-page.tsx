@@ -40,7 +40,7 @@ export function AppSettingsPage() {
     return (
       <div>
         <div className="flex h-64 items-center justify-center">
-          <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
+          <RefreshCw className="text-muted-foreground h-8 w-8 animate-spin" />
         </div>
       </div>
     )
@@ -49,7 +49,7 @@ export function AppSettingsPage() {
   return (
     <div>
       {error ? (
-        <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-destructive text-sm">
+        <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
           Failed to load settings
         </div>
       ) : null}
