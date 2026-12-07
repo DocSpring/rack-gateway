@@ -71,7 +71,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "autoprefixer": "^10.7.1",
-    "jsdom": "^30.1.2",
+    "jsdom": "^31.0.1",
     "knip": "^6.49.0",
     "orval": "^8.50.0",
     "otplib": "^13.6.0",
