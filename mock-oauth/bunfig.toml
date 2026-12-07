@@ -1,0 +1,4 @@
+# Resolve only package versions published at least 7 days ago, transitive ones included
+# (see "Upgrading Dependencies" in AGENTS.md).
+[install]
+minimumReleaseAge = 604800

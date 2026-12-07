@@ -129,6 +129,11 @@ exception: take the fixed version straight away.
 - Check the publish date before you pick a version (npm registry `time`, `proxy.golang.org/<module>/@v/<version>.info`,
   GitHub release dates, Docker Hub tag dates). `bun install` keeps any version already in `bun.lock`, so regenerate a
   lockfile from scratch when you need every transitive package re-resolved.
+- Dependabot's `cooldown` covers only the package it bumps, not the packages that one pulls in, so check those too:
+  a jsdom bump resolved an undici released three days earlier. Each bun project's `bunfig.toml` sets
+  `minimumReleaseAge` to 7 days, which makes Bun skip newer versions whenever it resolves one; it doesn't touch
+  versions already in `bun.lock`. To take a security fix sooner, add the package to `minimumReleaseAgeExcludes` and
+  say why.
 - The CLI embeds the Convox CLI (`github.com/convox/convox/pkg/cli`), which pulls in Kubernetes and cloud provider
   SDKs. `go get -u ./...` moves them past what Convox's code compiles against, so upgrade the other modules one by
   one. The `k8s.io/*` modules move together, with a matching `sigs.k8s.io/controller-runtime` (Kubernetes 0.36 needs
