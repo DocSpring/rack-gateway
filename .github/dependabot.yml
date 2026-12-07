@@ -13,6 +13,17 @@ updates:
       # Replaced by the local modules in internal/shims (see go.mod replace directives)
       - dependency-name: github.com/docker/docker
       - dependency-name: github.com/moby/buildkit
+      # The CLI embeds Convox's code, which compiles only against the versions Convox requires. These move by hand,
+      # with Convox (see "Upgrading Dependencies" in AGENTS.md). govulncheck still flags their advisories.
+      - dependency-name: github.com/convox/convox
+      - dependency-name: k8s.io/*
+      - dependency-name: sigs.k8s.io/controller-runtime
+      - dependency-name: github.com/Azure/*
+      # Convox's provider/k8s/prometheus.go uses the three-value Query of client_golang 1.24
+      - dependency-name: github.com/prometheus/client_golang
+      # sigstore-go 1.4 needs client_golang 1.25 (through rekor-tiles and timestamp-authority)
+      - dependency-name: github.com/sigstore/sigstore-go
+        versions: [">= 1.4.0"]
     groups:
       go-minor-patch:
         update-types: [minor, patch]

@@ -132,8 +132,11 @@ exception: take the fixed version straight away.
 - The CLI embeds the Convox CLI (`github.com/convox/convox/pkg/cli`), which pulls in Kubernetes and cloud provider
   SDKs. `go get -u ./...` moves them past what Convox's code compiles against, so upgrade the other modules one by
   one. The `k8s.io/*` modules move together, with a matching `sigs.k8s.io/controller-runtime` (Kubernetes 0.36 needs
-  controller-runtime 0.24). Keep the Azure SDKs and `github.com/prometheus/client_golang` where Convox has them. Raise
-  Kubernetes past Convox's own requirement only for a security fix (keda 2.20 needs 0.36).
+  controller-runtime 0.24). Keep the Azure SDKs and `github.com/prometheus/client_golang` where Convox has them
+  (client_golang 1.25 changed `Query`'s results, which breaks Convox's build, so `github.com/sigstore/sigstore-go`
+  stays on 1.3 until Convox moves: 1.4 needs client_golang 1.25). Raise Kubernetes past Convox's own requirement only
+  for a security fix (keda 2.20 needs 0.36). Dependabot ignores all of these (`.github/dependabot.yml`): upgrade them
+  by hand, with Convox.
 - Pin `github.com/convox/convox` to a Convox release tag (`go get github.com/convox/convox@3.25.10`) and keep it on the
   same release as the Convox CLI in `.github/actions/install-convox`.
 - A new Convox release can call rack API routes the gateway doesn't forward: the gateway answers those with 404 and
