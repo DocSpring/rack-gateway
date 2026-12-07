@@ -7,24 +7,14 @@
  */
 
 export type GetDeployApprovalRequestsParams = {
-  /**
-   * Filter by status (pending, approved, rejected, expired)
-   */
+  /** Filter by status (pending, approved, rejected, expired) */
   status?: string;
-  /**
-   * Only return open requests (pending status)
-   */
+  /** Only return open requests (pending status) */
   only_open?: boolean;
-  /**
-   * Only return the newest matching request of each app
-   */
+  /** Only return the newest matching request of each app */
   newest_per_app?: boolean;
-  /**
-   * Maximum number of results (at most 200)
-   */
+  /** Maximum number of results (at most 200) */
   limit?: number;
-  /**
-   * Offset for pagination
-   */
+  /** Offset for pagination */
   offset?: number;
 };

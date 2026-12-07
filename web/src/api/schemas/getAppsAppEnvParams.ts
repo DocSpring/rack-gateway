@@ -7,12 +7,8 @@
  */
 
 export type GetAppsAppEnvParams = {
-  /**
-   * Specific key to fetch
-   */
+  /** Specific key to fetch */
   key?: string;
-  /**
-   * Include secret values
-   */
+  /** Include secret values */
   secrets?: boolean;
 };

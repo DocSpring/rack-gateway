@@ -7,8 +7,6 @@
  */
 
 export type GetAuthCliInitiatorParams = {
-  /**
-   * Login state
-   */
+  /** Login state */
   state: string;
 };

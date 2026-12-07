@@ -7,40 +7,22 @@
  */
 
 export type GetUsersEmailAuditLogsParams = {
-  /**
-   * Text search
-   */
+  /** Text search */
   search?: string;
-  /**
-   * Action type filter
-   */
+  /** Action type filter */
   action_type?: string;
-  /**
-   * Resource type filter
-   */
+  /** Resource type filter */
   resource_type?: string;
-  /**
-   * Status filter
-   */
+  /** Status filter */
   status?: string;
-  /**
-   * Page number
-   */
+  /** Page number */
   page?: number;
-  /**
-   * Page size
-   */
+  /** Page size */
   limit?: number;
-  /**
-   * ISO8601 start time
-   */
+  /** ISO8601 start time */
   start?: string;
-  /**
-   * ISO8601 end time
-   */
+  /** ISO8601 end time */
   end?: string;
-  /**
-   * Relative range (e.g. 24h, 7d, custom)
-   */
+  /** Relative range (e.g. 24h, 7d, custom) */
   range?: string;
 };

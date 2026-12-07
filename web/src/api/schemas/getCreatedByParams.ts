@@ -8,12 +8,8 @@
 import type { GetCreatedByType } from "./getCreatedByType";
 
 export type GetCreatedByParams = {
-  /**
-   * Resource type
-   */
+  /** Resource type */
   type: GetCreatedByType;
-  /**
-   * Comma-separated resource IDs
-   */
+  /** Comma-separated resource IDs */
   ids?: string;
 };

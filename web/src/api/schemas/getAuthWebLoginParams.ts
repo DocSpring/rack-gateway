@@ -7,8 +7,6 @@
  */
 
 export type GetAuthWebLoginParams = {
-  /**
-   * URL to redirect to after successful login (must start with /app/)
-   */
+  /** URL to redirect to after successful login (must start with /app/) */
   returnTo?: string;
 };

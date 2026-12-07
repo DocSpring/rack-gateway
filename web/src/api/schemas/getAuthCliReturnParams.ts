@@ -7,8 +7,6 @@
  */
 
 export type GetAuthCliReturnParams = {
-  /**
-   * Login state
-   */
+  /** Login state */
   state: string;
 };
