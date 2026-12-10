@@ -145,3 +145,32 @@ func aStatementForSomethingElseIsRefused(field: String, value: String) {
     #expect(request.publicID == "dar_1")
     #expect(request.requestedBy == "unknown")
 }
+
+// MARK: Gateway tabs
+
+private func account(_ url: String) -> GatewayAccount {
+    GatewayAccount(
+        id: UUID(), baseURL: URL(string: url)!, email: "a@example.com", name: "A", sessionID: 1,
+        sessionExpiresAt: .distantFuture
+    )
+}
+
+@Test func tabLabelsDropWhatTheHostNamesShare() {
+    let accounts = [
+        account("https://rack-gateway-us.example.net"), account("https://rack-gateway-eu.example.net"),
+        account("https://rack-gateway-staging.example.net"),
+    ]
+    let labels = GatewayAccount.tabLabels(for: accounts)
+    #expect(accounts.map { labels[$0.id] } == ["US", "EU", "Staging"])
+}
+
+@Test func tabLabelsKeepNamesWithNothingInCommon() {
+    let accounts = [account("https://gateway.example.com"), account("https://gateway-eu.example.com")]
+    let labels = GatewayAccount.tabLabels(for: accounts)
+    #expect(accounts.map { labels[$0.id] } == ["Gateway", "Gateway-Eu"])
+}
+
+@Test func aSingleGatewayKeepsItsWholeName() {
+    let only = account("https://rack-gateway-us.example.net")
+    #expect(GatewayAccount.tabLabels(for: [only])[only.id] == "Rack-Gateway-Us")
+}

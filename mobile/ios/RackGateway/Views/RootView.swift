@@ -5,19 +5,35 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @State private var addingGateway = false
+    /// The gateway whose deploys are showing, kept between launches.
+    @AppStorage("selectedAccount") private var selectedID = ""
+
+    /// The stored choice, or the first gateway when it's gone.
+    private var selected: GatewayAccount? {
+        model.accounts.first { $0.id.uuidString == selectedID } ?? model.accounts.first
+    }
 
     var body: some View {
         NavigationStack {
             Group {
-                if model.accounts.isEmpty {
-                    AddGatewayView()
-                } else {
+                if let selected {
                     List {
-                        ForEach(model.accounts) { account in
-                            AccountSection(account: account)
+                        if model.accounts.count > 1 {
+                            // A row of the list, under the title: pinned above it, the tabs' bar hid the title.
+                            Section {
+                                GatewayTabs(selectedID: Binding(
+                                    get: { selected.id.uuidString }, set: { selectedID = $0 }
+                                ))
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                            }
+                            .listSectionSpacing(.compact)
                         }
+                        AccountSection(account: selected).id(selected.id)
                     }
                     .refreshable { await model.refreshAll() }
+                } else {
+                    AddGatewayView()
                 }
             }
             .navigationTitle("Deploys")
@@ -32,6 +48,12 @@ struct RootView: View {
             .navigationDestination(for: ApprovalRoute.self) { route in
                 ApprovalDetailView(route: route)
             }
+            .onChange(of: model.accounts.map(\.id)) { old, new in
+                // A gateway that was just added is the one to look at.
+                if let added = new.first(where: { !old.contains($0) }) {
+                    selectedID = added.uuidString
+                }
+            }
         }
         .task {
             // Refresh while open, so new deploys show up without pulling to refresh.
@@ -40,6 +62,24 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(20))
             }
         }
+    }
+}
+
+/// One tab per gateway, across the top. A tab counts the deploys waiting there, so none is missed on another tab.
+private struct GatewayTabs: View {
+    @Environment(AppModel.self) private var model
+    @Binding var selectedID: String
+
+    var body: some View {
+        let labels = GatewayAccount.tabLabels(for: model.accounts)
+        Picker("Gateway", selection: $selectedID) {
+            ForEach(model.accounts) { account in
+                let waiting = model.approvals[account.id]?.count ?? 0
+                let label = labels[account.id] ?? account.title
+                Text(waiting > 0 ? "\(label) (\(waiting))" : label).tag(account.id.uuidString)
+            }
+        }
+        .pickerStyle(.segmented)
     }
 }
 
