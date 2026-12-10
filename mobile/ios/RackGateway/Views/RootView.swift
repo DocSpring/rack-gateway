@@ -18,16 +18,20 @@ struct RootView: View {
             Group {
                 if let selected {
                     List {
+                        if model.accounts.count > 1 {
+                            // A row of the list, under the title: pinned above it, the tabs' bar hid the title.
+                            Section {
+                                GatewayTabs(selectedID: Binding(
+                                    get: { selected.id.uuidString }, set: { selectedID = $0 }
+                                ))
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                            }
+                            .listSectionSpacing(.compact)
+                        }
                         AccountSection(account: selected).id(selected.id)
                     }
                     .refreshable { await model.refreshAll() }
-                    .safeAreaInset(edge: .top, spacing: 0) {
-                        if model.accounts.count > 1 {
-                            GatewayTabs(selectedID: Binding(
-                                get: { selected.id.uuidString }, set: { selectedID = $0 }
-                            ))
-                        }
-                    }
                 } else {
                     AddGatewayView()
                 }
@@ -76,9 +80,6 @@ private struct GatewayTabs: View {
             }
         }
         .pickerStyle(.segmented)
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.bar)
     }
 }
 
