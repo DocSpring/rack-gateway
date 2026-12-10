@@ -24,7 +24,9 @@ side: `docs/src/content/docs/user-guide/mfa/phone-approvals.mdx`.
    Face ID then signs those exact bytes, and the signature goes inline with the session token on the approve or
    reject request.
 
-Each gateway the phone signs in to gets its own key.
+Each gateway the phone signs in to gets its own key. With more than one, tabs across the top switch between them,
+named by what tells their host names apart (`gateway-us` and `gateway-staging` become US and Staging), each with
+the number of deploys waiting there.
 
 ## Building
 

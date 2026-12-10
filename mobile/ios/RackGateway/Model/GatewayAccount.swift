@@ -16,6 +16,27 @@ struct GatewayAccount: Codable, Identifiable, Equatable, Sendable {
     var keyTag: String { "com.docspring.rackgateway.device-key.\(id.uuidString)" }
 
     var title: String { baseURL.host() ?? baseURL.absoluteString }
+
+    /// A short name for each account's tab: the part of its host name that tells it from the others. Gateways at
+    /// `gateway-us.example.com` and `gateway-staging.example.com` become "US" and "Staging".
+    static func tabLabels(for accounts: [GatewayAccount]) -> [UUID: String] {
+        let names = accounts.map { ($0.baseURL.host() ?? $0.title).split(separator: ".").first.map(String.init) ?? "" }
+        // Drop the words every name starts with, as long as each name keeps something.
+        let words = names.map { $0.split(separator: "-").map(String.init) }
+        var shared = 0
+        while accounts.count > 1, words.allSatisfy({ $0.count > shared + 1 }),
+              Set(words.map { $0[shared] }).count == 1
+        {
+            shared += 1
+        }
+        var labels: [UUID: String] = [:]
+        for (account, parts) in zip(accounts, words) {
+            let short = parts.dropFirst(shared).joined(separator: "-")
+            // Region codes read as initials (US, EU); longer names as words (Staging).
+            labels[account.id] = short.count <= 3 ? short.uppercased() : short.capitalized
+        }
+        return labels
+    }
 }
 
 /// Where an account stands, from signed out to able to approve deploys.
