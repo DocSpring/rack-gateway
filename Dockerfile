@@ -44,7 +44,7 @@ RUN VERSION=$(node -p "require('./web/package.json').version") && \
     -o /out/rack-gateway-api ./cmd/gateway \
     && /out/rack-gateway-api build-info
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 # apk upgrade takes Alpine's security fixes that came out after the base image (release builds use no cache).
 # ca-certificates for outbound TLS. No curl: the compose healthcheck uses busybox wget.
