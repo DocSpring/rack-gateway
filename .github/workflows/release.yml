@@ -281,20 +281,25 @@ jobs:
             echo '```'
           } > changelog.md
 
-      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          files: |
-            dist/rack-gateway-*.tar.gz
-            dist/rack-gateway-*.tar.gz.sha256
-            dist/rack-gateway-*.tar.gz.sigstore.json
+      # A draft: the promote job publishes it once the image is tagged. A re-run replaces the draft an earlier
+      # attempt left. A file pattern that matches nothing stays as written, so gh fails on it.
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$(gh release view "$RELEASE_TAG" --repo "$REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
+            gh release delete "$RELEASE_TAG" --repo "$REPOSITORY" --yes
+          fi
+          args=(--repo "$REPOSITORY" --verify-tag --draft --title "rack-gateway v${RELEASE_VERSION}" --notes-file changelog.md)
+          case "$RELEASE_TAG" in
+            *-*) args+=(--prerelease) ;;
+          esac
+          gh release create "$RELEASE_TAG" "${args[@]}" \
+            dist/rack-gateway-*.tar.gz \
+            dist/rack-gateway-*.tar.gz.sha256 \
+            dist/rack-gateway-*.tar.gz.sigstore.json \
             dist/install.sh
-          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
-          body_path: changelog.md
-          name: rack-gateway v${{ env.RELEASE_VERSION }}
-          # Published by the promote job, once the image is tagged.
-          draft: true
-          tag_name: ${{ env.RELEASE_TAG }}
-          fail_on_unmatched_files: true
 
   # Tags the attested image and publishes the draft release, once the image, the CLI, their attestations and the
   # draft release all exist. If this job fails, nothing is public yet (or only some tags are): re-run it.
