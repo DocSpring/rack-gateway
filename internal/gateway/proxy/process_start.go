@@ -68,6 +68,34 @@ func isAttachedRunPlaceholder(r *http.Request) bool {
 	return true
 }
 
+// safeToEvictAnnotation tells the cluster-autoscaler whether it may evict a pod to remove the pod's node.
+const safeToEvictAnnotation = "cluster-autoscaler.kubernetes.io/safe-to-evict"
+
+// keepRunPodOnItsNode marks the pod of a process start (path is the route the gateway authorized) with
+// safe-to-evict=false, in the Run-Annotations header the rack copies onto the pod. Without it the
+// cluster-autoscaler can remove the node partway through a one-off command, as it did to a 4-hour data-retention
+// run (DocSpring sc-12686, sc-12793). The gateway sets the annotation itself, so every caller's run gets it: a
+// privileged caller's own annotations are kept, but not their own safe-to-evict value. The cost is that a hung run
+// keeps its node from scaling down until the process is stopped; a finished pod doesn't.
+func keepRunPodOnItsNode(r *http.Request, path string, header http.Header) {
+	if r.Method != http.MethodPost || !rbac.KeyMatch3(path, processStartRoute) {
+		return
+	}
+	var entries []string
+	for _, value := range header.Values("Run-Annotations") {
+		for _, entry := range strings.Split(value, ",") {
+			entry = strings.TrimSpace(entry)
+			key, _, _ := strings.Cut(entry, "=")
+			if entry == "" || strings.TrimSpace(key) == safeToEvictAnnotation {
+				continue
+			}
+			entries = append(entries, entry)
+		}
+	}
+	entries = append(entries, safeToEvictAnnotation+"=false")
+	header.Set("Run-Annotations", strings.Join(entries, ","))
+}
+
 func matchesAnyRoute(path string, routes []string) bool {
 	normalized := "/" + strings.TrimLeft(path, "/")
 	for _, route := range routes {

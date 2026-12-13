@@ -171,6 +171,36 @@ func TestPrivilegedRunOptionsRequireAdmin(t *testing.T) {
 	require.Equal(t, "512", rack.last(t).Header.Get("Memory"))
 }
 
+func TestProcessStartsKeepTheirPodOnItsNode(t *testing.T) {
+	h, database, rack := newRecordingProxy(t)
+	const runPath = "/apps/myapp/services/web/processes"
+	const pinned = "cluster-autoscaler.kubernetes.io/safe-to-evict=false"
+
+	// An ordinary caller can't send Run-Annotations, but their run is still marked.
+	req := withPath(requestAs(t, database, "ops@test.com"), http.MethodPost, runPath)
+	req.Header.Set("Command", "rake backfill")
+	rr := httptest.NewRecorder()
+	h.ProxyToRack(rr, req)
+	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
+	require.Equal(t, []string{pinned}, rack.last(t).Header.Values("Run-Annotations"))
+
+	// A privileged caller's annotations are kept, but their own safe-to-evict is replaced by the gateway's.
+	req = withPath(requestAs(t, database, "admin@test.com"), http.MethodPost, runPath)
+	req.Header.Set("Command", "rake backfill")
+	req.Header.Set("Run-Annotations", "example.com/team=ops, cluster-autoscaler.kubernetes.io/safe-to-evict=true")
+	rr = httptest.NewRecorder()
+	h.ProxyToRack(rr, req)
+	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
+	require.Equal(t, []string{"example.com/team=ops," + pinned}, rack.last(t).Header.Values("Run-Annotations"))
+
+	// Requests that don't start a process get no annotation.
+	req = withPath(requestAs(t, database, "ops@test.com"), http.MethodGet, "/apps/myapp/processes")
+	rr = httptest.NewRecorder()
+	h.ProxyToRack(rr, req)
+	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
+	require.Empty(t, rack.last(t).Header.Values("Run-Annotations"))
+}
+
 func TestRackActorNamesTokens(t *testing.T) {
 	id := int64(7)
 	require.Equal(t, "me@example.com", rackActor(&auth.User{Email: "me@example.com"}))
