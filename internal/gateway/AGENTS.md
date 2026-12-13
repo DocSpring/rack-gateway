@@ -86,6 +86,9 @@ Request forwarding with WebSocket support:
 - Injects rack token from environment variables
 - Forwards only an allowlist of client headers (`proxy/forward_headers.go`); add a header there only
   when the Convox API reads it. Privileged run options need `convox:process:run_privileged`
+- Marks every process start's pod `cluster-autoscaler.kubernetes.io/safe-to-evict=false` in the `Run-Annotations`
+  header it sends the rack (`keepRunPodOnItsNode` in `proxy/process_start.go`), so the autoscaler can't remove the
+  node partway through a one-off command. A caller's own value for that key is dropped
 - Forwards only the query parameters the Convox SDK sends (`proxy/forward_query.go`) and refuses
   requests with any other: the rack reads options such as the exec command, release env and build
   manifest from the query string too, which would bypass the gateway's checks

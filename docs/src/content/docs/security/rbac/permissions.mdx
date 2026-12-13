@@ -198,6 +198,10 @@ Secret values come back masked unless the caller also holds `convox:secret:read`
 `run_privileged` is checked in addition to `process:start` whenever a `run` request carries one of those options. API tokens can never send them, whatever their permissions.
 </Aside>
 
+<Aside type="note">
+The gateway annotates every process it starts with `cluster-autoscaler.kubernetes.io/safe-to-evict=false`, so the Kubernetes cluster-autoscaler won't remove a node while a one-off command runs on it. A caller can't change that annotation. A command that hangs keeps its node until you stop the process.
+</Aside>
+
 </TabItem>
 <TabItem label="Infrastructure">
 

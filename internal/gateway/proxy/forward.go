@@ -339,6 +339,7 @@ func (h *Handler) rackRequest(
 	if err := wrapCommand(r, proxyReq.Header); err != nil {
 		return nil, nil, err
 	}
+	keepRunPodOnItsNode(r, path, proxyReq.Header)
 	client, err := h.httpClient(r.Context(), forwardTimeout(r, path))
 	if err != nil {
 		log.Printf(`{"level":"error","event":"rack_tls_config_error","message":%q}`, err.Error())
