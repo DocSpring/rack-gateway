@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS webbuild
+FROM oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS webbuild
 
 WORKDIR /app/web
 
@@ -44,7 +44,7 @@ RUN VERSION=$(node -p "require('./web/package.json').version") && \
     -o /out/rack-gateway-api ./cmd/gateway \
     && /out/rack-gateway-api build-info
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 # apk upgrade takes Alpine's security fixes that came out after the base image (release builds use no cache).
 # ca-certificates for outbound TLS. No curl: the compose healthcheck uses busybox wget.
